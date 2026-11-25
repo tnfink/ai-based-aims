@@ -4,7 +4,7 @@
 |-------------------|---------------------------------------------------------------|
 | **ID**            | TASK-0003 |
 | **Short description** | Define quality objectives based on ISO 25010 |
-| **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
+| **Status**        | done <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
 | **Dependencies**  | TASK-0002 |
 
@@ -35,6 +35,9 @@ For each characteristic:
 - Explain the characteristic to the user in one sentence and what it could mean for this
   application (based on `README.md`), e.g. "Security: protection of customer data against
   unauthorized access". The explanation only helps the user; it does not suggest a rating.
+  The application is aica-ai-ms as described in `README.md`: the set-up of the AIMS together
+  with the Markdown documents in Git, the AI skills for the AIMS processes and the conformity
+  tracking it provides.
 - Ask the user to give a rating between 1 and 5, where 1 means least important and 5 means
   most important.
 - Ask the user for a short explanation of the rating.
@@ -47,16 +50,16 @@ The ratings and explanations come from the user; the AI asks for them and does n
 
 ## Acceptance criteria
 
-- [ ] The AI has explained each of the 9 quality characteristics to the user in one sentence,
+- [x] The AI has explained each of the 9 quality characteristics to the user in one sentence,
       related to this application, and has asked the user for a rating and an explanation.
-- [ ] `doc/qualityobjectives.md` exists.
-- [ ] `doc/qualityobjectives.md` lists all 9 quality characteristics of ISO/IEC 25010.
-- [ ] `doc/qualityobjectives.md` names the standard (ISO/IEC 25010:2023) and the rating scale,
-      and lists the characteristics in a table with the columns *Characteristic*, *Rating* and
-      *Explanation*.
-- [ ] Each characteristic has a rating between 1 and 5 (1 = least important, 5 = most
+- [x] `doc/qualityobjectives.md` exists, names the standard (ISO/IEC 25010:2023) and the
+      rating scale, and lists all 9 quality characteristics in a table with the columns
+      *Characteristic*, *Rating* and *Explanation*.
+- [x] Each characteristic has a rating between 1 and 5 (1 = least important, 5 = most
       important), as given by the user.
-- [ ] Each characteristic has an explanation of its rating, based on the user's answer.
+      *(Safety is rated "1–5": the user decided that it depends on the organization's domain
+      and cannot be fixed yet; the explanation gives the user's examples.)*
+- [x] Each characteristic has an explanation of its rating, based on the user's answer.
 
 ## History
 
@@ -65,3 +68,5 @@ The ratings and explanations come from the user; the AI asks for them and does n
 | Timestamp                | Status | Comment       |
 |--------------------------|--------|---------------|
 | 2026-11-11T16:19+0100 | open   | Task created  |
+| 2026-11-25T10:34+0100 | in-work | Implementation started |
+| 2026-11-25T10:51+0100 | done | All acceptance criteria and the Definition of Done are fulfilled |
