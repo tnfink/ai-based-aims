@@ -4,7 +4,7 @@
 |-------------------|---------------------------------------------------------------|
 | **ID**            | TASK-0005 |
 | **Short description** | Define the software architecture |
-| **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
+| **Status**        | done <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
 | **Dependencies**  | TASK-0002, TASK-0003, TASK-0004 |
 
@@ -20,29 +20,35 @@ implementation decisions consistent.
 
 After TASK-0002, TASK-0003 and TASK-0004 are done, define a software architecture.
 
-If the application builds on existing code (e.g. a port, a rewrite or an extension of an
-existing system, see `README.md` and `doc/context.md`), analyze that code before proposing
-anything: its programming language, the libraries and frameworks it uses, and its structure.
-Base the proposals on this analysis and summarize it in `doc/architecture.md`.
+aica-ai-ms does not build on existing application code. The scripts in `scripts/` (e.g.
+`scripts/tasks.sh`), the skills in `skills/` and the documents in `doc/` belong to the
+development process of this project, not to the application; note this in
+`doc/architecture.md`.
 
-The architecture covers both the structure and the technology stack, and is decided topic by
-topic. It covers at least these topics:
+aica-ai-ms is a template repository of Markdown documents, AI skills and scripts that generates
+an AIMS (see `README.md` and `doc/context.md`). The architecture covers both aica-ai-ms and the
+generated AIMS, both the structure and the technology stack, and is decided topic by topic.
+It covers at least these topics:
 
-- only if the application builds on existing code: how the existing code is reused (e.g. kept
-  and called, partly ported, or replaced), and where the existing code and other 3rd party
-  artifacts are located in the repository,
-- the structure of the application (e.g. modular monolith or microservices),
-- the programming language and its runtime, including their versions (e.g. the JDK, Python or
-  Node.js version),
-- the server-side framework,
-- the UI technology,
-- the data storage (e.g. the database and the data access),
-- the integration of the 3rd party systems listed in `doc/context.md`,
-- the deployment and operation (e.g. packaging, hosting, backup),
-- the build tool, the test framework and the tool for the static quality check (needed by
-  TASK-0006).
+1. the structure: the separation of aica-ai-ms (the generator) and the generated AIMS, and how
+   the AIMS is created from the template,
+2. the structure of the generated AIMS repository (directories and document types),
+3. the document format and conventions (Markdown, metadata, Mermaid diagrams, IDs and links,
+   references to the chapters of ISO/IEC 42001),
+4. the AI skills: their format and their compatibility with different AI coding assistants
+   and models,
+5. the scripts for consistent access to the AIMS: the programming language and its runtime,
+   including their versions (minimal tools that are easily available on macOS, see
+   `doc/context.md`),
+6. the conformity tracking: its data model and its reporting,
+7. the integration of the organization's systems in the AIMS (references by URL, access e.g.
+   through MCP servers),
+8. the export (e.g. HTML or PDF) and the rendering on the Git server,
+9. the distribution (template repository on GitHub) and the operation,
+10. the build tool, the test framework and the tool for the static quality check (needed by
+    TASK-0006).
 
-A topic that does not apply to the application (e.g. no UI) is skipped with a short note in
+A topic that does not apply to the application (e.g. no export) is skipped with a short note in
 `doc/architecture.md`. If the user wants to decide a topic later, create a task for it with
 the skill `add-task` and note the task in `doc/architecture.md`. Decide on stable releases; a
 pre-release version needs the user's explicit decision.
@@ -73,25 +79,23 @@ Finally, add a rule to `AGENTS.md` that every implementation must follow
 
 ## Acceptance criteria
 
-- [ ] If the application builds on existing code, the AI has analyzed it (programming language,
-      libraries and frameworks, structure), and `doc/architecture.md` summarizes the analysis
-      and contains the decisions on the reuse of the existing code and the location of the 3rd
-      party artifacts in the repository.
-- [ ] For each topic listed in the task description, the AI has introduced a fitting
+- [x] `doc/architecture.md` states that aica-ai-ms does not build on existing application code
+      and that `scripts/`, `skills/` and `doc/` belong to the development process.
+- [x] For each topic listed in the task description, the AI has introduced a fitting
       architecture and at least one alternative to the user, with their advantages and
       disadvantages with respect to the quality objectives and the constraints, and has
       discussed them with the user.
-- [ ] The user has decided on each topic of the software architecture, or a task has been
+- [x] The user has decided on each topic of the software architecture, or a task has been
       created for each topic the user wants to decide later, and `doc/architecture.md` names it.
-- [ ] `doc/architecture.md` exists and describes the software architecture the user decided on,
+- [x] `doc/architecture.md` exists and describes the software architecture the user decided on,
       with one section per topic listed in the task description, including the programming
-      language and runtime with their versions, the build tool, the test framework and the
-      tool for the static quality check. Topics that do not apply are marked as such.
-- [ ] `doc/architecture.md` reflects the results of the discussion with the user.
-- [ ] `doc/architecture.md` lists the alternatives that were discussed for each topic.
-- [ ] `doc/architecture.md` states the rationale for each decision, as given by the user, or
+      language and runtime of the scripts with their versions, the build tool, the test
+      framework and the tool for the static quality check. Topics that do not apply are marked as such.
+- [x] `doc/architecture.md` reflects the results of the discussion with the user.
+- [x] `doc/architecture.md` lists the alternatives that were discussed for each topic.
+- [x] `doc/architecture.md` states the rationale for each decision, as given by the user, or
       marks it as "proposed by the AI, accepted by the user".
-- [ ] `AGENTS.md` contains a rule that every implementation must follow `doc/architecture.md`.
+- [x] `AGENTS.md` contains a rule that every implementation must follow `doc/architecture.md`.
 
 ## History
 
@@ -100,3 +104,5 @@ Finally, add a rule to `AGENTS.md` that every implementation must follow
 | Timestamp                | Status | Comment       |
 |--------------------------|--------|---------------|
 | 2026-11-11T16:25+0100 | open   | Task created  |
+| 2026-11-25T11:11+0100 | in-work | Implementation started |
+| 2026-11-25T19:39+0100 | done | All acceptance criteria and the Definition of Done are fulfilled |

@@ -45,9 +45,13 @@ distributed (e.g. Bash, Git) are not restricted.
 
 ## Operations, distribution and hosting
 
-- **Distribution:** aica-ai-ms is distributed as a template repository on GitHub.
-- **Updates:** updates of aica-ai-ms are not available to a generated AIMS, because the AIMS
-  differs from the template immediately after its creation.
+- **Distribution:** aica-ai-ms is an application, not a template: it is distributed as a
+  public GitHub repository that organizations clone and update with `git pull` (see
+  `doc/architecture.md`, topic 9).
+- **Updates:** the generator is updated with `git pull`; the organization's input data is
+  kept separately, so it is not affected (see `doc/architecture.md`, topic 1). An existing
+  generated AIMS is not updated automatically, because it differs from the template
+  immediately after its creation.
 - **Hosting:** the only constraint is a Git server that the organization must provide. This can
   change: if the AIMS includes HTML or PDF exports or Mermaid diagrams, these should be
   supported by the Git server (e.g. GitLab).

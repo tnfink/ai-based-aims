@@ -38,6 +38,12 @@ Use stable releases of all tools, libraries and frameworks. Using a pre-release 
 alpha, beta or release candidate) needs the user's explicit decision, recorded in
 `doc/architecture.md`.
 
+## Architecture
+
+Every implementation must follow the software architecture in
+[`doc/architecture.md`](doc/architecture.md). Read it before working on a task; a deviation
+needs the user's decision, recorded there.
+
 ## Skills
 
 Skills are in `skills/`, one subdirectory per skill with a `SKILL.md`. Before starting work,
