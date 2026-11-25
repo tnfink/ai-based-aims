@@ -14,6 +14,11 @@ processes; the AIMS also tracks its conformity with ISO/IEC 42001. aica-ai-ms is
 under the 0BSD license. Its context and constraints (e.g. no ISO/IEC 42001 text in the
 project) are described in `doc/context.md`.
 
+**Tech stack:** Python 3.12 or later with the standard library only (generator and AIMS
+scripts), Markdown with a front matter subset for all AIMS documents, Git; `unittest` for the
+tests and Ruff for the static quality check. There is no build step. The commands to test,
+check and run the generator are in [`doc/buildAndTest.md`](doc/buildAndTest.md).
+
 The domain, the problems solved and the features of the application are described in
 `README.md`. Keep this section up to date with project-specific information (purpose,
 tech stack, and a reference to `doc/buildAndTest.md` for the build and test commands).
@@ -28,6 +33,9 @@ Put every file into the directory for its kind:
 | `scripts/`  | All scripts (build, test, setup, deployment, utilities)                 |
 | `skills/`   | Skills for the AI assistant (see below)                                 |
 | `aitasks/`  | Tasks for the AI assistant, one file per task                           |
+| `generator/` | The generator, a Python package (`python3 -m generator`)               |
+| `aims-template/` | Skeleton of a generated AIMS (documents, skills, scripts), copied by the generator |
+| `tests/`    | Unit tests (`unittest`) of the generator                                 |
 
 ## Available tools
 

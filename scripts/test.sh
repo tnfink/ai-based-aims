@@ -18,6 +18,7 @@ set -u
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TASKS="$REPO_DIR/scripts/tasks.sh"
 CHECK="$REPO_DIR/scripts/check-consistency.sh"
+CHECK_ALL="$REPO_DIR/scripts/check.sh"
 
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
@@ -229,9 +230,50 @@ test_check() {
 }
 
 # ---------------------------------------------------------------------------
+# check.sh
+# ---------------------------------------------------------------------------
+
+# make_check_all_repo DIR: creates a repository with check.sh and stubs for all the
+# commands it calls (scripts/test.sh, scripts/check-consistency.sh, python3 and ruff in
+# DIR/bin). The real scripts/test.sh is never called, so there is no recursion.
+make_check_all_repo() {
+    local dir="$1" stub
+    mkdir -p "$dir/scripts" "$dir/bin"
+    cp "$CHECK_ALL" "$dir/scripts/"
+    for stub in scripts/test.sh scripts/check-consistency.sh bin/python3 bin/ruff; do
+        printf '#!/usr/bin/env bash\necho "stub %s $*"\n' "$stub" > "$dir/$stub"
+        chmod +x "$dir/$stub"
+    done
+}
+
+test_check_all() {
+    local repo out
+
+    check_contains "check.sh help shows the usage" "$("$CHECK_ALL" help)" "Usage:"
+    check_fails "check.sh rejects an unknown argument" "$CHECK_ALL" foo
+
+    repo="$TMP/check-all-ok"
+    make_check_all_repo "$repo"
+    check "check.sh passes when all steps pass" env PATH="$repo/bin:$PATH" "$repo/scripts/check.sh"
+    out="$(PATH="$repo/bin:$PATH" "$repo/scripts/check.sh")"
+    check_equal "check.sh prints one OK line per step" "5" "$(printf '%s\n' "$out" | grep -c '^OK ')"
+
+    repo="$TMP/check-all-fail"
+    make_check_all_repo "$repo"
+    printf '#!/usr/bin/env bash\necho "lint finding in $*"\nexit 1\n' > "$repo/bin/ruff"
+    check_fails "check.sh fails when a step fails" env PATH="$repo/bin:$PATH" "$repo/scripts/check.sh"
+    out="$(PATH="$repo/bin:$PATH" "$repo/scripts/check.sh")"
+    check_contains "check.sh reports the failed step" "$out" "FAIL  Lint"
+    check_contains "check.sh runs the steps after a failure" "$out" "FAIL  Format"
+    check_contains "check.sh keeps the earlier steps" "$out" "OK    Unit tests"
+    check_contains "check.sh prints the output of a failed step" "$out" "lint finding in check"
+}
+
+# ---------------------------------------------------------------------------
 
 test_tasks
 test_check
+test_check_all
 
 echo "$CHECKS checks, $FAILURES failed."
 [ "$FAILURES" -eq 0 ]

@@ -11,8 +11,9 @@ is needed, add it to this document first, so the whole team installs it.
 | Tool   | Minimum version | Purpose                                                    | Check installation  |
 |--------|-----------------|------------------------------------------------------------|---------------------|
 | Bash   | 3.2             | Shell for running the scripts in `scripts/`                | `bash --version`    |
-| Python | 3.10            | Scripting language for automation and tooling              | `python3 --version` |
+| Python | 3.12            | Language of the generator, its tests and the AIMS scripts  | `python3 --version` |
 | Git    | 2.20            | Version control                                            | `git --version`     |
+| Ruff   | 0.17.6          | Static quality check of the Python code (lint and format)  | `ruff --version`    |
 
 ### Bash
 
@@ -44,6 +45,16 @@ Configure your name and email address once, otherwise commits fail:
 git config --global user.name "Your Name"
 git config --global user.email "you@example.com"
 ```
+
+### Ruff
+
+Ruff is used for the static quality check (`ruff check`, `ruff format --check`, configured in
+`ruff.toml`). Version 0.17.6 is the version the check was set up with; install it or a later
+stable release, as findings can differ between versions.
+
+- **macOS:** `brew install ruff`, or `pipx install ruff==0.17.6` for exactly this version.
+- **Linux / Windows:** `pipx install ruff==0.17.6` (see the
+  [Ruff installation guide](https://docs.astral.sh/ruff/installation/)).
 
 ## Git: symbolic links
 

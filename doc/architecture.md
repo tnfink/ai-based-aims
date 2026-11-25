@@ -129,18 +129,28 @@ and call scripts for every step that changes the AIMS instead of editing the fil
 
 **Decision:** all scripts of the generator and of the generated AIMS (generation, changes to
 the AIMS, consistency checks, generated overviews) are written in **Python 3, minimum version
-3.10, using the standard library only**. They run on macOS, Linux and Windows.
+3.12, using the standard library only**. They run on macOS, Linux and Windows.
+
+*Change (2026-11-25, after TASK-0006):* the minimum version was first decided as 3.10. Because
+Python 3.10 reached its end of life in October 2026, the user changed it to 3.12, which
+receives security updates until October 2028 and is the Python of Ubuntu 24.04 LTS.
 
 **Alternatives discussed:**
 
-- *Python 3.9 as minimum version:* runs with the Python of the Xcode Command Line Tools without
-  an additional installation on macOS, but Python 3.9 no longer receives security updates.
+- *Python 3.9 or 3.10 as minimum version:* 3.9 runs with the Python of the Xcode Command Line
+  Tools without an additional installation on macOS, but neither version receives security
+  updates any more.
+- *Python 3.11 as minimum version:* the oldest supported version, but its support ends in
+  October 2027.
+- *Python 3.15 (the newest version) as minimum version:* the newest features, but excludes
+  e.g. Ubuntu 24.04 LTS (3.12) and Debian 13 (3.13) without an additional installation.
 - *Bash 3.2 with awk and sed:* preinstalled on macOS, but parsing front matter and links is
   error-prone, Windows needs Git Bash or WSL, and larger scripts are hard to maintain and test.
 - *Node.js (JavaScript or TypeScript):* rich ecosystem, but an additional runtime and npm
   dependencies that need license checks and updates.
 
-**Rationale (user):** minimal tools and robust.
+**Rationale (user):** minimal tools and robust. Minimum version 3.12: still supported and
+widely available, e.g. on Ubuntu 24.04 LTS.
 
 ## 6. Conformity tracking
 

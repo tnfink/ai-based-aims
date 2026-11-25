@@ -1,0 +1,108 @@
+"""Tests for the generation of an AIMS (python3 -m generator)."""
+
+import contextlib
+import io
+import os
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from generator import __version__
+from generator.__main__ import main
+from generator.frontmatter import read
+
+# Git identity for the commits in the generated repositories, independent of the developer's
+# configuration.
+GIT_ENV = {
+    "GIT_AUTHOR_NAME": "Test",
+    "GIT_AUTHOR_EMAIL": "test@example.com",
+    "GIT_COMMITTER_NAME": "Test",
+    "GIT_COMMITTER_EMAIL": "test@example.com",
+}
+
+SKELETON = ["policy", "processes", "registers", "conformity", "skills", "scripts"]
+
+
+class GeneratorTest(unittest.TestCase):
+    def setUp(self):
+        patcher = mock.patch.dict(os.environ, GIT_ENV)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.tmp = Path(tmp.name)
+        self.input = self.tmp / "input"
+        self.input.mkdir()
+        self.output = self.tmp / "aims"
+
+    def write_organization(self, text):
+        (self.input / "organization.md").write_text(text, encoding="utf-8")
+
+    def run_main(self):
+        stderr = io.StringIO()
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(stderr):
+            code = main(["--input", str(self.input), "--output", str(self.output)])
+        return code, stderr.getvalue()
+
+    def git(self, *args):
+        return subprocess.run(
+            ["git", *args], cwd=self.output, check=True, capture_output=True, text=True
+        ).stdout
+
+    def test_generates_the_aims(self):
+        self.write_organization("---\nid: ORG\nname: Demo GmbH\n---\n# Demo GmbH\n")
+        code, stderr = self.run_main()
+        self.assertEqual(code, 0, stderr)
+
+        for directory in SKELETON:
+            self.assertTrue((self.output / directory).is_dir(), directory)
+        self.assertTrue((self.output / "CLAUDE.md").is_file())
+        self.assertTrue((self.output / ".claude" / "skills").is_symlink())
+
+        data, body = read(self.output / "AGENTS.md")
+        self.assertEqual(data["organization"], "Demo GmbH")
+        self.assertEqual(data["generator_version"], __version__)
+        self.assertIn("Demo GmbH", body)
+        self.assertNotIn("{{", body)
+
+        self.assertEqual(self.git("rev-list", "--count", "HEAD").strip(), "1")
+        self.assertEqual(self.git("status", "--porcelain"), "")
+
+    def test_accepts_an_empty_output_directory(self):
+        self.write_organization("---\nname: Demo GmbH\n---\n")
+        self.output.mkdir()
+        code, stderr = self.run_main()
+        self.assertEqual(code, 0, stderr)
+
+    def test_fails_without_organization_file(self):
+        code, stderr = self.run_main()
+        self.assertEqual(code, 1)
+        self.assertIn("organization.md not found", stderr)
+        self.assertFalse(self.output.exists())
+
+    def test_fails_without_name(self):
+        self.write_organization("---\nid: ORG\n---\n")
+        code, stderr = self.run_main()
+        self.assertEqual(code, 1)
+        self.assertIn("has no 'name'", stderr)
+
+    def test_fails_on_invalid_front_matter(self):
+        self.write_organization("---\nname: {Demo}\n---\n")
+        code, stderr = self.run_main()
+        self.assertEqual(code, 1)
+        self.assertIn("outside the allowed subset", stderr)
+
+    def test_fails_on_non_empty_output_directory(self):
+        self.write_organization("---\nname: Demo GmbH\n---\n")
+        self.output.mkdir()
+        (self.output / "existing.md").write_text("x", encoding="utf-8")
+        code, stderr = self.run_main()
+        self.assertEqual(code, 1)
+        self.assertIn("not empty", stderr)
+        self.assertEqual(os.listdir(self.output), ["existing.md"])
+
+
+if __name__ == "__main__":
+    unittest.main()

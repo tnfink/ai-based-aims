@@ -12,3 +12,8 @@ desktop.ini
 
 # Local AI coding assistant settings (personal, not shared)
 .claude/settings.local.json
+
+# Python and Ruff caches
+__pycache__/
+*.pyc
+.ruff_cache/

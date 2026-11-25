@@ -40,6 +40,8 @@ introduces its development process.
 
 Install the tools listed in [`doc/developerInfrastructure.md`](doc/developerInfrastructure.md)
 and an AI coding assistant, then start the assistant in the project directory, e.g. `claude`.
+The commands to run the tests and checks and to run the generator are described in
+[`doc/buildAndTest.md`](doc/buildAndTest.md); `scripts/check.sh` runs all tests and checks.
 
 ### Working with tasks
 
@@ -76,6 +78,9 @@ scripts/tasks.sh help          # all commands
 | `doc/`       | All project documentation                                               |
 | `scripts/`   | All scripts                                                             |
 | `skills/`    | Skills for the AI (`.claude/skills` links here for Claude Code)         |
+| `generator/` | The generator, a Python package (`python3 -m generator`)                |
+| `aims-template/` | Skeleton of a generated AIMS, copied by the generator               |
+| `tests/`     | Unit tests of the generator                                             |
 
 Key documents:
 
@@ -99,3 +104,4 @@ Scripts:
 - `scripts/tasks.sh`: lists and creates tasks and changes their status
 - `scripts/test.sh`: automated tests for the scripts
 - `scripts/check-consistency.sh`: consistency checks of scripts, tasks, skills and links
+- `scripts/check.sh`: runs all tests and checks with a single command
