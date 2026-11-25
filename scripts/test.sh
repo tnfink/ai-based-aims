@@ -17,16 +17,10 @@ set -u
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TASKS="$REPO_DIR/scripts/tasks.sh"
-INIT="$REPO_DIR/scripts/init-project.sh"
 CHECK="$REPO_DIR/scripts/check-consistency.sh"
 
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
-
-# Git identity for the commits made in the test repositories, independent of the
-# developer's configuration.
-export GIT_AUTHOR_NAME="Test" GIT_AUTHOR_EMAIL="test@example.com"
-export GIT_COMMITTER_NAME="Test" GIT_COMMITTER_EMAIL="test@example.com"
 
 CHECKS=0
 FAILURES=0
@@ -162,93 +156,6 @@ test_tasks() {
 }
 
 # ---------------------------------------------------------------------------
-# init-project.sh
-# ---------------------------------------------------------------------------
-
-# make_repo DIR: creates a minimal copy of the template as a git repository with
-# one commit and a remote "origin".
-make_repo() {
-    local dir="$1"
-    mkdir -p "$dir/scripts" "$dir/aitasks"
-    cp "$INIT" "$dir/scripts/"
-    cat > "$dir/AGENTS.md" <<'EOF'
-# AGENTS.md
-
-## About this project
-
-This repository is a **template**.
-
-## Repository layout
-
-Layout text.
-EOF
-    echo "task" > "$dir/aitasks/TASK-0001-init.md"
-    echo "Template license" > "$dir/LICENSE"
-    (
-        cd "$dir" &&
-        git init -q &&
-        git add -A &&
-        git commit -q -m "Template" &&
-        git remote add origin https://example.com/template.git
-    )
-}
-
-test_init_project() {
-    local repo out
-
-    repo="$TMP/init-checks"
-    make_repo "$repo"
-    check_fails "init-project requires a NAME" "$repo/scripts/init-project.sh" --yes
-    check_fails "init-project rejects an invalid NAME" "$repo/scripts/init-project.sh" --yes "my shop"
-    check_fails "init-project rejects an unknown option" "$repo/scripts/init-project.sh" --foo Demo
-    check_fails "init-project asks for confirmation without --yes" \
-        sh -c "'$repo/scripts/init-project.sh' Demo </dev/null"
-    echo "change" >> "$repo/AGENTS.md"
-    check_fails "init-project rejects changes outside aitasks/" "$repo/scripts/init-project.sh" --yes Demo
-    check_equal "a rejected run changes nothing" "1" "$(git -C "$repo" rev-list --count HEAD)"
-    check_contains "help shows the usage" "$("$repo/scripts/init-project.sh" --help)" "Usage:"
-
-    # Reset (default)
-    repo="$TMP/init-reset"
-    make_repo "$repo"
-    echo "status in-work" >> "$repo/aitasks/TASK-0001-init.md"
-    check "init-project accepts changes in aitasks/" "$repo/scripts/init-project.sh" --yes MyShop
-    check_equal "reset leaves a single commit" "1" "$(git -C "$repo" rev-list --count HEAD)"
-    check_equal "reset removes all remotes" "" "$(git -C "$repo" remote)"
-    check_equal "reset commits everything" "" "$(git -C "$repo" status --porcelain)"
-    check_contains "the task change is committed" "$(git -C "$repo" show HEAD:aitasks/TASK-0001-init.md)" \
-        "status in-work"
-    out="$(cat "$repo/AGENTS.md")"
-    check_contains "AGENTS.md names the project" "$out" "This is the project **MyShop**."
-    check_not_contains "AGENTS.md no longer describes the template" "$out" "This repository is a **template**."
-    check_contains "AGENTS.md keeps the other sections" "$out" "## Repository layout"
-    check_fails "reset removes the template's LICENSE" test -e "$repo/LICENSE"
-
-    # Keep history
-    repo="$TMP/init-keep"
-    make_repo "$repo"
-    check "init-project --keep-history succeeds" "$repo/scripts/init-project.sh" --keep-history --yes MyShop
-    check_equal "keep-history adds one commit" "2" "$(git -C "$repo" rev-list --count HEAD)"
-    check_equal "keep-history renames origin to upstream" "upstream" "$(git -C "$repo" remote)"
-    check_contains "keep-history updates AGENTS.md" "$(cat "$repo/AGENTS.md")" "**MyShop**"
-    check_fails "keep-history removes the template's LICENSE" test -e "$repo/LICENSE"
-    check_equal "keep-history commits everything" "" "$(git -C "$repo" status --porcelain)"
-
-    # Keep git (repository created with "Use this template")
-    repo="$TMP/init-keep-git"
-    make_repo "$repo"
-    check_fails "init-project rejects --keep-git together with --keep-history" \
-        "$repo/scripts/init-project.sh" --keep-git --keep-history --yes MyShop
-    check "init-project --keep-git succeeds" "$repo/scripts/init-project.sh" --keep-git --yes MyShop
-    check_equal "keep-git adds one commit" "2" "$(git -C "$repo" rev-list --count HEAD)"
-    check_equal "keep-git keeps origin" "https://example.com/template.git" \
-        "$(git -C "$repo" remote get-url origin 2>/dev/null)"
-    check_equal "keep-git commits everything" "" "$(git -C "$repo" status --porcelain)"
-    check_contains "keep-git updates AGENTS.md" "$(cat "$repo/AGENTS.md")" "**MyShop**"
-    check_fails "keep-git removes the template's LICENSE" test -e "$repo/LICENSE"
-}
-
-# ---------------------------------------------------------------------------
 # check-consistency.sh
 # ---------------------------------------------------------------------------
 
@@ -324,7 +231,6 @@ test_check() {
 # ---------------------------------------------------------------------------
 
 test_tasks
-test_init_project
 test_check
 
 echo "$CHECKS checks, $FAILURES failed."

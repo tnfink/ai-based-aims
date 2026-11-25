@@ -41,8 +41,8 @@ Also collect **evidence from practice**, where available:
 - **Gaps:** are there situations the AI regularly meets without a rule (evidence from step 1),
   or rules that leave the AI guessing (vague words such as "accordingly" or "if needed"
   without a criterion)?
-- **Safety:** do steps that are hard to undo (deleting, overwriting, committing, pushing,
-  running `scripts/init-project.sh`) require the user's confirmation?
+- **Safety:** do steps that are hard to undo (deleting, overwriting, committing, pushing)
+  require the user's confirmation?
 - **Verifiability:** can the AI check each completion condition by a command, a test or an
   inspection?
 - **Skill triggers:** does the `description` in each skill's frontmatter say clearly what the

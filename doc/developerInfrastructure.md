@@ -12,7 +12,7 @@ is needed, add it to this document first, so the whole team installs it.
 |--------|-----------------|------------------------------------------------------------|---------------------|
 | Bash   | 3.2             | Shell for running the scripts in `scripts/`                | `bash --version`    |
 | Python | 3.10            | Scripting language for automation and tooling              | `python3 --version` |
-| Git    | 2.20            | Version control; used by `scripts/init-project.sh`         | `git --version`     |
+| Git    | 2.20            | Version control                                            | `git --version`     |
 
 ### Bash
 
@@ -38,8 +38,7 @@ macOS ships with Bash 3.2, so scripts must not use features of newer Bash versio
 - **Windows:** install [Git for Windows](https://gitforwindows.org/), which also provides Git Bash.
   Enable symbolic links (see below).
 
-Configure your name and email address once, otherwise commits (e.g. by
-`scripts/init-project.sh`) fail:
+Configure your name and email address once, otherwise commits fail:
 
 ```bash
 git config --global user.name "Your Name"

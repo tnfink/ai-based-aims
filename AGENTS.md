@@ -6,6 +6,13 @@ Guidance for AI coding assistants (Claude Code, Codex, Copilot, Cursor, etc.) wo
 
 This is the project **aica-ai-ms**. It was created from a template for software
 development projects that rely heavily on an AI coding assistant.
+
+aica-ai-ms creates an AI management system (AIMS) compliant with ISO/IEC 42001 for any
+organization. It eases the operation of the AIMS by managing all AIMS documents as Markdown
+files in Git and by providing AI skills, so that an AI coding assistant implements the AIMS
+processes; the AIMS also tracks its conformity with ISO/IEC 42001. aica-ai-ms is open source
+under an open license.
+
 The domain, the problems solved and the features of the application are described in
 `README.md`. Keep this section up to date with project-specific information (purpose,
 tech stack, and a reference to `doc/buildAndTest.md` for the build and test commands).
@@ -77,9 +84,6 @@ symbolic links on Windows).
   numbered in the order they are done. For all later tasks, the order is given by their
   dependencies, not by their numbers: if a new task has to be done before existing ones, add it
   to their dependencies instead of renumbering.
-- **Project initialization:** `scripts/init-project.sh NAME` turns a new copy of this template
-  into a new project (renames it, resets or keeps the git history). It deletes the git history by
-  default, so only run it as part of the corresponding task and after the user has confirmed.
 - Keep this file up to date when the structure or conventions of the project change.
 
 ## Development process
