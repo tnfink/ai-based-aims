@@ -11,7 +11,8 @@ aica-ai-ms creates an AI management system (AIMS) compliant with ISO/IEC 42001 f
 organization. It eases the operation of the AIMS by managing all AIMS documents as Markdown
 files in Git and by providing AI skills, so that an AI coding assistant implements the AIMS
 processes; the AIMS also tracks its conformity with ISO/IEC 42001. aica-ai-ms is open source
-under an open license.
+under the 0BSD license. Its context and constraints (e.g. no ISO/IEC 42001 text in the
+project) are described in `doc/context.md`.
 
 The domain, the problems solved and the features of the application are described in
 `README.md`. Keep this section up to date with project-specific information (purpose,

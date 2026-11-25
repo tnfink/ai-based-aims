@@ -25,7 +25,8 @@ documents in Git and an AI coding assistant (AICA).
 
 ## Availability
 
-aica-ai-ms is open source and published under an open license.
+aica-ai-ms is open source and published under the BSD Zero Clause License (0BSD), see
+[`LICENSE`](LICENSE). It is distributed as a template repository on GitHub.
 
 ## Development
 

@@ -4,7 +4,7 @@
 |-------------------|---------------------------------------------------------------|
 | **ID**            | TASK-0004 |
 | **Short description** | Define context and constraints of the application |
-| **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
+| **Status**        | done <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
 | **Dependencies**  | TASK-0002, TASK-0003 |
 
@@ -27,6 +27,10 @@ questions:
 - Which licenses are acceptable for the components and frameworks used to build the
   application (e.g. only permissive licenses such as MIT or Apache 2.0, no copyleft licenses
   such as the GPL, or a list approved by the company)?
+- Under which open source license is the application itself published? `README.md` states
+  that aica-ai-ms is open source under an open license, but no license has been chosen yet
+  (e.g. MIT, Apache 2.0, EUPL 1.2 or GPL 3.0). The license must be compatible with the
+  acceptable licenses of the components.
 - Are there legal or regulatory requirements?
 - Are there constraints on operations, distribution and hosting (e.g. cloud providers, hosting
   location, rules of the company's IT, an app store or a download website, code signing, how
@@ -42,27 +46,38 @@ described in `README.md`. The examples only help the user; they do not suggest a
 
 Record the results in `doc/context.md`, with one section per question.
 
+For the license of the application: add a `LICENSE` file with the standard text of the chosen
+license in the repository root, and name the license with a link to `LICENSE` in the section
+"Availability" of `README.md`.
+
 This should be done after TASK-0002 and TASK-0003, so the domain, problems and features of the
 application described in `README.md` and its quality objectives in `doc/qualityobjectives.md`
 are known. The answers come from the user; the AI asks for them and does not invent them.
 
 ## Acceptance criteria
 
-- [ ] The AI has asked the user about 3rd party systems, constraints on programming languages
-      or frameworks, acceptable licenses of components and frameworks, legal or regulatory
-      requirements, and constraints on operations, distribution and hosting, and has given examples related to this application for each question.
-- [ ] `doc/context.md` exists and has one section per question.
-- [ ] `doc/context.md` describes the 3rd party systems that must be included, or states that
+- [x] The AI has asked the user about 3rd party systems, constraints on programming languages
+      or frameworks, acceptable licenses of components and frameworks, the license of the
+      application, legal or regulatory requirements, and constraints on operations,
+      distribution and hosting, and has given examples related to this application for each
+      question.
+- [x] `doc/context.md` exists and has one section per question.
+- [x] `doc/context.md` describes the 3rd party systems that must be included, or states that
       there are none.
-- [ ] `doc/context.md` describes the constraints on programming languages and frameworks, or
+- [x] `doc/context.md` describes the constraints on programming languages and frameworks, or
       states that there are none.
-- [ ] `doc/context.md` describes the licenses that are acceptable for components and
+- [x] `doc/context.md` describes the licenses that are acceptable for components and
       frameworks, or states that there are no restrictions.
-- [ ] `doc/context.md` describes the legal and regulatory requirements, or states that there
+- [x] `doc/context.md` names the open source license of the application, as chosen by the
+      user.
+- [x] `LICENSE` exists in the repository root and contains the standard text of the chosen
+      license; the section "Availability" of `README.md` names the license and links to
+      `LICENSE`.
+- [x] `doc/context.md` describes the legal and regulatory requirements, or states that there
       are none.
-- [ ] `doc/context.md` describes the constraints on operations, distribution and hosting, or
+- [x] `doc/context.md` describes the constraints on operations, distribution and hosting, or
       states that there are none.
-- [ ] The content of `doc/context.md` is based on the user's answers.
+- [x] The content of `doc/context.md` is based on the user's answers.
 
 ## History
 
@@ -71,3 +86,5 @@ are known. The answers come from the user; the AI asks for them and does not inv
 | Timestamp                | Status | Comment       |
 |--------------------------|--------|---------------|
 | 2026-11-11T16:22+0100 | open   | Task created  |
+| 2026-11-25T10:53+0100 | in-work | Implementation started |
+| 2026-11-25T11:07+0100 | done | All acceptance criteria and the Definition of Done are fulfilled |
