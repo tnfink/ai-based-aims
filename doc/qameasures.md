@@ -1,0 +1,46 @@
+# QA Measures
+
+This document lists the automated QA measures of aica-ai-ms and the quality objectives of
+`doc/qualityobjectives.md` they address. The measures were decided by the user in TASK-0007.
+The skill `perform-qa-measurements` executes them (IDs QA-1 to QA-15); `scripts/check.sh`
+runs all local measurements at once (see `doc/buildAndTest.md`).
+
+## Existing measures
+
+| ID   | Measure                                       | Command                        | Quality objectives |
+|------|-----------------------------------------------|--------------------------------|--------------------|
+| QA-1 | Tests of the Bash scripts                     | `scripts/test.sh`              | Reliability, Maintainability |
+| QA-2 | Syntax and permissions of the scripts         | `scripts/check-consistency.sh` | Reliability |
+| QA-3 | Task files are readable                       | `scripts/check-consistency.sh` | Maintainability |
+| QA-4 | Task dependencies exist and contain no cycle  | `scripts/check-consistency.sh` | Maintainability |
+| QA-5 | Skills are well-formed and registered         | `scripts/check-consistency.sh` | Compatibility, Interaction capability |
+| QA-6 | Links in Markdown files are valid             | `scripts/check-consistency.sh` | Reliability, Interaction capability |
+| QA-7 | Unit tests of the generator                   | `python3 -m unittest`          | Functional suitability, Reliability |
+| QA-8 | Lint                                          | `ruff check`                   | Maintainability, Reliability |
+| QA-9 | Format check                                  | `ruff format --check`          | Maintainability |
+
+## Decided measures
+
+| ID    | Measure | Quality objectives | Task |
+|-------|---------|--------------------|------|
+| QA-10 | **M1 Template validation:** tests check every Markdown document in `aims-template/` and in a generated AIMS: valid front matter subset, unique `id`, valid relative links, `iso` values only as chapter or control numbers | Reliability, Functional suitability | TASK-0009 |
+| QA-11 | **M2 Scenario tests:** generation tests with several sample input repositories (e.g. a small company, a regulated company); every tailoring feature extends the sample inputs and the scenario tests | Flexibility, Functional suitability | TASK-0010 |
+| QA-12 | **M3 Token budget:** a check of size limits for every `SKILL.md` and `AGENTS.md` in `aims-template/` (e.g. at most 500 lines per skill) | Performance efficiency | TASK-0011 |
+| QA-13 | **M4 Standard-library-only check:** a test that `generator/` and the AIMS scripts import only modules of the Python standard library | Compatibility | TASK-0012 |
+| QA-14 | **M5 Security rules in Ruff:** Ruff's built-in security rules (`S`) are enabled | Security | TASK-0012 |
+| QA-15 | **M6 CI on GitHub Actions:** `scripts/check.sh` runs on every push on Linux and macOS with Python 3.12 and the newest Python, the unit tests also on Windows | Compatibility, Reliability | TASK-0013 |
+
+**Rationale:** *proposed by the AI, accepted by the user* for M1 to M6. They close the gaps of
+the existing measures: M1 the consistency of the generated AIMS (Reliability), M2 the
+tailoring to different organizations (Flexibility, the highest-rated objective), M3 the token
+usage (Performance efficiency), M4 the minimal tools (Compatibility), M5 the security of the
+code (Security), and M6 the execution on the supported platforms and Python versions
+(Compatibility, Reliability). M4 and M5 are implemented together, because both are small.
+
+## Suggested measures not chosen
+
+| Measure | Quality objectives | Rationale for not choosing it |
+|---------|--------------------|-------------------------------|
+| M7 Test coverage with coverage.py and a minimum threshold | Maintainability | *Proposed by the AI, accepted by the user:* coverage.py needs `pip` and a virtual environment, which `doc/architecture.md`, topic 10, rejected for pytest. |
+| M8 Mermaid syntax check with `mermaid-cli` | Compatibility | *Proposed by the AI, accepted by the user:* `mermaid-cli` needs Node.js, which conflicts with minimal tools. The user asked to recheck later whether Mermaid is the best solution for diagrams and whether its syntax should be checked with `mermaid-cli` or another tool: TASK-0014. |
+| M9 Secret scanning with gitleaks | Security | *Proposed by the AI, accepted by the user:* an additional tool, and Git servers usually provide secret scanning already. |

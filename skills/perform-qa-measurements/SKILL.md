@@ -14,9 +14,7 @@ turned into fixes or tasks with the user's consent.
 
 ## Measurements
 
-The table lists all measurements of the project. It starts with the measurements of the
-template itself. **TASK-0007** adapts it to the QA measures decided in `doc/qameasures.md`:
-every decided measure gets a row, and the template measurements that still apply stay. A
+The table lists all QA measures of the project as documented in `doc/qameasures.md`. A
 measure whose implementation task is not yet `done` is listed with the status
 `planned (TASK-<NNNN>)` and skipped; that task sets it to `active` and fills in its command.
 
@@ -28,10 +26,19 @@ measure whose implementation task is not yet `done` is listed with the status
 | QA-4 | Task dependencies exist and contain no cycle | `scripts/check-consistency.sh` | its line for QA-4 starts with `OK` | active |
 | QA-5 | Skills are well-formed and registered | `scripts/check-consistency.sh` | its line for QA-5 starts with `OK` | active |
 | QA-6 | Links in Markdown files are valid     | `scripts/check-consistency.sh` | its line for QA-6 starts with `OK` | active |
+| QA-7 | Unit tests of the generator           | `python3 -m unittest` | exit code 0, "OK"         | active |
+| QA-8 | Lint                                  | `ruff check`       | exit code 0                    | active |
+| QA-9 | Format check                          | `ruff format --check` | exit code 0                 | active |
+| QA-10 | M1 Template validation               | -                  | -                              | planned (TASK-0009) |
+| QA-11 | M2 Scenario tests                    | -                  | -                              | planned (TASK-0010) |
+| QA-12 | M3 Token budget                      | -                  | -                              | planned (TASK-0011) |
+| QA-13 | M4 Standard-library-only check       | -                  | -                              | planned (TASK-0012) |
+| QA-14 | M5 Security rules in Ruff            | -                  | -                              | planned (TASK-0012) |
+| QA-15 | M6 CI on GitHub Actions              | -                  | -                              | planned (TASK-0013) |
 
 `scripts/check-consistency.sh` runs QA-2 to QA-6 in one call and prints the findings of every
 failed check; `scripts/check-consistency.sh help` describes each check. Run it once for all of
-its measurements.
+its measurements. `scripts/check.sh` runs all local measurements at once.
 
 ## 1. Prepare
 

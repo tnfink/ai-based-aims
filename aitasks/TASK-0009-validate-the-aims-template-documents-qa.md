@@ -1,0 +1,52 @@
+# TASK-0009: Validate the AIMS template documents (QA measure M1)
+
+| Field             | Value                                                         |
+|-------------------|---------------------------------------------------------------|
+| **ID**            | TASK-0009 |
+| **Short description** | Validate the AIMS template documents (QA measure M1) |
+| **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
+| **External link** | none|
+| **Dependencies**  | TASK-0007 |
+
+## Motivation
+
+In TASK-0007 the user decided the QA measure **M1 (template validation)**, see
+`doc/qameasures.md`. The generated AIMS must never be corrupted and must stay consistent
+(Reliability, rated 4), and its documents must follow the conventions of
+`doc/architecture.md`, topic 3. Today nothing checks the Markdown documents of
+`aims-template/` or of a generated AIMS.
+
+## Task description
+
+Implement the QA measure M1 of `doc/qameasures.md` (measurement QA-10):
+
+- Add `unittest` tests in `tests/` that check every Markdown file in `aims-template/` and in an
+  AIMS generated from sample input data (in a temporary directory):
+  - the front matter is valid according to the subset of `doc/architecture.md`, topic 3 (use
+    `generator/frontmatter.py`),
+  - every document has an `id`, and the IDs are unique,
+  - every relative link points to an existing file,
+  - every value of the key `iso` is a chapter or control number of ISO/IEC 42001 (e.g.
+    `6.1.2`, `A.5.2`), never text.
+- Files that are not documents (e.g. `CLAUDE.md`, which only imports `AGENTS.md`, and the
+  `.gitkeep` placeholders) are excluded explicitly; document the exclusions in the tests.
+- Set the row QA-10 in `skills/perform-qa-measurements/SKILL.md` to `active` with its command,
+  and update `doc/qameasures.md` if the implementation differs from the description there.
+
+## Acceptance criteria
+
+- [ ] Tests in `tests/` check front matter, unique IDs, relative links and `iso` values of all
+      Markdown documents in `aims-template/` and in a generated AIMS, and pass.
+- [ ] A test with a deliberately broken document (e.g. missing `id`, duplicate `id`, broken
+      link, `iso` value with text) shows that each check detects the error.
+- [ ] The row QA-10 in the table of measurements of `skills/perform-qa-measurements/SKILL.md`
+      has a command and the status `active`, and the skill runs it successfully.
+- [ ] `scripts/check.sh` passes.
+
+## History
+
+<!-- All status changes, oldest first. Maintained by scripts/tasks.sh status; do not edit. -->
+
+| Timestamp                | Status | Comment       |
+|--------------------------|--------|---------------|
+| 2026-11-25T20:55+0100 | open   | Task created  |
