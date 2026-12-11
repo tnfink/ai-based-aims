@@ -3,4 +3,6 @@ target-version = "py312"
 line-length = 100
 
 [lint]
-select = ["E", "F", "W", "I", "B", "UP"]
+# S: security rules (QA measure M5, doc/qameasures.md). Suppress a finding only with a
+# comment that gives the reason.
+select = ["E", "F", "W", "I", "B", "UP", "S"]

@@ -47,8 +47,14 @@ class GeneratorTest(unittest.TestCase):
         return code, stderr.getvalue()
 
     def git(self, *args):
-        return subprocess.run(
-            ["git", *args], cwd=self.output, check=True, capture_output=True, text=True
+        # S603, S607: the tests call git with fixed arguments and without a shell; git is
+        # found via PATH on purpose.
+        return subprocess.run(  # noqa: S603
+            ["git", *args],  # noqa: S607
+            cwd=self.output,
+            check=True,
+            capture_output=True,
+            text=True,
         ).stdout
 
     def test_generates_the_aims(self):

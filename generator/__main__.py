@@ -66,8 +66,14 @@ def init_git(output_dir: Path, message: str) -> None:
     """Initialize OUTPUT_DIR as a Git repository and commit all files."""
     for command in (["init", "-q"], ["add", "-A"], ["commit", "-q", "-m", message]):
         try:
-            subprocess.run(
-                ["git", *command], cwd=output_dir, check=True, capture_output=True, text=True
+            # S603, S607: git is called with fixed subcommands and without a shell; it is found
+            # via PATH on purpose, so that the user's Git installation is used.
+            subprocess.run(  # noqa: S603
+                ["git", *command],  # noqa: S607
+                cwd=output_dir,
+                check=True,
+                capture_output=True,
+                text=True,
             )
         except FileNotFoundError as error:
             raise GeneratorError("git is not installed") from error
