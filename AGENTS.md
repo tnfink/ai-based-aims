@@ -37,6 +37,16 @@ Put every file into the directory for its kind:
 | `aims-template/` | Skeleton of a generated AIMS (documents, skills, scripts), copied by the generator |
 | `tests/`    | Unit tests (`unittest`) of the generator                                 |
 
+## ISO/IEC 42001 source
+
+A developer can configure a licensed copy of ISO/IEC 42001 outside the repository in the
+git-ignored file `local-settings.md` (front matter key `iso_source`: a local path or a URL; see
+`doc/buildAndTest.md`). If it is configured, consult it when you need what a chapter or Annex A
+control requires (e.g. `6.1.2`, `A.5.2`), e.g. for template documents or conformance questions:
+read its index first if it has one, then only the part you need. If it is not configured or
+cannot be read, continue without it. Never copy its text into this project; reference it by
+chapter or control number and write derived texts in your own words (see `doc/context.md`).
+
 ## Available tools
 
 Use only the tools listed in [`doc/developerInfrastructure.md`](doc/developerInfrastructure.md);

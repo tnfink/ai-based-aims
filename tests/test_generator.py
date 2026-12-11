@@ -40,10 +40,10 @@ class GeneratorTest(unittest.TestCase):
     def write_organization(self, text):
         (self.input / "organization.md").write_text(text, encoding="utf-8")
 
-    def run_main(self):
+    def run_main(self, *options):
         stderr = io.StringIO()
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(stderr):
-            code = main(["--input", str(self.input), "--output", str(self.output)])
+            code = main(["--input", str(self.input), "--output", str(self.output), *options])
         return code, stderr.getvalue()
 
     def git(self, *args):
@@ -72,9 +72,53 @@ class GeneratorTest(unittest.TestCase):
         self.assertEqual(data["generator_version"], __version__)
         self.assertIn("Demo GmbH", body)
         self.assertNotIn("{{", body)
+        self.assertNotIn("iso_source", data)
+        self.assertNotIn("iso_source", body)
+        self.assertNotIn("iso-source", body)
+        self.assertIn("\n\n## Skills", body)
+        self.assertNotIn("\n\n\n", body)
 
         self.assertEqual(self.git("rev-list", "--count", "HEAD").strip(), "1")
         self.assertEqual(self.git("status", "--porcelain"), "")
+
+    def test_stores_a_local_iso_source(self):
+        self.write_organization("---\nname: Demo GmbH\n---\n")
+        source = self.tmp / "ISO 42001 source"
+        source.mkdir()
+        code, stderr = self.run_main("--iso-source", str(source))
+        self.assertEqual(code, 0, stderr)
+
+        data, body = read(self.output / "AGENTS.md")
+        self.assertEqual(data["iso_source"], str(source.resolve()))
+        self.assertEqual(data["organization"], "Demo GmbH")
+        self.assertIn("## ISO/IEC 42001 source", body)
+        self.assertIn("`iso_source`", body)
+        self.assertNotIn("iso-source:", body)
+        self.assertNotIn("{{", body)
+        self.assertNotIn("\n\n\n", body)
+        self.assertEqual(self.git("status", "--porcelain"), "")
+
+    def test_stores_an_iso_source_url(self):
+        self.write_organization("---\nname: Demo GmbH\n---\n")
+        url = "https://docs.example.com/iso-42001/"
+        code, stderr = self.run_main("--iso-source", url)
+        self.assertEqual(code, 0, stderr)
+        data, _ = read(self.output / "AGENTS.md")
+        self.assertEqual(data["iso_source"], url)
+
+    def test_fails_on_missing_iso_source_path(self):
+        self.write_organization("---\nname: Demo GmbH\n---\n")
+        code, stderr = self.run_main("--iso-source", str(self.tmp / "missing"))
+        self.assertEqual(code, 1)
+        self.assertIn("path not found", stderr)
+        self.assertFalse(self.output.exists())
+
+    def test_fails_on_multi_line_iso_source(self):
+        self.write_organization("---\nname: Demo GmbH\n---\n")
+        code, stderr = self.run_main("--iso-source", "https://a.example.com/\nkey: x")
+        self.assertEqual(code, 1)
+        self.assertIn("single, non-empty line", stderr)
+        self.assertFalse(self.output.exists())
 
     def test_accepts_an_empty_output_directory(self):
         self.write_organization("---\nname: Demo GmbH\n---\n")

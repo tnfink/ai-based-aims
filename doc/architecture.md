@@ -265,3 +265,41 @@ These tools are only needed for the development of aica-ai-ms, not by the organi
   tools, but `py_compile` only finds syntax errors, so the static check is weak.
 
 **Rationale (user):** minimal tools, fast, and a dedicated linter tool.
+
+## 11. External source of the ISO/IEC 42001 text
+
+**Decision (TASK-0015):** the text of ISO/IEC 42001 must not be part of aica-ai-ms or of the
+generated AIMS (see `doc/context.md`), but a licensed copy outside the repositories (e.g.
+converted to Markdown) can be configured as a reference, so that the AI consults the actual
+text where necessary. The reference (`iso_source`) is a local path or a URL.
+
+- **This project (main use):** each developer configures the reference in the file
+  `local-settings.md` in the root of the repository, with the front matter key `iso_source`.
+  The file is listed in `.gitignore`, so no personal path is committed. `AGENTS.md` tells the
+  AI when and how to consult the source.
+- **Generated AIMS:** the reference is an optional parameter of the generation,
+  `python3 -m generator ... --iso-source PATH_OR_URL`. A local path must exist and is stored
+  as an absolute path. The generator stores it as `iso_source` in the front matter of the AIMS
+  `AGENTS.md`, which is committed and shared by all users of the AIMS, and keeps the
+  instructions for the AI in `AGENTS.md` (a block between `iso-source:begin` and
+  `iso-source:end` comments in `aims-template/AGENTS.md`). Without the parameter, the block is
+  removed, so the AIMS contains no instruction that refers to a missing source.
+- In both cases, everything works without a source, and the AI never copies its text into a
+  repository; it references the standard by chapter or control number and writes derived
+  texts in its own words.
+
+**Alternatives discussed:**
+
+- *Environment variable for this project:* nothing in the repository, but the AI must run a
+  shell command to read it, and assistants in an IDE may not see the variable.
+- *Key in the organization's `organization.md` instead of a command line option:* reproducible
+  generation, but the value is committed to the input repository.
+- *Git-ignored local file in the generated AIMS:* fits a per-user licensed copy, but only the
+  user who generated the AIMS would have the reference.
+- *Local directory only:* simplest and always checkable by the generator, but excludes a
+  source on a web server.
+
+**Rationale (user):** a git-ignored local file can be read by every assistant without a
+shell; a command line option keeps the value out of the input repository; in the AIMS, the
+reference is shared by all users, and a path or a URL allows sources on a shared drive or a
+web server.

@@ -11,9 +11,12 @@ operates.
 ## 3rd party systems
 
 - **aica-ai-ms** does not need to interact with any other systems besides the tools it uses,
-  such as an AI.
+  such as an AI. Optionally, the AI reads an external, licensed copy of ISO/IEC 42001 that a
+  developer configures outside the repository (see `doc/architecture.md`, topic 11).
 - **The generated AIMS** must at least reference other systems of the organization by URLs. It
   may also access these systems directly, e.g. through MCP servers.
+- **The generated AIMS** can reference an external, licensed copy of ISO/IEC 42001, given at
+  its generation, which the AI then consults.
 
 ## Programming languages and frameworks
 
@@ -38,7 +41,8 @@ distributed (e.g. Bash, Git) are not restricted.
 
 - **ISO/IEC 42001** is protected by copyright. Its text must not be included in this project,
   neither completely nor partially. Derived texts may be included, such as conformance
-  questions and references to its chapters.
+  questions and references to its chapters. A licensed copy outside the repositories may be
+  referenced and read by the AI (see `doc/architecture.md`, topic 11).
 - **aica-ai-ms** does not fall under any other legal or regulatory requirements.
 - **The organization** operating the generated AIMS can fall under arbitrarily many
   regulations.
