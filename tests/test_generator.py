@@ -26,6 +26,9 @@ GIT_ENV = {
 SKELETON = ["policy", "processes", "registers", "skills", "scripts"]
 REQUIREMENTS_MAP = "iso42001-map.md"
 STATUS_VALUES = {"open", "partial", "implemented", "verified"}
+POLICY = "policy/control-of-documented-information.md"
+# Meta information keys of every AIMS document (doc/architecture.md, topic 3).
+META_KEYS = {"id", "type", "title", "iso", "owner", "status", "approval", "reviewed", "next_review"}
 
 
 class GeneratorTest(unittest.TestCase):
@@ -84,6 +87,23 @@ class GeneratorTest(unittest.TestCase):
         self.assertEqual(self.git("rev-list", "--count", "HEAD").strip(), "1")
         self.assertEqual(self.git("status", "--porcelain"), "")
 
+    def test_generates_the_policy_on_documented_information(self):
+        self.write_organization("---\nid: ORG\nname: Demo GmbH\n---\n# Demo GmbH\n")
+        code, stderr = self.run_main()
+        self.assertEqual(code, 0, stderr)
+
+        data, body = read(self.output / POLICY)
+        self.assertEqual(data["id"], "POL-0001")
+        self.assertIn("7.5", data["iso"])
+        self.assertTrue(META_KEYS <= data.keys(), META_KEYS - data.keys())
+        self.assertNotIn("{{", body)
+        index = (self.output / "AGENTS.md").read_text(encoding="utf-8")
+        self.assertIn(f"]({POLICY})", index)
+
+        _, map_body = read(self.output / REQUIREMENTS_MAP)
+        row = next(line for line in map_body.splitlines() if line.startswith("| 7.5 "))
+        self.assertIn(f"]({POLICY})", row)
+
     def test_generates_the_requirements_map(self):
         self.write_organization("---\nid: ORG\nname: Demo GmbH\n---\n# Demo GmbH\n")
         code, stderr = self.run_main()
@@ -92,6 +112,7 @@ class GeneratorTest(unittest.TestCase):
         path = self.output / REQUIREMENTS_MAP
         data, body = read(path)
         self.assertEqual(data["id"], "MAP-0001")
+        self.assertTrue(META_KEYS <= data.keys(), META_KEYS - data.keys())
         self.assertNotIn("{{", body)
         self.assertIn("(iso42001-map.md)", (self.output / "AGENTS.md").read_text(encoding="utf-8"))
 

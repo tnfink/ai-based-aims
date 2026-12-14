@@ -2,6 +2,12 @@
 id: MAP-0001
 type: map
 title: ISO/IEC 42001 requirements map
+iso: []
+owner: AIMS owner
+status: draft
+approval: yes
+reviewed:
+next_review:
 ---
 # ISO/IEC 42001 requirements map
 
@@ -21,75 +27,75 @@ words; read the standard itself for the requirements. Keep the map up to date wi
 
 ## Chapters 4 to 10
 
-| Requirement                                            | Status | Implementation |
-|--------------------------------------------------------|--------|----------------|
-| 4.1 Internal and external context                      | open   |                |
-| 4.2 Interested parties and their expectations          | open   |                |
-| 4.3 Scope of the AIMS                                  | open   |                |
-| 4.4 Establishing and running the AIMS                  | open   |                |
-| 5.1 Commitment of top management                       | open   |                |
-| 5.2 AI policy                                          | open   |                |
-| 5.3 Roles, responsibilities and authorities            | open   |                |
-| 6.1.1 Planning for risks and opportunities             | open   |                |
-| 6.1.2 Assessing AI risks                               | open   |                |
-| 6.1.3 Treating AI risks, Statement of Applicability    | open   |                |
-| 6.1.4 Assessing the impact of AI systems               | open   |                |
-| 6.2 AI objectives and how to reach them                | open   |                |
-| 6.3 Planning changes to the AIMS                       | open   |                |
-| 7.1 Resources                                          | open   |                |
-| 7.2 Competence                                         | open   |                |
-| 7.3 Awareness                                          | open   |                |
-| 7.4 Communication                                      | open   |                |
-| 7.5 Managing documents and records                     | open   |                |
-| 8.1 Planning and controlling operations                | open   |                |
-| 8.2 Carrying out AI risk assessments                   | open   |                |
-| 8.3 Carrying out AI risk treatment                     | open   |                |
-| 8.4 Carrying out AI system impact assessments          | open   |                |
-| 9.1 Monitoring, measuring and evaluating               | open   |                |
-| 9.2 Internal audits                                    | open   |                |
-| 9.3 Management reviews                                 | open   |                |
-| 10.1 Continual improvement                             | open   |                |
-| 10.2 Nonconformities and corrective actions            | open   |                |
+| Requirement                                            | Status      | Implementation |
+|--------------------------------------------------------|-------------|----------------|
+| 4.1 Internal and external context                      | open        |                |
+| 4.2 Interested parties and their expectations          | open        |                |
+| 4.3 Scope of the AIMS                                  | open        |                |
+| 4.4 Establishing and running the AIMS                  | open        |                |
+| 5.1 Commitment of top management                       | open        |                |
+| 5.2 AI policy                                          | open        |                |
+| 5.3 Roles, responsibilities and authorities            | open        |                |
+| 6.1.1 Planning for risks and opportunities             | open        |                |
+| 6.1.2 Assessing AI risks                               | open        |                |
+| 6.1.3 Treating AI risks, Statement of Applicability    | open        |                |
+| 6.1.4 Assessing the impact of AI systems               | open        |                |
+| 6.2 AI objectives and how to reach them                | open        |                |
+| 6.3 Planning changes to the AIMS                       | open        |                |
+| 7.1 Resources                                          | open        |                |
+| 7.2 Competence                                         | open        |                |
+| 7.3 Awareness                                          | open        |                |
+| 7.4 Communication                                      | open        |                |
+| 7.5 Managing documents and records                     | implemented | [Control of documented information](policy/control-of-documented-information.md) |
+| 8.1 Planning and controlling operations                | open        |                |
+| 8.2 Carrying out AI risk assessments                   | open        |                |
+| 8.3 Carrying out AI risk treatment                     | open        |                |
+| 8.4 Carrying out AI system impact assessments          | open        |                |
+| 9.1 Monitoring, measuring and evaluating               | open        |                |
+| 9.2 Internal audits                                    | open        |                |
+| 9.3 Management reviews                                 | open        |                |
+| 10.1 Continual improvement                             | open        |                |
+| 10.2 Nonconformities and corrective actions            | open        |                |
 
 ## Annex A controls
 
-| Requirement                                            | Status | Implementation |
-|--------------------------------------------------------|--------|----------------|
-| A.2.2 Documented AI policy                             | open   |                |
-| A.2.3 Consistency with other policies                  | open   |                |
-| A.2.4 Regular review of the AI policy                  | open   |                |
-| A.3.2 Assigned AI roles                                | open   |                |
-| A.3.3 Raising concerns about AI                        | open   |                |
-| A.4.2 Documenting the resources of AI systems          | open   |                |
-| A.4.3 Data used by AI systems                          | open   |                |
-| A.4.4 Tools used for AI systems                        | open   |                |
-| A.4.5 Computing and system resources                   | open   |                |
-| A.4.6 People and their skills                          | open   |                |
-| A.5.2 Process for impact assessments                   | open   |                |
-| A.5.3 Records of impact assessments                    | open   |                |
-| A.5.4 Impact on individuals and groups                 | open   |                |
-| A.5.5 Impact on society                                | open   |                |
-| A.6.1.2 Goals for responsible development              | open   |                |
-| A.6.1.3 Processes for responsible design and development | open   |                |
-| A.6.2.2 Requirements of AI systems                     | open   |                |
-| A.6.2.3 Recording design and development               | open   |                |
-| A.6.2.4 Verification and validation                    | open   |                |
-| A.6.2.5 Deployment                                     | open   |                |
-| A.6.2.6 Operation and monitoring                       | open   |                |
-| A.6.2.7 Technical documentation                        | open   |                |
-| A.6.2.8 Event logs                                     | open   |                |
-| A.7.2 Data for developing and improving AI systems     | open   |                |
-| A.7.3 Obtaining data                                   | open   |                |
-| A.7.4 Data quality                                     | open   |                |
-| A.7.5 Origin of data                                   | open   |                |
-| A.7.6 Preparing data                                   | open   |                |
-| A.8.2 Information for users                            | open   |                |
-| A.8.3 Reporting to external parties                    | open   |                |
-| A.8.4 Informing about incidents                        | open   |                |
-| A.8.5 Information for other interested parties         | open   |                |
-| A.9.2 Processes for responsible use                    | open   |                |
-| A.9.3 Goals for responsible use                        | open   |                |
-| A.9.4 Use as intended                                  | open   |                |
-| A.10.2 Sharing responsibilities with third parties     | open   |                |
-| A.10.3 Suppliers                                       | open   |                |
-| A.10.4 Customers                                       | open   |                |
+| Requirement                                            | Status      | Implementation |
+|--------------------------------------------------------|-------------|----------------|
+| A.2.2 Documented AI policy                             | open        |                |
+| A.2.3 Consistency with other policies                  | open        |                |
+| A.2.4 Regular review of the AI policy                  | open        |                |
+| A.3.2 Assigned AI roles                                | open        |                |
+| A.3.3 Raising concerns about AI                        | open        |                |
+| A.4.2 Documenting the resources of AI systems          | open        |                |
+| A.4.3 Data used by AI systems                          | open        |                |
+| A.4.4 Tools used for AI systems                        | open        |                |
+| A.4.5 Computing and system resources                   | open        |                |
+| A.4.6 People and their skills                          | open        |                |
+| A.5.2 Process for impact assessments                   | open        |                |
+| A.5.3 Records of impact assessments                    | open        |                |
+| A.5.4 Impact on individuals and groups                 | open        |                |
+| A.5.5 Impact on society                                | open        |                |
+| A.6.1.2 Goals for responsible development              | open        |                |
+| A.6.1.3 Processes for responsible design and development | open        |                |
+| A.6.2.2 Requirements of AI systems                     | open        |                |
+| A.6.2.3 Recording design and development               | open        |                |
+| A.6.2.4 Verification and validation                    | open        |                |
+| A.6.2.5 Deployment                                     | open        |                |
+| A.6.2.6 Operation and monitoring                       | open        |                |
+| A.6.2.7 Technical documentation                        | open        |                |
+| A.6.2.8 Event logs                                     | open        |                |
+| A.7.2 Data for developing and improving AI systems     | open        |                |
+| A.7.3 Obtaining data                                   | open        |                |
+| A.7.4 Data quality                                     | open        |                |
+| A.7.5 Origin of data                                   | open        |                |
+| A.7.6 Preparing data                                   | open        |                |
+| A.8.2 Information for users                            | open        |                |
+| A.8.3 Reporting to external parties                    | open        |                |
+| A.8.4 Informing about incidents                        | open        |                |
+| A.8.5 Information for other interested parties         | open        |                |
+| A.9.2 Processes for responsible use                    | open        |                |
+| A.9.3 Goals for responsible use                        | open        |                |
+| A.9.4 Use as intended                                  | open        |                |
+| A.10.2 Sharing responsibilities with third parties     | open        |                |
+| A.10.3 Suppliers                                       | open        |                |
+| A.10.4 Customers                                       | open        |                |
