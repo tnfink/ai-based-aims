@@ -10,6 +10,11 @@ marked as `done`**, in addition to the task's own acceptance criteria. The skill
       state of the project: the technical documentation in `doc/`, `README.md`, and the AI docs
       (`AGENTS.md`, skills in `skills/`) if the task changes the structure, conventions or way of
       working. Check by comparing the changes made in the task with the documents describing them.
+- [ ] **The requirements map is updated.** If the task changed the AIMS template
+      (`aims-template/`), `aims-template/iso42001-map.md` reflects the change: the status and
+      the implementation links of every affected ISO/IEC 42001 requirement or Annex A control
+      (see `doc/architecture.md`, topic 6). Check with `git diff --stat` whether
+      `aims-template/` changed, and compare these changes with the map.
 
 ## Changing this document
 

@@ -65,7 +65,7 @@ Constraints and notes:
 - Out of scope: the report scripts themselves (they can be separate tasks); the policy only
   states that the meta information can be used for them.
 - Update the row for chapter 7.5 in the ISO/IEC 42001 requirements map of the AIMS template
-  (created by TASK-0018): applicability, status and a link to the policy.
+  (created by TASK-0018): status and a link to the policy.
 
 ## Acceptance criteria
 
@@ -88,8 +88,8 @@ Constraints and notes:
 - [ ] A test in `tests/test_generator.py` checks that an AIMS generated with
       `python3 -m generator` contains the policy with its `id` and `7.5` in `iso`, and no
       unfilled `{{` placeholder; the test passes.
-- [ ] The row for chapter 7.5 in the requirements map links the policy and has the
-      applicability and status set.
+- [ ] The row for chapter 7.5 in the requirements map links the policy and has its
+      status set.
 - [ ] `scripts/check.sh` passes.
 
 ## History

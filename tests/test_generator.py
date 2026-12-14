@@ -3,6 +3,7 @@
 import contextlib
 import io
 import os
+import re
 import subprocess
 import tempfile
 import unittest
@@ -22,7 +23,9 @@ GIT_ENV = {
     "GIT_COMMITTER_EMAIL": "test@example.com",
 }
 
-SKELETON = ["policy", "processes", "registers", "conformity", "skills", "scripts"]
+SKELETON = ["policy", "processes", "registers", "skills", "scripts"]
+REQUIREMENTS_MAP = "iso42001-map.md"
+STATUS_VALUES = {"open", "partial", "implemented", "verified"}
 
 
 class GeneratorTest(unittest.TestCase):
@@ -80,6 +83,37 @@ class GeneratorTest(unittest.TestCase):
 
         self.assertEqual(self.git("rev-list", "--count", "HEAD").strip(), "1")
         self.assertEqual(self.git("status", "--porcelain"), "")
+
+    def test_generates_the_requirements_map(self):
+        self.write_organization("---\nid: ORG\nname: Demo GmbH\n---\n# Demo GmbH\n")
+        code, stderr = self.run_main()
+        self.assertEqual(code, 0, stderr)
+
+        path = self.output / REQUIREMENTS_MAP
+        data, body = read(path)
+        self.assertEqual(data["id"], "MAP-0001")
+        self.assertNotIn("{{", body)
+        self.assertIn("(iso42001-map.md)", (self.output / "AGENTS.md").read_text(encoding="utf-8"))
+
+        rows = [line for line in body.splitlines() if line.startswith("| ")]
+        headers = [row for row in rows if row.startswith("| Requirement ")]
+        self.assertEqual(len(headers), 2)
+        for header in headers:
+            cells = [cell.strip() for cell in header.strip("|").split("|")]
+            self.assertEqual(cells, ["Requirement", "Status", "Implementation"])
+        requirements = [row.split()[1] for row in rows if row not in headers]
+        self.assertIn("4.1", requirements)
+        self.assertIn("10.2", requirements)
+        self.assertIn("A.2.2", requirements)
+        self.assertIn("A.10.4", requirements)
+        for row in rows:
+            if row not in headers:
+                status = row.strip("|").split("|")[1].strip()
+                self.assertIn(status, STATUS_VALUES, row)
+
+        for target in re.findall(r"\]\(([^)#]+)", body):
+            if "://" not in target:
+                self.assertTrue((path.parent / target).exists(), target)
 
     def test_stores_a_local_iso_source(self):
         self.write_organization("---\nname: Demo GmbH\n---\n")

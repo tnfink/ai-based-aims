@@ -56,6 +56,10 @@ Edit the generated file:
   Prefer criteria that can be checked by a command, a test or an inspection. Do not repeat
   criteria that apply to every task; they are defined in `doc/aiTaskDefinitionOfDone.md`
   (e.g. that the documentation is updated) and checked by `implement-task`.
+- If the task changes the AIMS template (`aims-template/`), add the acceptance criterion that
+  the requirements map `aims-template/iso42001-map.md` is updated accordingly: the status and
+  the implementation links of every ISO/IEC 42001 requirement or Annex A control the change
+  affects (see `doc/architecture.md`, topic 6).
 - The new task must fulfill `doc/aiTaskDefinitionOfReady.md`.
 - If the new task has to be done before existing `open` tasks, add its ID to their
   **Dependencies**; never renumber tasks (see `AGENTS.md`). Do not change tasks with another

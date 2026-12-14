@@ -41,8 +41,11 @@ distributed (e.g. Bash, Git) are not restricted.
 
 - **ISO/IEC 42001** is protected by copyright. Its text must not be included in this project,
   neither completely nor partially. Derived texts may be included, such as conformance
-  questions and references to its chapters. A licensed copy outside the repositories may be
-  referenced and read by the AI (see `doc/architecture.md`, topic 11).
+  questions and references to its chapters. Chapter and control numbers with short, generic
+  headings or terms (e.g. "AI policy", "Competence", "Suppliers") may be used, even if they
+  equal the headings of the standard; the wording of its requirements and guidance may not
+  (user decision). A licensed copy outside the repositories may be referenced and read by the
+  AI (see `doc/architecture.md`, topic 11).
 - **aica-ai-ms** does not fall under any other legal or regulatory requirements.
 - **The organization** operating the generated AIMS can fall under arbitrarily many
   regulations.
