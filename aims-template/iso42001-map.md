@@ -3,9 +3,10 @@ id: MAP-0001
 type: map
 title: ISO/IEC 42001 requirements map
 iso: []
-owner: AIMS owner
+owner: AI Officer
 status: draft
 approval: yes
+approvers: [AI Officer]
 reviewed:
 next_review:
 ---
@@ -35,7 +36,7 @@ words; read the standard itself for the requirements. Keep the map up to date wi
 | 4.4 Establishing and running the AIMS                  | open        |                |
 | 5.1 Commitment of top management                       | open        |                |
 | 5.2 AI policy                                          | open        |                |
-| 5.3 Roles, responsibilities and authorities            | open        |                |
+| 5.3 Roles, responsibilities and authorities            | partial     | [Role catalog](policy/roles.md) |
 | 6.1.1 Planning for risks and opportunities             | open        |                |
 | 6.1.2 Assessing AI risks                               | open        |                |
 | 6.1.3 Treating AI risks, Statement of Applicability    | open        |                |
@@ -64,7 +65,7 @@ words; read the standard itself for the requirements. Keep the map up to date wi
 | A.2.2 Documented AI policy                             | open        |                |
 | A.2.3 Consistency with other policies                  | open        |                |
 | A.2.4 Regular review of the AI policy                  | open        |                |
-| A.3.2 Assigned AI roles                                | open        |                |
+| A.3.2 Assigned AI roles                                | partial     | [Role catalog](policy/roles.md) |
 | A.3.3 Raising concerns about AI                        | open        |                |
 | A.4.2 Documenting the resources of AI systems          | open        |                |
 | A.4.3 Data used by AI systems                          | open        |                |

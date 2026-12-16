@@ -3,9 +3,10 @@ id: POL-0001
 type: policy
 title: Control of documented information
 iso: [7.5]
-owner: AIMS owner
+owner: AI Officer
 status: draft
 approval: yes
+approvers: [AI Officer]
 reviewed:
 next_review:
 ---
@@ -52,11 +53,15 @@ repeated in a header of the body.
 | `type`        | Document type (e.g. `policy`, `process`, `record`)                                 |
 | `title`       | Title of the document                                                              |
 | `iso`         | ISO/IEC 42001 chapters and Annex A controls the document implements (e.g. `[7.5]`) |
-| `owner`       | Role responsible for the content and its review                                    |
+| `owner`       | Role of the [role catalog](roles.md) responsible for the content and its review    |
 | `status`      | `draft` (not yet in force), `active` (in force) or `withdrawn` (no longer in force) |
 | `approval`    | `yes` if the document and its changes need an approval, `no` otherwise             |
+| `approvers`   | Roles of the [role catalog](roles.md) allowed to approve the document as a list (e.g. `[AI Officer]`); any one of them may approve. Required with at least one role if `approval: yes`; empty or absent if `approval: no` |
 | `reviewed`    | Date of the last review (`YYYY-MM-DD`); empty if it has never been reviewed        |
 | `next_review` | Date of the next planned review (`YYYY-MM-DD`); empty means the first review is due |
+
+`owner` and `approvers` contain only role names of the [role catalog](roles.md); a new role is
+added to the catalog before a document uses it.
 
 Author and date of every change are not kept in the front matter: Git records them for each
 commit. Because the meta information is machine-readable, scripts can use it to create
@@ -65,10 +70,23 @@ owner.
 
 ## 4. Creating and changing documents
 
-- New documents and changes are made in a separate branch and proposed by a pull request
-  (merge request) on the organization's Git server. The description of the pull request
-  explains the reason for the change.
+- **Documents that need approval** (`approval: yes`): new documents and changes of their
+  meaning are made in a separate branch and proposed by a pull request (merge request) on the
+  organization's Git server. The description of the pull request explains the reason for the
+  change.
+- **Documents that need no approval** (`approval: no`): every change, also a change of the
+  meaning, can be committed directly to the main branch. A pull request can still be used,
+  e.g. to discuss a change.
+- **Minor changes** of any document can be committed directly to the main branch without a
+  pull request. A change is minor if it does not change the meaning of the document, e.g. the
+  correction of typos, grammar or wording, formatting, or the repair of broken links. Every
+  change that changes what a document requires, allows or describes is not minor. The author
+  of a change decides whether it is minor and is responsible for this decision; Git records
+  who changed what and when.
+- The commit message explains the reason for a change that is committed directly.
 - A new document gets its own `id` and the meta information of section 3.
+- A role named in the text of a document is a role of the [role catalog](roles.md) and is
+  linked to its row in the catalog (e.g. [AI Officer](roles.md#ai-officer)).
 - Changes are always made in the AIMS repository, never in copies of it. Where the AIMS
   provides a script for a change, the script is used.
 - The Git history is the change history; documents do not contain a separate change log.
@@ -76,16 +94,22 @@ owner.
 ## 5. Review and approval
 
 - Documents with `approval: yes` take effect only after a pull request that contains them has
-  been approved on the Git server by a person authorized to approve AIMS documents and has
-  been merged. The approval of the pull request is the approval of the document; the Git
-  server records who approved it and when.
-- The branch protection of the Git server enforces this: the main branch can only be changed
-  by approved pull requests.
+  been approved on the Git server by a person in one of the roles listed in `approvers` and
+  has been merged. The approval of the pull request is the approval of the document; the Git
+  server records who approved it and when. This applies to new documents and to every change
+  of their meaning; minor changes (section 4) need no new approval, because they do not change
+  what was approved.
+- The roles with write access to the AIMS repository may commit directly to the main branch,
+  so that minor changes and changes of documents with `approval: no` need no pull request.
+  The Git server cannot tell a minor change from other changes; the authors are responsible
+  for following this policy, and the Git history makes every direct change traceable.
 - Every reviewer checks that a document is suitable and adequate: it is correct, complete,
   understandable and consistent with the other documents of the AIMS.
 - The owner reviews every document by the date in `next_review` at the latest. A review that
-  leads to no change of the content is also made by pull request: it updates `reviewed` and
-  `next_review`, and sets `status: active` when a draft is approved for the first time.
+  leads to no change of the content updates `reviewed` and `next_review`, and sets
+  `status: active` when a draft is approved for the first time. For a document with
+  `approval: yes` it is made by pull request; for a document with `approval: no` it can be
+  committed directly to the main branch.
 
 ## 6. Availability and distribution
 
@@ -99,8 +123,9 @@ owner.
 
 - The access control of the Git server protects the confidentiality of the documents: read
   and write permissions are granted by role and reviewed regularly.
-- Git protects the integrity: every change is recorded in the history, and the branch
-  protection prevents unapproved changes of the main branch.
+- Git protects the integrity: every change is recorded in the history with its author.
+  Only the roles with write access can change the main branch, and changes of the meaning of
+  documents with `approval: yes` are approved by pull request (section 5).
 - Backups of the Git server protect the documents against loss.
 - The AIMS repository does not contain secrets such as passwords or access tokens, and only
   the personal data that the AIMS processes need.
@@ -111,10 +136,11 @@ owner.
   contractual requirements demand it. The process description of a record states how long
   the record is kept.
 - Git keeps every earlier version of a document. A document that is no longer needed is first
-  withdrawn (`status: withdrawn`) and deleted after its retention period; the deletion is a
-  change by pull request as well.
+  withdrawn (`status: withdrawn`) and deleted after its retention period. Withdrawal and
+  deletion change the meaning of the AIMS: for a document with `approval: yes` they are made
+  by pull request, for a document with `approval: no` they can be committed directly.
 - If information must be removed completely, including from the Git history (e.g. personal
-  data), the owner of the AIMS decides on it and documents the decision.
+  data), the [AI Officer](roles.md#ai-officer) decides on it and documents the decision.
 
 ## 9. Documented information of external origin
 
