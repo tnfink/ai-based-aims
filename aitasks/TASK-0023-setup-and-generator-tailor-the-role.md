@@ -24,17 +24,18 @@ Set up the role catalog in the generator (user's wording): the setup skill asks 
 organization for its roles, writes the answers into the named project, and the generator
 creates the role catalog of the generated AIMS from them.
 
-- **Setup step:** extend the setup skill created by TASK-0017 (in `skills/` of this
-  repository) with a step that sets up the role catalog. The approvers asked in the first step
-  (TASK-0017) must be roles of the catalog, so propose to the user where the step goes (e.g.
-  before or within the first step) and let the user decide; adapt the documented order of the
-  steps (TASK-0017, TASK-0020) accordingly.
+- **Setup step:** extend the setup skill created by TASK-0026 (in `skills/` of this
+  repository) with a step that sets up the role catalog. The first step (TASK-0017) does not
+  ask who approves; the approvers are roles of the catalog (`approvers`), so this step may
+  also ask which roles approve the template documents. Propose to the user where the step
+  goes (e.g. before or after the first step) and let the user decide; adapt the documented
+  order of the steps (TASK-0017, TASK-0020) accordingly.
 - **Questions:** derive the questions from the role catalog of TASK-0022, e.g. which roles
   of the template the organization uses, their names in the organization, additional roles,
   their descriptions and the current role holders. Propose the list of questions to the user
   and let the user decide.
 - **Input format:** the setup skill writes the answers into the named project (the input
-  repository, `doc/architecture.md`, topic 1; TASK-0017). The front matter subset of
+  repository, `doc/architecture.md`, topic 1; TASK-0027). The front matter subset of
   `doc/architecture.md`, topic 3, allows only flat values and simple lists, so a table of
   roles needs another form (e.g. a Markdown table in the body of an input file such as
   `roles.md`, in the same form as the catalog). Propose the input format to the user and let
@@ -48,9 +49,8 @@ creates the role catalog of the generated AIMS from them.
   decide.
 - **Validation:** the generator reports a clear error if the input violates the rules of
   TASK-0022: a role name with characters other than letters, digits, spaces and hyphens, a
-  duplicate role name, or an `owner` or `approvers` value (including the approvers answered in
-  TASK-0017) that is not a role of the catalog.
-- **Test project "SW Vendor":** extend the test project of TASK-0017 with the roles of the
+  duplicate role name, or an `owner` or `approvers` value that is not a role of the catalog.
+- **Test project "SW Vendor":** extend the test project of TASK-0027 with the roles of the
   fictitious software vendor, including current role holders.
 - Document the setup step, the questions and the input format where the setup and the input
   format are documented (`doc/buildAndTest.md` and the setup skill).

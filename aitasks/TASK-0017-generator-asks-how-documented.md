@@ -6,7 +6,7 @@
 | **Short description** | Generator asks how documented information is managed |
 | **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
-| **Dependencies**  | TASK-0016, TASK-0021, TASK-0022 |
+| **Dependencies**  | TASK-0016, TASK-0021, TASK-0022, TASK-0026, TASK-0027 |
 
 ## Motivation
 
@@ -16,9 +16,8 @@ the first step of configuring the AIMS generator, the organization should theref
 about it, so that the policy "Control of documented information" (TASK-0016) fits the
 organization instead of staying generic.
 
-All input the generator needs is collected in one named project, so that the generation can
-be repeated at any time from the same data. A fixed test project ("SW Vendor") lets the tests
-run the generator with known input data and check the result.
+The answers are stored in the named project and tested with the test project "SW Vendor"
+(both from TASK-0027, split off from this task by the user's decision).
 
 ## Task description
 
@@ -26,46 +25,40 @@ Extend the configuration of the AIMS generator so that, **as its first step**, i
 documented information should be managed, and use the answers to tailor the policy
 "Control of documented information" of TASK-0016 in the generated AIMS.
 
-- Determine the questions from the policy of TASK-0016, e.g. the Git server, who approves
-  pull requests for documents that need approval, the default review interval and the meta
-  information to be kept. Propose the list of questions to the user and let the user decide.
-- **Named project:** the generator uses a project with a name. This named project contains
-  all information needed by the generator to create an AIMS (user's wording). The project is
-  the input repository outside the generator (`doc/architecture.md`, topic 1, unchanged; user
-  decision), identified by a name in its front matter (e.g. the key `project` in
-  `organization.md` or in a separate `project.md`). The generator reads the project's name
-  and all its input from this directory (`--input`, see `doc/buildAndTest.md`), and reports a
-  missing name as an error. Record the project and its name in `doc/architecture.md`, topic 1.
-- The answers are input data and are stored in the project, in the front matter subset of
-  topic 3 (e.g. in `organization.md` or a separate file); the user decides where.
-- **Test project "SW Vendor":** add a test project called "SW Vendor" (e.g.
-  `tests/projects/sw-vendor/`), a fictitious software vendor. It contains fixed input data for
-  everything the generator reads (today `organization.md`, and the answers of this task) and is
-  used to test the generator with fixed input data. Later tailoring features (e.g. TASK-0019,
-  TASK-0020) extend it. It can serve as one of the sample inputs of TASK-0010.
+- Determine the questions from the policy "Control of documented information" (TASK-0016,
+  changed by TASK-0021 and TASK-0022), e.g. the Git server and its URL, and the default review
+  interval. Propose the list of questions to the user and let the user decide. Not asked
+  here, because they are decided elsewhere: the meta information keys (fixed by
+  `doc/architecture.md`, topic 3, and checked by the tests), and who approves: approvals are
+  given by the roles in `approvers`, which name roles of the role catalog (TASK-0022); the
+  organization's roles and their holders are set up by TASK-0023.
+- The answers are input data and are stored in the named project (TASK-0027), in the front
+  matter subset of topic 3 (e.g. in `organization.md` or a separate file); the user decides
+  where.
+- **Test project "SW Vendor":** extend the test project of TASK-0027 with fixed answers of
+  this step.
 - The asking is done by the AI with the setup skill (`doc/architecture.md`, topics 1 and 9),
   which writes the answers into the input repository; the generator script reads them. The
-  setup skill does not exist yet: create it in `skills/` of this repository, not in
-  `aims-template/`, because it sets up the generator (its input data) and is not part of the
-  generated AIMS (user decision). Register it in `AGENTS.md` and record its location in
-  `doc/architecture.md`.
+  setup skill and the setup script are created by TASK-0026 (in `skills/` of this repository,
+  not in `aims-template/`, user decision): add this step as the first setup step at the place
+  marked for the setup steps in the skill, and let the skill call the setup script for every
+  change of files (`doc/architecture.md`, topic 4).
 - The generator fills the answers into the policy (e.g. via placeholders as for
-  `{{organization_name}}`); a missing or invalid answer is reported as an error or replaced by
-  a documented default.
+  `{{organization_name}}`, listed in `PLACEHOLDER_FILES` in `generator/__main__.py`); a
+  missing or invalid answer is reported as an error or replaced by a documented default.
+  Keep placeholders out of the front matter of the template documents, or adapt the tests:
+  a placeholder makes the front matter unreadable before the generation, and the role
+  catalog test (`tests/test_role_catalog.py`) then skips the document.
 - Document the questions and input keys in `doc/buildAndTest.md` (or wherever the input
   format is documented).
 
 ## Acceptance criteria
 
-- [ ] The setup of the AIMS asks, as its first step, how documented information should be
-      managed, with the list of questions agreed with the user.
-- [ ] The generator uses a named project that contains all information it needs; a project
-      without a name leads to a clear error, and a test checks this. The named project is
-      described in `doc/architecture.md`, topic 1, and `doc/buildAndTest.md`.
-- [ ] The answers are stored in the project in the front matter subset of
+- [ ] The setup skill of TASK-0026 asks, as its first setup step, how documented information
+      should be managed, with the list of questions agreed with the user.
+- [ ] The answers are stored in the named project in the front matter subset of
       `doc/architecture.md`, topic 3.
-- [ ] The test project "SW Vendor" exists in `tests/` with fixed input data for everything the
-      generator reads, including the answers of this task.
+- [ ] The test project "SW Vendor" contains fixed answers of this step.
 - [ ] A test in `tests/` generates an AIMS from the test project "SW Vendor" and checks that
       the policy "Control of documented information" is tailored with its answers and that
       no unfilled `{{` placeholder remains.
@@ -73,8 +66,8 @@ documented information should be managed, and use the answers to tailor the poli
       (at least 7.5) still link the policy and have the correct status.
 - [ ] Missing or invalid answers lead to a clear error message or a documented default, and
       tests check this.
-- [ ] The setup skill is in `skills/` and registered in `AGENTS.md`; the input keys and the
-      location of the setup skill are documented.
+- [ ] The questions and input keys are documented in `doc/buildAndTest.md` and in the setup
+      skill.
 - [ ] `scripts/check.sh` passes.
 
 ## History

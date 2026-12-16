@@ -23,7 +23,7 @@ scope and the later planning (chapters 4.3 and 6).
 As second step for the generator the context of the organization is asked from the user and
 integrated in the configuration of the generation (user's wording).
 
-- **Second step of the setup:** extend the setup skill created by TASK-0017 (in `skills/` of
+- **Second step of the setup:** extend the setup skill created by TASK-0026 (in `skills/` of
   this repository) so that, after the first step (management of documented information), it
   asks the user for the context of the organization.
 - **Questions:** derive the questions from the placeholders and input keys of the document on
@@ -33,7 +33,7 @@ integrated in the configuration of the generation (user's wording).
   requirements the AIMS addresses, and the scope of the AIMS. Propose the list of questions to
   the user and let the user decide.
 - **Integration in the configuration:** the setup skill writes the answers into the named
-  project (the input repository, `doc/architecture.md`, topic 1; TASK-0017) in the input format
+  project (the input repository, `doc/architecture.md`, topic 1; TASK-0027) in the input format
   decided in TASK-0019, so that
   the generator substitutes them into the document on the context of the organization.
 - Keep the user's answers as given; the skill may propose wording (e.g. for the scope), but the

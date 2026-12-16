@@ -6,7 +6,7 @@
 | **Short description** | Context of the organization in the AIMS template (4) |
 | **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
-| **Dependencies**  | TASK-0017 |
+| **Dependencies**  | TASK-0017, TASK-0027 |
 
 ## Motivation
 
@@ -42,7 +42,7 @@ The template should contain everything which is needed by the specification in c
 - **Placeholders:** the organization-specific content is written as placeholders (e.g.
   `{{organization_name}}`, as in `aims-template/AGENTS.md`) that the generator substitutes
   with values from the named project (the input repository, `doc/architecture.md`, topic 1;
-  introduced by TASK-0017). Add the file to
+  introduced by TASK-0027). Add the file to
   `PLACEHOLDER_FILES` in `generator/__main__.py`. Define the input keys (or input files) for
   these values and document them in `doc/buildAndTest.md` together with `organization.md`.
   Several values are lists or multi-line texts (e.g. issues, interested parties), while the
@@ -57,10 +57,10 @@ The template should contain everything which is needed by the specification in c
   implements, owner, status, approval, review dates) and is managed according to the policy
   `aims-template/policy/control-of-documented-information.md`. Link it from the repository
   layout or conventions in `aims-template/AGENTS.md`.
-- Out of scope: asking the organization for the values with the setup skill (TASK-0017
-  creates the setup skill for chapter 7.5; the questions for chapter 4 are added by
-  TASK-0020), registers for AI systems or interested parties with one file per entry, and
-  the risk assessment (chapter 6).
+- Out of scope: asking the organization for the values with the setup skill (TASK-0026
+  creates the setup skill, TASK-0017 adds the step for chapter 7.5; the questions for
+  chapter 4 are added by TASK-0020), registers for AI systems or interested parties with one
+  file per entry, and the risk assessment (chapter 6).
 
 ## Acceptance criteria
 
@@ -75,7 +75,7 @@ The template should contain everything which is needed by the specification in c
       substitutes; the file is listed in `PLACEHOLDER_FILES`.
 - [ ] The input keys or files for the placeholders, and how lists and multi-line texts are
       stored, are documented in `doc/buildAndTest.md` and recorded in `doc/architecture.md`.
-- [ ] The test project "SW Vendor" (TASK-0017) is extended with fixed values for all
+- [ ] The test project "SW Vendor" (TASK-0027) is extended with fixed values for all
       placeholders of the document.
 - [ ] A test in `tests/test_generator.py` generates an AIMS from the test project "SW Vendor"
       and checks that the document contains its values and no unfilled `{{` placeholder; a test
