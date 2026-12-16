@@ -22,6 +22,8 @@ documents in Git and an AI coding assistant (AICA).
 - **AI skills for the AIMS processes:** the AIMS that is set up provides AI skills, so that an
   AI coding assistant implements the processes of the AIMS and supports its operation.
 - **Conformity tracking:** the AIMS tracks its level of conformity with ISO/IEC 42001.
+- **Generated reports:** the AIMS creates reports from the meta information of its documents
+  with every commit, e.g. the list of the documents due for review.
 - **Optional ISO/IEC 42001 source:** the text of the standard is not included, but a
   licensed copy outside the repositories can be configured, so that the AI consults it.
 
@@ -82,7 +84,7 @@ scripts/tasks.sh help          # all commands
 | `skills/`    | Skills for the AI (`.claude/skills` links here for Claude Code)         |
 | `generator/` | The generator, a Python package (`python3 -m generator`)                |
 | `aims-template/` | Skeleton of a generated AIMS, copied by the generator               |
-| `tests/`     | Unit tests of the generator                                             |
+| `tests/`     | Unit tests of the generator and the AIMS scripts                        |
 
 Key documents:
 

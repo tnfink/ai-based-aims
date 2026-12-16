@@ -52,7 +52,10 @@ processes/<process>/      one directory per AIMS process (e.g. ai-risk-assessmen
 registers/                cross-cutting registers: AI system inventory, risks, objectives,
                           competences, external systems (URLs, MCP servers)
 skills/                   AIMS skills
-scripts/                  scripts for consistent access to the AIMS
+scripts/                  scripts for consistent access to the AIMS (e.g. the report runner
+                          reports.py and the front matter reader frontmatter.py, topic 12)
+reports/                  generated reports, e.g. reviews.md (topic 12); never edited by hand
+.githooks/                Git hooks of the AIMS: the pre-commit hook updates the reports
 iso42001-map.md           requirements map: ISO/IEC 42001 chapters and Annex A controls with
                           their status and links to the implementing parts (see topic 6)
 ```
@@ -94,7 +97,8 @@ conventions:
   ```
 
 - Every document has a stable `id` with a prefix per document type (e.g. `POL-`, `PROC-`,
-  `RISK-`, `AIS-`, `REC-`; `MAP-` for the requirements map of topic 6).
+  `RISK-`, `AIS-`, `REC-`; `MAP-` for the requirements map of topic 6; `REP-` for generated
+  reports, topic 12).
 - **Meta information** of every document of the generated AIMS is kept in its front matter
   with these keys (defined by the policy "Control of documented information",
   `aims-template/policy/control-of-documented-information.md`):
@@ -194,6 +198,18 @@ receives security updates until October 2028 and is the Python of Ubuntu 24.04 L
 
 **Rationale (user):** minimal tools and robust. Minimum version 3.12: still supported and
 widely available, e.g. on Ubuntu 24.04 LTS.
+
+**Shared front matter reader (TASK-0024, user decision):** the reader of the front matter
+subset of topic 3 exists only once, as the AIMS script `aims-template/scripts/frontmatter.py`.
+The AIMS scripts import it directly; the generator and the tests import it as `frontmatter`,
+because the package `generator` puts `aims-template/scripts/` on the module search path (the
+directory name `aims-template` is not a valid package name). AIMS scripts must not import
+`generator`, because the generated AIMS does not contain it; the stdlib-only check (QA-13)
+enforces this.
+
+*Alternatives discussed:* the generator copies its reader into the AIMS during the
+generation (one source, but the AIMS script cannot be tested in the template as it runs in
+the AIMS); a separate reader in the AIMS (two implementations to keep in sync).
 
 ## 6. Conformity tracking
 
@@ -363,3 +379,45 @@ text where necessary. The reference (`iso_source`) is a local path or a URL.
 shell; a command line option keeps the value out of the input repository; in the AIMS, the
 reference is shared by all users, and a path or a URL allows sources on a shared drive or a
 web server.
+
+## 12. Generated reports
+
+**Decision (TASK-0024, user decisions):** the generated AIMS contains reports generated from
+the front matter of its documents in `reports/`, e.g. `reports/reviews.md` (all documents that
+need a review, sorted by `next_review`, withdrawn documents left out).
+
+- **Report runner:** one entry script, `scripts/reports.py`, creates all reports. It keeps a
+  list of reports (output file, input files, build function) and a list of excluded
+  directories without real documents (at least `reports/`, so a report never depends on
+  itself). Every run builds all reports but writes a file only if its content changed;
+  `--check` writes nothing and fails if a report is outdated.
+- **Content:** a report depends only on the documents, not on the current date (no "overdue"
+  marking; the reader compares the dates), so it changes only when the documents change.
+  Ties are sorted by path. A report has a front matter with the meta information of topic 3
+  and an `id` with the prefix `REP-`, and states that it is generated.
+- **Automatic update:** a pre-commit hook, versioned in `.githooks/pre-commit` (Bash 3.2,
+  finds Python 3.12 as `python3`, `python` or `py`), runs the report runner and adds the
+  reports to every commit. The generator activates it (`core.hooksPath`) before the initial
+  commit; after cloning, it is activated once with `git config core.hooksPath .githooks`,
+  because Git does not clone this setting. The runner reads the working tree, not only the
+  staged files: changed documents are committed together. Merges on the Git server do not run
+  the hook; a conflict in a report is resolved by running the report runner.
+
+**Alternatives discussed:**
+
+- *Make or another build tool (just, Task, Ninja):* tracks dependencies and rebuilds only
+  what changed, but rebuilding all reports takes milliseconds, most reports depend on all
+  documents (which Make handles poorly), and every organization would need an additional
+  tool.
+- *One script per report:* simple at first, but every report repeats reading the documents,
+  and the hook and the tests must know every script.
+- *CI job on the Git server:* enforced centrally, but depends on the type of the Git server,
+  which the template does not know, and needs write access for the CI.
+- *Rule for the AI assistant:* simplest, but not enforced.
+- *Building the reports from the staged files only:* exact for partial commits, but more
+  complex; partial commits of documents are rare.
+- *Marking overdue reviews:* the report would change every day without a change of the
+  documents.
+
+**Rationale (user):** the hook works with every Git server; concentrating all reports in one
+script keeps adding reports cheap and makes later optimizations simple.

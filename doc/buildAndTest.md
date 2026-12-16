@@ -20,7 +20,7 @@ every failed step, and exits with 1 if a step failed. Run it before every commit
 |-----------------------|---------------------------------|-------------------------------------------------|
 | Tests of the scripts  | `scripts/test.sh`               | The Bash scripts in `scripts/`                  |
 | Consistency checks    | `scripts/check-consistency.sh`  | Scripts, task files, skills and Markdown links  |
-| Unit tests            | `python3 -m unittest`           | The generator (tests in `tests/`) and that the Python code imports only the standard library (QA-13) |
+| Unit tests            | `python3 -m unittest`           | The generator and the AIMS scripts, e.g. the report runner (tests in `tests/`), and that the Python code imports only the standard library (QA-13) |
 | Lint                  | `ruff check`                    | Static quality check of the Python code, including the security rules `S` (QA-14) |
 | Format                | `ruff format --check`           | Formatting of the Python code                   |
 

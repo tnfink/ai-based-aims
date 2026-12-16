@@ -47,7 +47,7 @@ words; read the standard itself for the requirements. Keep the map up to date wi
 | 7.2 Competence                                         | open        |                |
 | 7.3 Awareness                                          | open        |                |
 | 7.4 Communication                                      | open        |                |
-| 7.5 Managing documents and records                     | implemented | [Control of documented information](policy/control-of-documented-information.md) |
+| 7.5 Managing documents and records                     | implemented | [Control of documented information](policy/control-of-documented-information.md), [report runner](scripts/reports.py) (review report) |
 | 8.1 Planning and controlling operations                | open        |                |
 | 8.2 Carrying out AI risk assessments                   | open        |                |
 | 8.3 Carrying out AI risk treatment                     | open        |                |

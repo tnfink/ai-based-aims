@@ -4,7 +4,7 @@ import re
 import unittest
 from pathlib import Path
 
-from generator.frontmatter import FrontMatterError, parse
+from frontmatter import FrontMatterError, parse
 
 TEMPLATE_DIR = Path(__file__).resolve().parent.parent / "aims-template"
 CATALOG = TEMPLATE_DIR / "policy" / "roles.md"

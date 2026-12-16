@@ -23,7 +23,7 @@ Implement the QA measure M1 of `doc/qameasures.md` (measurement QA-10):
 - Add `unittest` tests in `tests/` that check every Markdown file in `aims-template/` and in an
   AIMS generated from sample input data (in a temporary directory):
   - the front matter is valid according to the subset of `doc/architecture.md`, topic 3 (use
-    `generator/frontmatter.py`),
+    `aims-template/scripts/frontmatter.py`),
   - every document has an `id`, and the IDs are unique,
   - every relative link points to an existing file,
   - every value of the key `iso` is a chapter or control number of ISO/IEC 42001 (e.g.

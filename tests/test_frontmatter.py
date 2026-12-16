@@ -1,8 +1,8 @@
-"""Tests for the front matter reader (generator/frontmatter.py)."""
+"""Tests for the front matter reader (aims-template/scripts/frontmatter.py)."""
 
 import unittest
 
-from generator.frontmatter import FrontMatterError, parse
+from frontmatter import FrontMatterError, parse
 
 VALID = """---
 id: RISK-0007

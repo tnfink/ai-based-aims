@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+#
+# pre-commit - Git hook of the AIMS: updates the generated reports (scripts/reports.py) and
+# adds them to the commit, so that the reports always match the committed documents.
+#
+# Git runs it before every commit once the hooks of the AIMS are activated (the generator
+# does this; after cloning the AIMS, run once):
+#   git config core.hooksPath .githooks
+#
+# The reports are built from the working tree: commit changed documents together.
+# Compatible with Bash 3.2; on Windows it runs in the Bash of Git for Windows.
+
+set -eu
+
+cd "$(git rev-parse --show-toplevel)"
+
+# Find a Python 3.12 or later: on Windows it is often installed as "python" or "py".
+PYTHON=""
+for candidate in python3 python py; do
+    if command -v "$candidate" >/dev/null 2>&1 &&
+        "$candidate" -c 'import sys; sys.exit(sys.version_info < (3, 12))' >/dev/null 2>&1; then
+        PYTHON="$candidate"
+        break
+    fi
+done
+if [ -z "$PYTHON" ]; then
+    echo "pre-commit: Python 3.12 or later not found; the reports were not updated" >&2
+    exit 1
+fi
+
+"$PYTHON" scripts/reports.py >/dev/null
+git add reports

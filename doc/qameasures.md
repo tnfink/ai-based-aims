@@ -26,7 +26,7 @@ runs all local measurements at once (see `doc/buildAndTest.md`).
 | QA-10 | **M1 Template validation:** tests check every Markdown document in `aims-template/` and in a generated AIMS: valid front matter subset, unique `id`, valid relative links, `iso` values only as chapter or control numbers | Reliability, Functional suitability | TASK-0009 |
 | QA-11 | **M2 Scenario tests:** generation tests with several sample input repositories (e.g. a small company, a regulated company); every tailoring feature extends the sample inputs and the scenario tests | Flexibility, Functional suitability | TASK-0010 |
 | QA-12 | **M3 Token budget:** a check of size limits for every `SKILL.md` and `AGENTS.md` in `aims-template/` (e.g. at most 500 lines per skill) | Performance efficiency | TASK-0011 |
-| QA-13 | **M4 Standard-library-only check:** a test (`tests/test_stdlib_only.py`) that `generator/`, the AIMS scripts in `aims-template/` and `tests/` import only modules of the Python standard library (`tests/` added by the user's decision in TASK-0012) | Compatibility | TASK-0012 |
+| QA-13 | **M4 Standard-library-only check:** a test (`tests/test_stdlib_only.py`) that `generator/`, the AIMS scripts in `aims-template/` and `tests/` import only modules of the Python standard library (`tests/` added by the user's decision in TASK-0012); the AIMS scripts may import each other but not `generator` (TASK-0024) | Compatibility | TASK-0012 |
 | QA-14 | **M5 Security rules in Ruff:** Ruff's built-in security rules (`S`) are enabled | Security | TASK-0012 |
 | QA-15 | **M6 CI on GitHub Actions:** `scripts/check.sh` runs on every push on Linux and macOS with Python 3.12 and the newest Python, the unit tests also on Windows | Compatibility, Reliability | TASK-0013 |
 

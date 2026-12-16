@@ -5,14 +5,16 @@ import io
 import os
 import re
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
+from frontmatter import read
+
 from generator import __version__
 from generator.__main__ import main
-from generator.frontmatter import read
 
 # Git identity for the commits in the generated repositories, independent of the developer's
 # configuration.
@@ -28,6 +30,7 @@ REQUIREMENTS_MAP = "iso42001-map.md"
 STATUS_VALUES = {"open", "partial", "implemented", "verified"}
 POLICY = "policy/control-of-documented-information.md"
 ROLE_CATALOG = "policy/roles.md"
+REVIEWS = "reports/reviews.md"
 # Meta information keys of every AIMS document (doc/architecture.md, topic 3).
 META_KEYS = {"id", "type", "title", "iso", "owner", "status", "approval", "reviewed", "next_review"}
 
@@ -127,6 +130,47 @@ class GeneratorTest(unittest.TestCase):
         self.assertIn('<a id="ai-officer"></a>AI Officer', body)
         index = (self.output / "AGENTS.md").read_text(encoding="utf-8")
         self.assertIn(f"]({ROLE_CATALOG})", index)
+
+    def run_reports(self, *args):
+        # S603: the tests run the report runner of the generated AIMS with fixed arguments.
+        return subprocess.run(  # noqa: S603
+            [sys.executable, "scripts/reports.py", *args],
+            cwd=self.output,
+            capture_output=True,
+            text=True,
+        )
+
+    def test_generates_the_review_report_and_activates_the_hook(self):
+        self.write_organization("---\nid: ORG\nname: Demo GmbH\n---\n# Demo GmbH\n")
+        code, stderr = self.run_main()
+        self.assertEqual(code, 0, stderr)
+
+        self.assertEqual(self.git("config", "core.hooksPath").strip(), ".githooks")
+        self.assertIn(REVIEWS, self.git("ls-files").splitlines())
+        self.assertNotIn("__pycache__", self.git("ls-files"))
+        data, body = read(self.output / REVIEWS)
+        self.assertEqual(data["id"], "REP-0001")
+        self.assertIn(f"](../{POLICY})", body)
+        self.assertNotIn("{{", body)
+        result = self.run_reports("--check")
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_the_hook_updates_the_review_report_with_every_commit(self):
+        self.write_organization("---\nid: ORG\nname: Demo GmbH\n---\n# Demo GmbH\n")
+        code, stderr = self.run_main()
+        self.assertEqual(code, 0, stderr)
+
+        policy = self.output / POLICY
+        text = policy.read_text(encoding="utf-8").replace(
+            "next_review:\n", "next_review: 2027-03-31\n", 1
+        )
+        policy.write_text(text, encoding="utf-8")
+        self.git("add", POLICY)
+        self.git("commit", "-q", "-m", "Plan the next review")
+
+        committed = self.git("show", f"HEAD:{REVIEWS}")
+        self.assertIn("| 2027-03-31 | [Control of documented information]", committed)
+        self.assertEqual(self.git("status", "--porcelain"), "")
 
     def test_generates_the_requirements_map(self):
         self.write_organization("---\nid: ORG\nname: Demo GmbH\n---\n# Demo GmbH\n")

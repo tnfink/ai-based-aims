@@ -65,8 +65,10 @@ added to the catalog before a document uses it.
 
 Author and date of every change are not kept in the front matter: Git records them for each
 commit. Because the meta information is machine-readable, scripts can use it to create
-reports, e.g. a list of the documents whose review is due or of the documents without an
-owner.
+reports. The script [`reports.py`](../scripts/reports.py) creates the reports in `reports/`
+with every commit, e.g. `reports/reviews.md`, the list of all documents that need a review,
+sorted by the date of their next review. Reports are generated and never edited by hand; a
+change of a report alone is not a change of the meaning of a document.
 
 ## 4. Creating and changing documents
 
@@ -105,7 +107,8 @@ owner.
   for following this policy, and the Git history makes every direct change traceable.
 - Every reviewer checks that a document is suitable and adequate: it is correct, complete,
   understandable and consistent with the other documents of the AIMS.
-- The owner reviews every document by the date in `next_review` at the latest. A review that
+- The owner reviews every document by the date in `next_review` at the latest; the report
+  `reports/reviews.md` shows which reviews are due next (section 3). A review that
   leads to no change of the content updates `reviewed` and `next_review`, and sets
   `status: active` when a draft is approved for the first time. For a document with
   `approval: yes` it is made by pull request; for a document with `approval: no` it can be

@@ -35,7 +35,7 @@ Put every file into the directory for its kind:
 | `aitasks/`  | Tasks for the AI assistant, one file per task                           |
 | `generator/` | The generator, a Python package (`python3 -m generator`)               |
 | `aims-template/` | Skeleton of a generated AIMS (documents, skills, scripts), copied by the generator |
-| `tests/`    | Unit tests (`unittest`) of the generator                                 |
+| `tests/`    | Unit tests (`unittest`) of the generator and the AIMS scripts            |
 
 ## ISO/IEC 42001 source
 
