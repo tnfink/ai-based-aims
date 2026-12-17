@@ -23,29 +23,43 @@ named project and the test project.
   the input repository outside the generator (`doc/architecture.md`, topic 1, unchanged; user
   decision), identified by a name in its front matter (e.g. the key `project` in
   `organization.md` or in a separate `project.md`); propose the place to the user. The
-  generator reads the project's name and all its input from this directory (`--input`, see
-  `doc/buildAndTest.md`), and reports a missing name as an error. Record the project and its
-  name in `doc/architecture.md`, topic 1.
-- **Setup:** the setup script of TASK-0026 creates the input repository: extend it so that the
-  created input repository contains the project's name, and let the setup skill of TASK-0026
-  ask for it.
+  generator reads the project's name and all its input from this directory
+  (`python3 -m generator generate --input DIR`, see `doc/buildAndTest.md`, section "Set up an
+  AIMS"), and reports a missing or invalid name as an error (`error: ...`, exit code 1, as
+  for the other input errors). Adapt the existing tests whose input has no project name
+  (`tests/test_generator.py`, `tests/test_setup.py`). Record the project and its name in
+  `doc/architecture.md`, topic 1.
+- **Setup:** the setup script of TASK-0026 creates the input repository with
+  `python3 -m generator init-input --name NAME [--dir DIR]`: extend it so that the created
+  input repository contains the project's name (e.g. a new option of `init-input`; propose
+  it to the user), and let the setup skill `skills/setup-aims/SKILL.md` ask for it in its
+  section "2. Ask for the basic data" and pass it to `init-input`. The default directory
+  names are derived from the organization's name today (`<slug>-aims-input`,
+  `<slug>-aims`, `doc/architecture.md`, topic 9); propose to the user whether they are
+  derived from the project's name instead, and keep them unchanged if the user does not
+  decide otherwise.
 - **Test project "SW Vendor":** add a test project called "SW Vendor" (e.g.
   `tests/projects/sw-vendor/`), a fictitious software vendor. It contains fixed input data for
   everything the generator reads (today `organization.md` and the project's name) and is used
   to test the generator with fixed input data. Later tailoring features (TASK-0017,
   TASK-0019, TASK-0020, TASK-0023) extend it. It can serve as one of the sample inputs of
   TASK-0010.
-- Document the named project and the test project in `doc/buildAndTest.md`.
+- Document the named project, the new `init-input` option and the test project in
+  `doc/buildAndTest.md`.
 - Out of scope: the setup questions and the tailoring of the AIMS (TASK-0017, TASK-0020,
   TASK-0023).
 
 ## Acceptance criteria
 
 - [ ] The generator uses a named project that contains all information it needs; a project
-      without a name leads to a clear error, and a test checks this. The named project is
-      described in `doc/architecture.md`, topic 1, and `doc/buildAndTest.md`.
-- [ ] The setup script creates an input repository with the project's name, the setup skill
-      asks for it, and a test checks the created input repository.
+      without a name leads to a clear error (`error: ...`, exit code 1), and a test checks
+      this. The named project is described in `doc/architecture.md`, topic 1, and
+      `doc/buildAndTest.md`.
+- [ ] `python3 -m generator init-input` creates an input repository with the project's name
+      (with the option agreed with the user), and a test in `tests/test_setup.py` checks the
+      created input repository and the error for an invalid project name.
+- [ ] The setup skill `skills/setup-aims/SKILL.md` asks for the project's name and passes it
+      to `init-input`.
 - [ ] The test project "SW Vendor" exists in `tests/` with fixed input data for everything the
       generator reads, and a test generates an AIMS from it without errors and without
       unfilled `{{` placeholders.

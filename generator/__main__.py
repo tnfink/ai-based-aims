@@ -1,7 +1,16 @@
-"""Generates a new AIMS repository from the input repository of an organization.
+"""Sets up the AIMS of an organization: the setup script of doc/architecture.md, topics 1 and 9.
 
 Usage:
-    python3 -m generator --input DIR --output DIR [--iso-source PATH_OR_URL]
+    python3 -m generator init-input --name NAME [--dir DIR]
+    python3 -m generator generate --input DIR [--output DIR] [--iso-source PATH_OR_URL]
+
+``init-input`` creates the input repository of an organization: a new Git repository with an
+``organization.md`` that contains the organization's name, and an initial commit. ``generate``
+generates a new AIMS repository from an input repository. Without ``--dir`` or ``--output``,
+the repositories are created next to the generator, i.e. in the parent directory of the
+generator repository, as ``<slug>-aims-input`` and ``<slug>-aims``, where ``<slug>`` is derived
+from the organization's name (e.g. ``Demo GmbH`` -> ``demo-gmbh``). The skill ``setup-aims``
+calls these commands.
 
 The input directory must contain ``organization.md`` with the key ``name`` in its front
 matter. The output directory must not exist yet or must be empty. The generator copies
@@ -23,13 +32,20 @@ import re
 import shutil
 import subprocess
 import sys
+import unicodedata
 from pathlib import Path
 
-from frontmatter import FrontMatterError, read
+from frontmatter import FrontMatterError, parse, read
 
 from generator import __version__
 
-TEMPLATE_DIR = Path(__file__).resolve().parent.parent / "aims-template"
+GENERATOR_ROOT = Path(__file__).resolve().parent.parent
+TEMPLATE_DIR = GENERATOR_ROOT / "aims-template"
+# The default locations of the input repository and the AIMS are "next to the generator"
+# (doc/architecture.md, topic 9); the tests replace this directory.
+DEFAULT_PARENT_DIR = GENERATOR_ROOT.parent
+INPUT_SUFFIX = "-aims-input"
+AIMS_SUFFIX = "-aims"
 ORGANIZATION_FILE = "organization.md"
 PLACEHOLDER_FILES = ("AGENTS.md",)
 AIMS_INDEX_FILE = "AGENTS.md"
@@ -65,7 +81,69 @@ def read_organization_name(input_dir: Path) -> str:
 def check_output_dir(output_dir: Path) -> None:
     """Fail unless OUTPUT_DIR does not exist yet or is an empty directory."""
     if output_dir.exists() and (not output_dir.is_dir() or any(output_dir.iterdir())):
-        raise GeneratorError(f"output directory exists and is not empty: {output_dir}")
+        raise GeneratorError(f"directory exists and is not empty: {output_dir}")
+
+
+def slug(name: str) -> str:
+    """Return the directory name part derived from the organization NAME, e.g. 'demo-gmbh'."""
+    ascii_name = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode("ascii")
+    result = re.sub(r"[^a-z0-9]+", "-", ascii_name.lower()).strip("-")
+    if not result:
+        raise GeneratorError(
+            f"cannot derive a directory name from the organization name '{name}'; "
+            "give the directory explicitly"
+        )
+    return result
+
+
+def default_input_dir(name: str) -> Path:
+    """Return the default location of the input repository of the organization NAME."""
+    return DEFAULT_PARENT_DIR / f"{slug(name)}{INPUT_SUFFIX}"
+
+
+def default_output_dir(name: str) -> Path:
+    """Return the default location of the AIMS repository of the organization NAME."""
+    return DEFAULT_PARENT_DIR / f"{slug(name)}{AIMS_SUFFIX}"
+
+
+def organization_text(name: str) -> str:
+    """Return the content of organization.md for the organization NAME.
+
+    NAME must be storable as a flat value of the front matter subset (doc/architecture.md,
+    topic 3); this is checked by reading the result back.
+    """
+    if not name or "\n" in name or "\r" in name:
+        raise GeneratorError("the organization name must be a single, non-empty line")
+    text = f"---\nid: ORG\nname: {name}\n---\n\n# {name}\n"
+    try:
+        data, _ = parse(text, ORGANIZATION_FILE)
+    except FrontMatterError as error:
+        raise GeneratorError(
+            f"the organization name '{name}' cannot be stored in the front matter: {error}"
+        ) from error
+    if data.get("name") != name:
+        raise GeneratorError(
+            f"the organization name '{name}' cannot be stored in the front matter "
+            "(it must not start with '[')"
+        )
+    return text
+
+
+def init_input(name: str, input_dir: Path | None = None) -> Path:
+    """Create the input repository of the organization NAME and return its directory.
+
+    Without INPUT_DIR, the repository is created at the default location next to the
+    generator. The directory must not exist yet or must be empty.
+    """
+    name = name.strip()
+    text = organization_text(name)
+    if input_dir is None:
+        input_dir = default_input_dir(name)
+    check_output_dir(input_dir)
+    input_dir.mkdir(parents=True, exist_ok=True)
+    (input_dir / ORGANIZATION_FILE).write_text(text, encoding="utf-8")
+    init_git(input_dir, f"Input repository of {name}, created by aica-ai-ms {__version__}")
+    return input_dir
 
 
 def fill_placeholders(output_dir: Path, values: dict[str, str]) -> None:
@@ -109,14 +187,17 @@ def apply_iso_source(output_dir: Path, iso_source: str | None) -> None:
     path.write_text(text, encoding="utf-8")
 
 
-def init_git(output_dir: Path, message: str) -> None:
-    """Initialize OUTPUT_DIR as a Git repository, activate its hooks and commit all files."""
-    for command in (
-        ["init", "-q"],
-        ["config", "core.hooksPath", AIMS_HOOKS_DIR],
-        ["add", "-A"],
-        ["commit", "-q", "-m", message],
-    ):
+def init_git(output_dir: Path, message: str, hooks_dir: str | None = None) -> None:
+    """Initialize OUTPUT_DIR as a Git repository and commit all files.
+
+    HOOKS_DIR optionally names the directory of the repository's Git hooks; they are activated
+    before the commit.
+    """
+    commands = [["init", "-q"]]
+    if hooks_dir is not None:
+        commands.append(["config", "core.hooksPath", hooks_dir])
+    commands += [["add", "-A"], ["commit", "-q", "-m", message]]
+    for command in commands:
         try:
             # S603, S607: git is called with fixed subcommands and without a shell; it is found
             # via PATH on purpose, so that the user's Git installation is used.
@@ -136,12 +217,17 @@ def init_git(output_dir: Path, message: str) -> None:
             ) from error
 
 
-def generate(input_dir: Path, output_dir: Path, iso_source: str | None = None) -> None:
-    """Generate the AIMS in OUTPUT_DIR from the input repository INPUT_DIR.
+def generate(
+    input_dir: Path, output_dir: Path | None = None, iso_source: str | None = None
+) -> Path:
+    """Generate the AIMS in OUTPUT_DIR from the input repository INPUT_DIR; return OUTPUT_DIR.
 
+    Without OUTPUT_DIR, the AIMS is created at the default location next to the generator.
     ISO_SOURCE optionally names an external source of the ISO/IEC 42001 text.
     """
     name = read_organization_name(input_dir)
+    if output_dir is None:
+        output_dir = default_output_dir(name)
     if iso_source is not None:
         iso_source = normalize_iso_source(iso_source)
     check_output_dir(output_dir)
@@ -154,28 +240,78 @@ def generate(input_dir: Path, output_dir: Path, iso_source: str | None = None) -
     )
     fill_placeholders(output_dir, {"organization_name": name, "generator_version": __version__})
     apply_iso_source(output_dir, iso_source)
-    init_git(output_dir, f"Initial AIMS of {name}, generated by aica-ai-ms {__version__}")
+    init_git(
+        output_dir,
+        f"Initial AIMS of {name}, generated by aica-ai-ms {__version__}",
+        hooks_dir=AIMS_HOOKS_DIR,
+    )
+    return output_dir
+
+
+def run_init_input(args: argparse.Namespace) -> None:
+    input_dir = init_input(args.name, args.dir).resolve()
+    print(f"Created the input repository of {args.name.strip()} in {input_dir}")
+    print("Next steps:")
+    print("  1. Complete the input data (the setup skill setup-aims asks for it).")
+    print(f"  2. Generate the AIMS: python3 -m generator generate --input {input_dir}")
+
+
+def run_generate(args: argparse.Namespace) -> None:
+    output_dir = generate(args.input, args.output, args.iso_source).resolve()
+    input_dir = args.input.resolve()
+    print(f"Generated the AIMS in {output_dir}")
+    print("Next steps: push both repositories to your organization's Git server, e.g.")
+    for directory in (input_dir, output_dir):
+        print(f"  git -C {directory} remote add origin <URL of the repository>")
+        print(f"  git -C {directory} push -u origin HEAD")
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="python3 -m generator",
+        description="Set up the AIMS of an organization: create its input repository and "
+        "generate the AIMS repository from it.",
+    )
+    commands = parser.add_subparsers(dest="command", required=True, metavar="COMMAND")
+
+    init = commands.add_parser(
+        "init-input",
+        help="create the input repository of an organization",
+        description="Create the input repository of an organization: a new Git repository "
+        "with organization.md and an initial commit.",
+    )
+    init.add_argument("--name", required=True, help="name of the organization")
+    init.add_argument(
+        "--dir",
+        type=Path,
+        help=f"input repository (default: next to the generator, <slug>{INPUT_SUFFIX})",
+    )
+    init.set_defaults(run=run_init_input)
+
+    gen = commands.add_parser(
+        "generate",
+        help="generate the AIMS repository from an input repository",
         description="Generate a new AIMS repository from the input repository of an organization.",
     )
-    parser.add_argument("--input", required=True, type=Path, help="input repository")
-    parser.add_argument("--output", required=True, type=Path, help="new AIMS repository")
-    parser.add_argument(
+    gen.add_argument("--input", required=True, type=Path, help="input repository")
+    gen.add_argument(
+        "--output",
+        type=Path,
+        help=f"new AIMS repository (default: next to the generator, <slug>{AIMS_SUFFIX})",
+    )
+    gen.add_argument(
         "--iso-source",
         metavar="PATH_OR_URL",
         help="optional external source of the ISO/IEC 42001 text (local path or URL)",
     )
+    gen.set_defaults(run=run_generate)
+
     args = parser.parse_args(argv)
     try:
-        generate(args.input, args.output, args.iso_source)
+        args.run(args)
     except GeneratorError as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
-    print(f"Generated the AIMS in {args.output}")
     return 0
 
 

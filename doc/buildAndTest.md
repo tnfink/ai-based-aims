@@ -1,7 +1,7 @@
 # Build and Test
 
-This document lists the commands to test and check aica-ai-ms and to run the generator. Run
-all commands from the repository root. The required tools are listed in
+This document lists the commands to test and check aica-ai-ms and to set up an AIMS with the
+generator. Run all commands from the repository root. The required tools are listed in
 `doc/developerInfrastructure.md`.
 
 **There is no build step:** the generator is Python with the standard library only, so nothing
@@ -26,24 +26,52 @@ every failed step, and exits with 1 if a step failed. Run it before every commit
 
 To fix formatting findings, run `ruff format` (this changes files).
 
-## Run the generator
+## Set up an AIMS
+
+An organization sets up its AIMS with the skill `setup-aims` (e.g. `/setup-aims` in Claude
+Code). The skill asks for the organization's name, the locations of the repositories and the
+optional ISO/IEC 42001 source, asks the setup steps and calls the setup script for every step
+that changes files. The setup script is the generator, `python3 -m generator`, with two
+commands; they can also be called without an AI:
 
 ```bash
-python3 -m generator --input DIR --output DIR [--iso-source PATH_OR_URL]
+python3 -m generator init-input --name NAME [--dir DIR]
+python3 -m generator generate --input DIR [--output DIR] [--iso-source PATH_OR_URL]
 ```
 
+Both commands create a new Git repository with an initial commit; Git needs a configured
+`user.name` and `user.email` for it. Without `--dir` or `--output`, the repositories are
+created **next to the generator**, i.e. in the parent directory of the generator repository,
+as `<slug>-aims-input` and `<slug>-aims`. `<slug>` is derived from the organization's name:
+lower case, letters without accents, every other character sequence replaced by `-` (e.g.
+`Demo GmbH` becomes `demo-gmbh`). After each command, the script prints what it did and the
+next steps; errors are printed as `error: ...` with exit code 1.
+
+### Create the input repository: `init-input`
+
+- `--name`: the organization's name, a single line. Leading and trailing spaces are removed;
+  a name that cannot be stored as a flat value of the front matter subset (empty, multi-line,
+  or starting with one of `[ { | > & * !`) is an error.
+- `--dir` (optional): the directory of the new input repository. It must not exist yet or
+  must be empty.
+
+It creates `organization.md` with the organization's name:
+
+```markdown
+---
+id: ORG
+name: Demo GmbH
+---
+
+# Demo GmbH
+```
+
+### Generate the AIMS: `generate`
+
 - `--input`: the input repository of the organization. It must contain `organization.md`
-  with the key `name` in its front matter, e.g.:
-
-  ```markdown
-  ---
-  id: ORG
-  name: Demo GmbH
-  ---
-  ```
-
-- `--output`: the directory of the new AIMS repository. It must not exist yet or must be
-  empty.
+  with the key `name` in its front matter (see above).
+- `--output` (optional): the directory of the new AIMS repository. It must not exist yet or
+  must be empty. The default is derived from the name in `organization.md`.
 - `--iso-source` (optional): an external source of the ISO/IEC 42001 text, e.g. a licensed
   copy converted to Markdown: a local path (it must exist and is stored as an absolute path)
   or a URL. The generator stores it as `iso_source` in the front matter of the AIMS
@@ -52,8 +80,8 @@ python3 -m generator --input DIR --output DIR [--iso-source PATH_OR_URL]
   such instructions.
 
 The generator copies `aims-template/`, fills in the organization name and the generator version
-in `AGENTS.md`, and creates a new Git repository with an initial commit. Git needs a configured
-`user.name` and `user.email` for this commit.
+in `AGENTS.md`, and creates a new Git repository with an initial commit. Afterwards, the
+organization pushes the input repository and the AIMS repository to its own Git server.
 
 ## Configure the ISO/IEC 42001 source for the development
 
@@ -70,4 +98,4 @@ iso_source: /path/to/ISO_42001_AI_Readable
 
 `iso_source` is a local path or a URL. `AGENTS.md` tells the AI when to consult it. Without
 the file, the AI works without the source. To pass the same source to a generated AIMS, use
-the generator option `--iso-source`.
+the option `--iso-source` of `python3 -m generator generate`.

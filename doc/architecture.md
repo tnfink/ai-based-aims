@@ -16,6 +16,19 @@ to the development process of this project, not to the application.
   AIMS template directory (`aims-template/`) with the skeleton of an AIMS (documents, AIMS
   skills and AIMS scripts), and a setup skill backed by a script that generates an AIMS.
   Organizations update the generator with `git pull`.
+
+  *Setup skill and script (TASK-0026, user decision):* the setup script is the generator
+  itself, `python3 -m generator`, with the subcommands `init-input` (creates the input
+  repository) and `generate` (generates the AIMS); the earlier single command
+  `python3 -m generator --input DIR --output DIR` became `generate`. The script does every
+  deterministic step, so the setup is repeatable, tested and possible without an AI. The setup
+  skill `skills/setup-aims/` conducts the conversation with the user and calls the script for
+  every step that changes files. It is in `skills/` of this repository, not in
+  `aims-template/`, because it sets up the generator's input and is not part of the
+  generated AIMS. Its section "Setup steps" is the place where the tasks that collect input
+  data add their steps. *Alternatives discussed:* a separate module
+  `python3 -m generator.setup` (keeps the old command line, but two entry points); a script
+  in `scripts/` (mixes the user-facing setup with the development scripts).
 - **Input data:** the organization's answers for the generator (e.g. its processes, tools,
   domain and the competences of its users) are stored in a separate input repository, outside
   the generator and outside the generated AIMS.
@@ -298,8 +311,12 @@ diagrams (e.g. GitHub or GitLab). An HTML or PDF export is decided later in **TA
   `git pull`. Releases are Git tags with version numbers (e.g. `v1.2.0`), so an organization
   can pull or pin a specific release.
 - **Set-up:** the setup skill and script create the input repository and the AIMS repository
-  as new Git repositories (by default next to the generator). The organization pushes both to
-  its own Git server.
+  as new Git repositories, each with an initial commit (`python3 -m generator init-input` and
+  `generate`, see topic 1 and `doc/buildAndTest.md`). By default, they are created next to the
+  generator, i.e. in the parent directory of the generator repository, as `<slug>-aims-input`
+  and `<slug>-aims`, with `<slug>` derived from the organization's name (user decision,
+  TASK-0026; fixed names would allow only one organization per directory). The organization
+  pushes both to its own Git server.
 - **Operation:** people work in the AIMS repository with their AI assistant. Every change is a
   commit; changes that need approval are reviewed through merge or pull requests on the
   organization's Git server (topic 3); access
@@ -354,7 +371,7 @@ text where necessary. The reference (`iso_source`) is a local path or a URL.
   The file is listed in `.gitignore`, so no personal path is committed. `AGENTS.md` tells the
   AI when and how to consult the source.
 - **Generated AIMS:** the reference is an optional parameter of the generation,
-  `python3 -m generator ... --iso-source PATH_OR_URL`. A local path must exist and is stored
+  `python3 -m generator generate ... --iso-source PATH_OR_URL`. A local path must exist and is stored
   as an absolute path. The generator stores it as `iso_source` in the front matter of the AIMS
   `AGENTS.md`, which is committed and shared by all users of the AIMS, and keeps the
   instructions for the AI in `AGENTS.md` (a block between `iso-source:begin` and

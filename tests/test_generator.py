@@ -1,4 +1,4 @@
-"""Tests for the generation of an AIMS (python3 -m generator)."""
+"""Tests for the generation of an AIMS (python3 -m generator generate)."""
 
 import contextlib
 import io
@@ -53,7 +53,9 @@ class GeneratorTest(unittest.TestCase):
     def run_main(self, *options):
         stderr = io.StringIO()
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(stderr):
-            code = main(["--input", str(self.input), "--output", str(self.output), *options])
+            code = main(
+                ["generate", "--input", str(self.input), "--output", str(self.output), *options]
+            )
         return code, stderr.getvalue()
 
     def git(self, *args):

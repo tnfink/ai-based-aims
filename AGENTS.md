@@ -16,8 +16,8 @@ project) are described in `doc/context.md`.
 
 **Tech stack:** Python 3.12 or later with the standard library only (generator and AIMS
 scripts), Markdown with a front matter subset for all AIMS documents, Git; `unittest` for the
-tests and Ruff for the static quality check. There is no build step. The commands to test,
-check and run the generator are in [`doc/buildAndTest.md`](doc/buildAndTest.md).
+tests and Ruff for the static quality check. There is no build step. The commands to test and
+check, and the setup commands of the generator, are in [`doc/buildAndTest.md`](doc/buildAndTest.md).
 
 The domain, the problems solved and the features of the application are described in
 `README.md`. Keep this section up to date with project-specific information (purpose,
@@ -76,6 +76,7 @@ check whether a skill applies and follow it. Assistants without native skill sup
 | `review-documentation` | check all documents in `doc/` for consistency and correctness             |
 | `review-ai-specs`      | check this file, the skills and the other AI docs for speed, efficiency and correctness |
 | `perform-qa-measurements` | execute all QA measurements (tests, static and consistency checks) and report the results |
+| `setup-aims`           | set up the AIMS of an organization: create its input repository and generate the AIMS with the setup script `python3 -m generator` |
 
 `.claude/skills` is a symbolic link to `skills/`, so Claude Code registers the skills natively;
 do not put skills into `.claude/skills` directly (see `doc/developerInfrastructure.md` for

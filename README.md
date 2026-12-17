@@ -33,6 +33,22 @@ aica-ai-ms is open source and published under the BSD Zero Clause License (0BSD)
 [`LICENSE`](LICENSE). It is distributed as a public GitHub repository that organizations clone
 and update with `git pull`.
 
+## Set up an AIMS
+
+Clone this repository, start your AI coding assistant in it and run the skill `setup-aims`
+(in Claude Code: `/setup-aims`; in other assistants, ask "set up an AIMS"). It asks for the
+organization's name, where to create the repositories and an optional ISO/IEC 42001 source,
+then creates two new Git repositories, by default next to this repository: the input
+repository with the organization's answers and the AIMS repository. Push both to your
+organization's Git server. Without an AI, call the setup script directly:
+
+```bash
+python3 -m generator init-input --name "Demo GmbH"
+python3 -m generator generate --input ../demo-gmbh-aims-input
+```
+
+The commands and their options are described in [`doc/buildAndTest.md`](doc/buildAndTest.md).
+
 ## Development
 
 This project was created from the template
@@ -44,7 +60,7 @@ introduces its development process.
 
 Install the tools listed in [`doc/developerInfrastructure.md`](doc/developerInfrastructure.md)
 and an AI coding assistant, then start the assistant in the project directory, e.g. `claude`.
-The commands to run the tests and checks and to run the generator are described in
+The commands to run the tests and checks and to set up an AIMS are described in
 [`doc/buildAndTest.md`](doc/buildAndTest.md); `scripts/check.sh` runs all tests and checks.
 
 ### Working with tasks
@@ -102,6 +118,7 @@ Skills:
 - `review-ai-specs`: checks `AGENTS.md`, the skills and the other AI docs for speed, efficiency
   and correctness
 - `perform-qa-measurements`: executes all QA measurements and reports the results
+- `setup-aims`: sets up the AIMS of an organization with the setup script (see "Set up an AIMS")
 
 Scripts:
 
