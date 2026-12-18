@@ -1,73 +1,71 @@
-# TASK-0017: Generator asks how documented information is managed
+# TASK-0017: Setup and AIMS skill: management of documented information
 
 | Field             | Value                                                         |
 |-------------------|---------------------------------------------------------------|
 | **ID**            | TASK-0017 |
-| **Short description** | Generator asks how documented information is managed |
+| **Short description** | Setup and AIMS skill: management of documented information |
 | **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
-| **Dependencies**  | TASK-0016, TASK-0021, TASK-0022, TASK-0026, TASK-0027, TASK-0029 |
+| **Dependencies**  | TASK-0016, TASK-0021, TASK-0022, TASK-0029, TASK-0032 |
 
 ## Motivation
 
-Before the AIMS can be generated, the organization must decide how its documented information
-is managed (ISO/IEC 42001, chapter 7.5), because every later AIMS document depends on it. As
-the first step of configuring the AIMS generator, the organization should therefore be asked
-about it, so that the policy "Control of documented information" (TASK-0016) fits the
-organization instead of staying generic.
+Before the AIMS is set up, the organization must decide how its documented information is
+managed (ISO/IEC 42001, chapter 7.5), because every later AIMS document depends on it. As the
+first step of the setup, the organization should therefore be asked about it, so that the
+policy "Control of documented information" (TASK-0016) fits the organization instead of
+staying generic.
 
-The answers are stored in the named project and tested with the test project "SW Vendor"
-(both from TASK-0027, split off from this task by the user's decision).
+Since TASK-0029, aica-ai-ms is a project template that is set up in place
+(`doc/architecture.md`, topics 1 and 9): the questions are an AIMS skill, because they must be
+asked again when the management of documented information changes, and a setup task runs this
+skill for the first time. The input repository, the named project and the test project
+"SW Vendor" of TASK-0026 and TASK-0027 are replaced.
 
 ## Task description
 
-Extend the configuration of the AIMS generator so that, **as its first step**, it asks how
-documented information should be managed, and use the answers to tailor the policy
-"Control of documented information" of TASK-0016 in the generated AIMS.
+Ask, as the first setup task, how documented information should be managed, and tailor the
+policy "Control of documented information" of TASK-0016 in place with the answers.
 
-- Determine the questions from the policy "Control of documented information" (TASK-0016,
-  changed by TASK-0021 and TASK-0022), e.g. the Git server and its URL, and the default review
-  interval. Propose the list of questions to the user and let the user decide. Not asked
-  here, because they are decided elsewhere: the meta information keys (fixed by
-  `doc/architecture.md`, topic 3, and checked by the tests), and who approves: approvals are
-  given by the roles in `approvers`, which name roles of the role catalog (TASK-0022); the
-  organization's roles and their holders are set up by TASK-0023.
-- The answers are input data and are stored in the named project (TASK-0027), in the front
-  matter subset of topic 3 (e.g. in `organization.md` or a separate file); the user decides
-  where.
-- **Test project "SW Vendor":** extend the test project of TASK-0027 with fixed answers of
-  this step.
-- The asking is done by the AI with the setup skill (`doc/architecture.md`, topics 1 and 9),
-  which writes the answers into the input repository; the generator script reads them. The
-  setup skill and the setup script are created by TASK-0026 (in `skills/` of this repository,
-  not in `aims-template/`, user decision): add this step as the first setup step at the place
-  marked for the setup steps in the skill, and let the skill call the setup script for every
-  change of files (`doc/architecture.md`, topic 4).
-- The generator fills the answers into the policy (e.g. via placeholders as for
-  `{{organization_name}}`, listed in `PLACEHOLDER_FILES` in `generator/__main__.py`); a
-  missing or invalid answer is reported as an error or replaced by a documented default.
-  Keep placeholders out of the front matter of the template documents, or adapt the tests:
-  a placeholder makes the front matter unreadable before the generation, and the role
-  catalog test (`tests/test_role_catalog.py`) then skips the document.
-- Document the questions and input keys in `doc/buildAndTest.md` (or wherever the input
-  format is documented).
+- **Questions:** determine the questions from the policy "Control of documented
+  information" (TASK-0016, changed by TASK-0021 and TASK-0022), e.g. the Git server and its
+  URL, and the default review interval. Propose the list of questions to the user and let
+  the user decide. Not asked here, because they are decided elsewhere: the meta information
+  keys (fixed by `doc/architecture.md`, topic 3, and checked by the tests), and who approves:
+  approvals are given by the roles in `approvers`, which name roles of the role catalog
+  (TASK-0022); the organization's roles and their holders are set up by TASK-0023.
+- **AIMS skill:** an AIMS skill in `skills/` (format of `doc/architecture.md`, topic 4,
+  listed in the section "Operating the AIMS" of `AGENTS.md`) asks the questions, proposes
+  answers, and tailors the policy in place with the answers; it can be run again during
+  operation when the management of documented information changes. Changes of files are made
+  by scripts where the skill fills in values (e.g. the placeholders of the format of
+  TASK-0030), following topic 4; propose to the user which changes are made by a script.
+  Keep the user's answers as given.
+- **Setup task:** add the setup task that runs this skill for the first time as the first
+  setup task with questions in `setup/tasks/`, in the layout of TASK-0032, before the final
+  setup task.
+- **No unfilled placeholders:** after the skill has run, the policy contains no placeholder;
+  a missing or invalid answer is reported as an error or replaced by a documented default.
+- **Tests:** a test runs the scripts of the skill with fixed answers on a temporary copy of
+  the repository and checks that the policy is tailored with the answers and contains no
+  placeholder; tests check the error or default for missing or invalid answers. If the
+  scenario tests of TASK-0010 exist, extend their sample organizations with answers of this
+  setup task.
+- Document the questions in the skill and the setup task.
 
 ## Acceptance criteria
 
-- [ ] The setup skill of TASK-0026 asks, as its first setup step, how documented information
-      should be managed, with the list of questions agreed with the user.
-- [ ] The answers are stored in the named project in the front matter subset of
-      `doc/architecture.md`, topic 3.
-- [ ] The test project "SW Vendor" contains fixed answers of this step.
-- [ ] A test in `tests/` generates an AIMS from the test project "SW Vendor" and checks that
-      the policy "Control of documented information" is tailored with its answers and that
-      no unfilled `{{` placeholder remains.
-- [ ] The rows of `aims-template/iso42001-map.md` affected by the changes of the template
-      (at least 7.5) still link the policy and have the correct status.
+- [ ] An AIMS skill in `skills/<name>/SKILL.md` asks how documented information should be
+      managed, with the list of questions agreed with the user, and tailors the policy
+      "Control of documented information" in place; it is listed in the section "Operating
+      the AIMS" of `AGENTS.md`.
+- [ ] A setup task in `setup/tasks/` runs this skill as the first setup task with questions.
+- [ ] A test runs the scripts of the skill with fixed answers on a temporary copy of the
+      repository and checks that the policy contains the answers and no placeholder.
 - [ ] Missing or invalid answers lead to a clear error message or a documented default, and
       tests check this.
-- [ ] The questions and input keys are documented in `doc/buildAndTest.md` and in the setup
-      skill.
+- [ ] The rows of `iso42001-map.md` affected by the changes (at least 7.5) still link the
+      policy and have the correct status.
 - [ ] `scripts/check.sh` passes.
 
 ## History

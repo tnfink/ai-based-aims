@@ -6,36 +6,42 @@
 | **Short description** | Add scenario tests with sample organizations (QA measure M2) |
 | **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none|
-| **Dependencies**  | TASK-0007, TASK-0029 |
+| **Dependencies**  | TASK-0007, TASK-0029, TASK-0032 |
 
 ## Motivation
 
 In TASK-0007 the user decided the QA measure **M2 (scenario tests)**, see `doc/qameasures.md`.
 Flexibility is the highest-rated quality objective (5): the AIMS must be tailored to the exact
-needs of each organization (processes, tools, domain, competences of the users). Today the
-generator is tested with a single minimal input only.
+needs of each organization (processes, tools, domain, competences of the users). Since
+TASK-0029, aica-ai-ms is a project template that an organization sets up in place
+(`doc/architecture.md`, topics 1 and 9), so the scenarios are sample organizations that set
+up a copy of the template with their own answers.
 
 ## Task description
 
 Implement the QA measure M2 of `doc/qameasures.md` (measurement QA-11):
 
-- Add at least two sample input repositories as test data in `tests/` (e.g. a small company
-  and a company in a regulated domain), following the conventions of `doc/architecture.md`,
-  topic 3. They contain only the input the generator currently reads (`organization.md`), and
-  are extended by every later tailoring feature.
-- Add `unittest` tests that generate an AIMS from each sample input and check the result.
-- Document in `doc/qameasures.md` (measure M2) that every tailoring feature must extend the
-  sample inputs and the scenario tests.
+- Add at least two sample organizations as test data in `tests/` (e.g. a small company and a
+  company in a regulated domain): each consists of fixed answers for every setup task of
+  `setup/tasks/` (TASK-0032), in a form the tests can feed to the scripts the setup tasks
+  use. They are extended by every later setup task.
+- Add `unittest` tests that, for each sample organization, set up a temporary copy of the
+  repository from `template-development` via the initialization script (TASK-0031) and the
+  setup tasks to the state `operational`, and check the result (e.g. the answers are in the
+  tailored documents, the state checks for `operational` pass).
+- Document in `doc/qameasures.md` (measure M2) that every setup task and every tailoring
+  feature must extend the sample organizations and the scenario tests.
 - Set the row QA-11 in `skills/perform-qa-measurements/SKILL.md` to `active` with its command.
 
 Creating the demo organization is out of scope (a later task).
 
 ## Acceptance criteria
 
-- [ ] At least two sample input repositories exist in `tests/`, and a scenario test generates
-      and checks an AIMS for each of them; the tests pass.
-- [ ] `doc/qameasures.md` states that every tailoring feature extends the sample inputs and
-      the scenario tests.
+- [ ] At least two sample organizations with fixed answers for every setup task exist in
+      `tests/`, and a scenario test sets up and checks a copy of the repository for each of
+      them up to the state `operational`; the tests pass.
+- [ ] `doc/qameasures.md` states that every setup task and every tailoring feature extends
+      the sample organizations and the scenario tests.
 - [ ] The row QA-11 in the table of measurements of `skills/perform-qa-measurements/SKILL.md`
       has a command and the status `active`, and the skill runs it successfully.
 - [ ] `scripts/check.sh` passes.

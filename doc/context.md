@@ -4,30 +4,31 @@ This document describes the context and the constraints of aica-ai-ms (see `READ
 limit the options for the architecture (`doc/architecture.md`) and the implementation. The
 content is based on the user's answers.
 
-aica-ai-ms is the application that generates an AI management system (AIMS). The constraints
-below distinguish between **aica-ai-ms** itself and the **generated AIMS** that an organization
-operates.
+aica-ai-ms is a project template for an AI management system (AIMS): an organization clones
+it and sets up its AIMS in place (see `doc/architecture.md`, topics 1 and 9). The constraints
+below distinguish between **aica-ai-ms** itself and the **AIMS** that an organization creates
+from it and operates.
 
 ## 3rd party systems
 
 - **aica-ai-ms** does not need to interact with any other systems besides the tools it uses,
   such as an AI. Optionally, the AI reads an external, licensed copy of ISO/IEC 42001 that a
   developer configures outside the repository (see `doc/architecture.md`, topic 11).
-- **The generated AIMS** must at least reference other systems of the organization by URLs. It
+- **The AIMS** must at least reference other systems of the organization by URLs. It
   may also access these systems directly, e.g. through MCP servers.
-- **The generated AIMS** can reference an external, licensed copy of ISO/IEC 42001, given at
-  its generation, which the AI then consults.
+- **The AIMS** can reference an external, licensed copy of ISO/IEC 42001, given during
+  its setup, which the AI then consults.
 
 ## Programming languages and frameworks
 
 - **aica-ai-ms** uses a minimal set of tools. They must be easily available on a modern macOS
   system.
-- **The generated AIMS** uses the tools that are used in the target organization.
+- **The AIMS** uses the tools that are used in the target organization.
 
 ## Acceptable licenses of components and frameworks
 
 Only permissive licenses (MIT, BSD, 0BSD, Apache 2.0, ISC) are acceptable for everything that
-becomes part of aica-ai-ms or of the generated AIMS. Tools that are only used and not
+becomes part of aica-ai-ms or of an AIMS. Tools that are only used and not
 distributed (e.g. Bash, Git) are not restricted.
 
 ## License of the application
@@ -35,7 +36,8 @@ distributed (e.g. Bash, Git) are not restricted.
 - **aica-ai-ms** is published under the **BSD Zero Clause License (0BSD)** (see
   [`LICENSE`](../LICENSE)). It imposes no conditions, so organizations can freely tailor the
   copied templates, skills and scripts.
-- **The generated AIMS** uses a license chosen by the organization.
+- **The AIMS** uses a license chosen by the organization; the initialization script removes
+  the template's `LICENSE`.
 
 ## Legal and regulatory requirements
 
@@ -47,18 +49,21 @@ distributed (e.g. Bash, Git) are not restricted.
   (user decision). A licensed copy outside the repositories may be referenced and read by the
   AI (see `doc/architecture.md`, topic 11).
 - **aica-ai-ms** does not fall under any other legal or regulatory requirements.
-- **The organization** operating the generated AIMS can fall under arbitrarily many
+- **The organization** operating the AIMS can fall under arbitrarily many
   regulations.
 
 ## Operations, distribution and hosting
 
-- **Distribution:** aica-ai-ms is an application, not a template: it is distributed as a
-  public GitHub repository that organizations clone and update with `git pull` (see
-  `doc/architecture.md`, topic 9).
-- **Updates:** the generator is updated with `git pull`; the organization's input data is
-  kept separately, so it is not affected (see `doc/architecture.md`, topic 1). An existing
-  generated AIMS is not updated automatically, because it differs from the template
-  immediately after its creation.
+- **Distribution:** aica-ai-ms is a project template, distributed like the original template
+  for software development: a public GitHub repository that organizations clone. Right after
+  the clone, an initialization script wipes the complete Git history and the link to the
+  origin; the organization then pushes the new repository to its own Git server (see
+  `doc/architecture.md`, topic 9). Until TASK-0030 to TASK-0032 are implemented, aica-ai-ms
+  still contains the earlier generator.
+- **Updates:** an AIMS is not updated automatically, because it differs from the template
+  immediately after its setup. Usually there is only one AIMS per organization; an AIMS skill
+  looks at the central template for improvements that may be ported to the AIMS
+  (TASK-0033).
 - **Hosting:** the only constraint is a Git server that the organization must provide. This can
   change: if the AIMS includes HTML or PDF exports or Mermaid diagrams, these should be
   supported by the Git server (e.g. GitLab).

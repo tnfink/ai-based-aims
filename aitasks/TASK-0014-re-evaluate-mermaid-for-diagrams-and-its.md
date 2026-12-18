@@ -19,7 +19,7 @@ topic 3, and its rendering on the Git server by topic 8.
 
 ## Task description
 
-1. Evaluate whether Mermaid is the best solution for diagrams in aica-ai-ms and the generated
+1. Evaluate whether Mermaid is the best solution for diagrams in aica-ai-ms and the
    AIMS. Present Mermaid and at least one alternative (e.g. PlantUML, D2, Graphviz, or
    diagrams as images), with their advantages and disadvantages with respect to
    `doc/qualityobjectives.md` and `doc/context.md` (e.g. rendering by GitHub and GitLab,

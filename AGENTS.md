@@ -7,17 +7,20 @@ Guidance for AI coding assistants (Claude Code, Codex, Copilot, Cursor, etc.) wo
 This is the project **aica-ai-ms**. It was created from a template for software
 development projects that rely heavily on an AI coding assistant.
 
-aica-ai-ms creates an AI management system (AIMS) compliant with ISO/IEC 42001 for any
-organization. It eases the operation of the AIMS by managing all AIMS documents as Markdown
-files in Git and by providing AI skills, so that an AI coding assistant implements the AIMS
-processes; the AIMS also tracks its conformity with ISO/IEC 42001. aica-ai-ms is open source
+aica-ai-ms is a project template for an AI management system (AIMS) compliant with
+ISO/IEC 42001 for any organization: an organization clones it and sets up its AIMS in place
+(`doc/architecture.md`, topics 1 and 9, decided in TASK-0029; implemented by TASK-0030 to
+TASK-0032, until then the repository still contains the earlier generator). It eases the
+operation of the AIMS by managing all AIMS documents as Markdown files in Git and by providing
+AI skills, so that an AI coding assistant implements the AIMS processes; the AIMS also tracks
+its conformity with ISO/IEC 42001. aica-ai-ms is open source
 under the 0BSD license. Its context and constraints (e.g. no ISO/IEC 42001 text in the
 project) are described in `doc/context.md`.
 
-**Tech stack:** Python 3.12 or later with the standard library only (generator and AIMS
+**Tech stack:** Python 3.12 or later with the standard library only (AIMS and setup
 scripts), Markdown with a front matter subset for all AIMS documents, Git; `unittest` for the
 tests and Ruff for the static quality check. There is no build step. The commands to test and
-check, and the setup commands of the generator, are in [`doc/buildAndTest.md`](doc/buildAndTest.md).
+check, and the commands of the earlier generator, are in [`doc/buildAndTest.md`](doc/buildAndTest.md).
 
 The domain, the problems solved and the features of the application are described in
 `README.md`. Keep this section up to date with project-specific information (purpose,
@@ -33,9 +36,9 @@ Put every file into the directory for its kind:
 | `scripts/`  | All scripts (build, test, setup, deployment, utilities)                 |
 | `skills/`   | Skills for the AI assistant (see below)                                 |
 | `aitasks/`  | Tasks for the AI assistant, one file per task                           |
-| `generator/` | The generator, a Python package (`python3 -m generator`)               |
-| `aims-template/` | Skeleton of a generated AIMS (documents, skills, scripts), copied by the generator |
-| `tests/`    | Unit tests (`unittest`) of the generator and the AIMS scripts            |
+| `generator/` | The earlier generator (`python3 -m generator`), replaced by the template (TASK-0030) |
+| `aims-template/` | Skeleton of the AIMS (documents, skills, scripts); moves to the main directory (TASK-0030) |
+| `tests/`    | Unit tests (`unittest`) of the AIMS scripts (and, until TASK-0030, of the generator) |
 
 ## ISO/IEC 42001 source
 
@@ -76,7 +79,7 @@ check whether a skill applies and follow it. Assistants without native skill sup
 | `review-documentation` | check all documents in `doc/` for consistency and correctness             |
 | `review-ai-specs`      | check this file, the skills and the other AI docs for speed, efficiency and correctness |
 | `perform-qa-measurements` | execute all QA measurements (tests, static and consistency checks) and report the results |
-| `setup-aims`           | set up the AIMS of an organization: create its input repository and generate the AIMS with the setup script `python3 -m generator` |
+| `setup-aims`           | set up an AIMS with the earlier generator (`python3 -m generator`); moves to `setup/skills/` (TASK-0032) |
 
 `.claude/skills` is a symbolic link to `skills/`, so Claude Code registers the skills natively;
 do not put skills into `.claude/skills` directly (see `doc/developerInfrastructure.md` for

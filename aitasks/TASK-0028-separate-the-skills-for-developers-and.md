@@ -4,7 +4,7 @@
 |-------------------|---------------------------------------------------------------|
 | **ID**            | TASK-0028 |
 | **Short description** | Separate the skills for developers and generator users |
-| **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
+| **Status**        | aborted <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
 | **Dependencies**  | TASK-0026, TASK-0029 |
 
@@ -69,3 +69,4 @@ generator.
 | Timestamp                | Status | Comment       |
 |--------------------------|--------|---------------|
 | 2026-12-17T13:30+0100 | open   | Task created  |
+| 2026-12-18T12:00+0100 | aborted | Covered by TASK-0029: AGENTS.md separates operating and changing the AIMS in two sections (implemented by TASK-0030); organizations no longer clone a development repository with foreign skills |

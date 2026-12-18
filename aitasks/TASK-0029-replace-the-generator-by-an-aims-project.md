@@ -4,7 +4,7 @@
 |-------------------|---------------------------------------------------------------|
 | **ID**            | TASK-0029 |
 | **Short description** | Replace the generator by an AIMS project template |
-| **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
+| **Status**        | done <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
 | **Dependencies**  | none |
 
@@ -165,26 +165,26 @@ files, not code; the implementation follows in new tasks.
 
 ## Acceptance criteria
 
-- [ ] The details 1 to 8 are decided by the user and recorded.
-- [ ] `doc/architecture.md` records the directory `setup/` with its subdirectories, the
+- [x] The details 1 to 8 are decided by the user and recorded.
+- [x] `doc/architecture.md` records the directory `setup/` with its subdirectories, the
       separate setup tasks (layout, IDs), the setup skill and how the AI finds it, the AIMS
       content in the main directory, the first and the final setup task, the states
       "Template Development", "Cloned", "In setup" and "Operational" with their transitions,
       the checks per state and the rule for development tasks on `setup/`, the scope of the
       document control, the distribution and the updates.
-- [ ] `doc/architecture.md` (topics 1 and 9 and every other affected topic) and
+- [x] `doc/architecture.md` (topics 1 and 9 and every other affected topic) and
       `doc/context.md` describe the project template as the current approach, with the
       generator as a discussed alternative and the reasons for the change.
-- [ ] `README.md` and `AGENTS.md` no longer describe the generator as the current approach
+- [x] `README.md` and `AGENTS.md` no longer describe the generator as the current approach
       (checked with `grep -n -i generator README.md AGENTS.md`).
-- [ ] Every open task has been reviewed against the decisions: at least TASK-0008,
+- [x] Every open task has been reviewed against the decisions: at least TASK-0008,
       TASK-0009, TASK-0010, TASK-0011, TASK-0017, TASK-0019, TASK-0020, TASK-0023, TASK-0025
       and TASK-0028 are updated, unchanged with a reason, or aborted with a reason.
-- [ ] The implementation task(s) and the task for the skill that ports improvements of the
+- [x] The implementation task(s) and the task for the skill that ports improvements of the
       central AIMS template exist in `aitasks/` with this task as dependency.
-- [ ] No code, script, test or file in `aims-template/` is changed (checked with
+- [x] No code, script, test or file in `aims-template/` is changed (checked with
       `git diff --stat`).
-- [ ] `scripts/check.sh` passes.
+- [x] `scripts/check.sh` passes.
 
 ## History
 
@@ -193,3 +193,5 @@ files, not code; the implementation follows in new tasks.
 | Timestamp                | Status | Comment       |
 |--------------------------|--------|---------------|
 | 2026-12-18T10:55+0100 | open   | Task created  |
+| 2026-12-18T11:32+0100 | in-work | Implementation started |
+| 2026-12-18T12:00+0100 | done | All acceptance criteria and the Definition of Done are fulfilled |

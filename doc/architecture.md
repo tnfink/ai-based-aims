@@ -6,67 +6,125 @@ context and constraints in `doc/context.md`. Every implementation must follow it
 
 **Existing code:** aica-ai-ms does not build on existing application code. The scripts in
 `scripts/` (e.g. `scripts/tasks.sh`), the skills in `skills/` and the documents in `doc/` belong
-to the development process of this project, not to the application.
+to the development process of this project. Since aica-ai-ms is a project template (topic 1),
+the generic parts of this development process stay in every AIMS, so that the organization
+can improve its AIMS with the same task workflow.
 
-## 1. Structure: generator, input data and generated AIMS
+## 1. Structure: project template, setup and AIMS
 
-**Decision:** aica-ai-ms is split into three clearly separated parts:
+**Decision (TASK-0029, user decisions; replaces the generator of TASK-0026 and TASK-0027):**
+aica-ai-ms is an **AIMS project template**, like the original template for software
+development (https://github.com/tnfink/ai-assisted-project-template). This repository is the
+template, and an organization's AIMS is a copy of it that is set up in place. The
+implementation follows in TASK-0030 to TASK-0032; until then, this repository still
+contains the generator (`generator/`, `aims-template/`, `doc/buildAndTest.md`).
 
-- **Generator (aica-ai-ms):** this repository. Besides the development files, it contains an
-  AIMS template directory (`aims-template/`) with the skeleton of an AIMS (documents, AIMS
-  skills and AIMS scripts), and a setup skill backed by a script that generates an AIMS.
-  Organizations update the generator with `git pull`.
+- **AIMS content in the main directory:** the AIMS content is in the main directory of the
+  repository (`policy/`, `processes/`, `registers/`, `reports/`, `iso42001-map.md`, the AIMS
+  scripts in `scripts/` and the AIMS skills in `skills/`, see topic 2): the processes and
+  registers are part of the AIMS. The setup tailors them in place; nothing is copied into
+  the AIMS. The files of today's `aims-template/` move there (TASK-0030); where they collide
+  with development files of the same name, they are merged: one `AGENTS.md`, one
+  `CLAUDE.md`, one `.gitignore`, and both kinds of scripts and skills side by side.
+- **Development tooling stays:** the organization improves its AIMS and thus does
+  development itself. The task workflow (`aitasks/`, `scripts/tasks.sh`, the task skills),
+  the QA checks and the tests of the AIMS scripts stay in the AIMS.
+- **Two audiences:** `AGENTS.md` has a section "Operating the AIMS" (AIMS skills,
+  conventions of the documents) and a section "Changing the AIMS" (task workflow,
+  development skills, QA), each with its own skills table. All skills stay in `skills/`.
+- **Material about aica-ai-ms as a product** (its development tasks in `aitasks/`,
+  `LICENSE`, `doc/context.md`, `doc/architecture.md`, `doc/qualityobjectives.md`, the tests
+  of the template) is listed in `setup/product-files.txt`; the initialization script removes
+  it and rewrites `README.md` and the section "About this project" of `AGENTS.md` (topic 9).
+  A list avoids moving these files into separate directories against the convention that
+  all documentation is in `doc/`; a test checks that every listed path exists.
+- **Directory `setup/`:** everything used only in the setup phase, each kind in its own
+  subdirectory: `setup/tasks/` (setup tasks), `setup/skills/` (the setup skill
+  `setup-aims`), `setup/scripts/` (the initialization script `init_aims.py`) and
+  `setup/product-files.txt`. The final setup task removes `setup/` as a whole.
+- **Setup tasks:** the setup steps are setup tasks, separated from the development tasks:
+  files `setup/tasks/SETUP-<NN>-<slug>.md` with their own IDs (`SETUP-01`, ...), so they
+  never collide with the `TASK-` IDs. A setup task has a header table with ID, short
+  description, status (`open` or `done`) and order, and the sections *Purpose*,
+  *Questions* (with proposed answers), *Steps* (the AIMS skill or script to run),
+  *Documents tailored* and *Completion check*. Questions that must be asked again during
+  operation (e.g. the context of the organization, the roles, the management of documented
+  information) are AIMS skills that remain; a setup task only runs such a skill for the
+  first time, so removing the setup tasks loses nothing. The setup tasks remain traceable in
+  the Git history, and their results in the AIMS documents.
+- **Setup skill:** the skill `setup/skills/setup-aims/SKILL.md` works through the setup
+  tasks in order. It is not registered natively: `.claude/skills` stays one symbolic link to
+  `skills/`, and in the states `cloned` and `in-setup` `AGENTS.md` tells the AI to read and
+  follow it, as assistants without native skill support do anyway. The setup is started with
+  a plain request (e.g. "start the setup"). The tools for development tasks
+  (`scripts/tasks.sh`, `add-task`, `improve-task`, `implement-task`) do not change.
+- **First and final setup task:** the setup skill's first step switches the state from
+  `cloned` to `in-setup`. The final setup task checks the setup (all setup tasks done, no
+  placeholders left, requirements map consistent), removes `setup/` and sets the state to
+  `operational`.
+- **States:** the front matter key `aims_state` of `AGENTS.md` records the state of the
+  repository:
 
-  *Setup skill and script (TASK-0026, user decision):* the setup script is the generator
-  itself, `python3 -m generator`, with the subcommands `init-input` (creates the input
-  repository) and `generate` (generates the AIMS); the earlier single command
-  `python3 -m generator --input DIR --output DIR` became `generate`. The script does every
-  deterministic step, so the setup is repeatable, tested and possible without an AI. The setup
-  skill `skills/setup-aims/` conducts the conversation with the user and calls the script for
-  every step that changes files. It is in `skills/` of this repository, not in
-  `aims-template/`, because it sets up the generator's input and is not part of the
-  generated AIMS. Its section "Setup steps" is the place where the tasks that collect input
-  data add their steps. *Alternatives discussed:* a separate module
-  `python3 -m generator.setup` (keeps the old command line, but two entry points); a script
-  in `scripts/` (mixes the user-facing setup with the development scripts).
-- **Input data:** the organization's answers for the generator (e.g. its processes, tools,
-  domain and the competences of its users) are stored in a separate input repository, outside
-  the generator and outside the generated AIMS.
+  | State                  | Meaning                                       | Checks                                            |
+  |------------------------|-----------------------------------------------|---------------------------------------------------|
+  | `template-development` | development of the template (this repository); the committed state of the template | `setup/` complete; placeholders and product material allowed |
+  | `cloned`               | initialized copy of an organization, setup not started | `setup/` complete; no product material; placeholders allowed |
+  | `in-setup`             | setup in progress                             | as `cloned`                                       |
+  | `operational`          | set up and in operation (not: conforming to ISO/IEC 42001) | no `setup/`, no placeholders, no reference to the setup skill |
 
-  *Named project (TASK-0027, user decision):* the input repository is a **named project**
-  that contains all information the generator needs to create an AIMS, so the generation can
-  be repeated at any time from the same data. Its name is the key `project` in the front
-  matter of `organization.md`, next to the organization's name (`name`); the generator
-  reports a missing name as an error. `init-input` requires it (`--project`), and the setup
-  skill asks for it. The default directory names stay derived from the organization's name
-  (topic 9). The test project "SW Vendor" (`tests/projects/sw-vendor/`) is a named project
-  with fixed input data for the tests. *Alternatives discussed:* a separate `project.md`
-  (clear separation of project and organization data, but one more file); an optional
-  project name that defaults to the organization's name; default directory names derived
-  from the project's name.
-- **Generated AIMS:** a new, separate repository that the generator creates from
-  `aims-template/` and the input data. It then belongs to the organization. A `git pull` of the
-  generator updates only the generator (e.g. for future generations); an existing AIMS is not
-  changed automatically.
+  Transitions: `template-development` -> `cloned` by the initialization script (topic 9),
+  `cloned` -> `in-setup` by the setup skill, `in-setup` -> `operational` by the final setup
+  task. Only in the state `template-development`, development tasks may change the content
+  of `setup/`; `AGENTS.md` states this rule (a technical check adds little: in `operational`
+  there is no `setup/`, and in `in-setup` the setup skill changes it).
+- **Placeholders** for the values the setup fills in must be valid in the front matter
+  subset of topic 3 (e.g. `organization: TO-BE-SET` instead of `{{organization_name}}`,
+  whose leading `{` is not allowed); a check finds the placeholders left. TASK-0030 decides
+  the exact format.
+- **Document control:** the policy "Control of documented information" (7.5) covers only
+  the files of the AIMS in the state `operational`. A policy always defines the AIMS, not
+  the template development or the initial setup: the content of `setup/`, the product
+  material and the states `template-development`, `cloned` and `in-setup` are outside its
+  scope.
 
 **Alternatives discussed:**
 
-- *Tailor the template in place:* the organization uses "Use this template", and a setup skill
-  tailors the repository in place and removes all generator and development parts. One
-  repository and one step, but every development file must be removed reliably, and it is
-  hard to test.
+- *Generator (decided first, implemented by TASK-0026 and TASK-0027):* this repository is an
+  application; a setup skill and the script `python3 -m generator` (`init-input`,
+  `generate`) create a separate input repository (a *named project* with
+  `organization.md`) and generate a new AIMS repository from `aims-template/` and the input
+  data. Clean separation of the generator, its input data and the AIMS, and the generator
+  can be updated with `git pull`, but much more complicated; an existing AIMS is not updated
+  by a generator update anyway, and the input repository becomes an outdated second copy of
+  the AIMS content as soon as the organization changes its AIMS documents.
 - *Separately published AIMS template repository:* the development of aica-ai-ms publishes a
-  second GitHub template repository that contains only the AIMS skeleton. Cleanest for the
-  organization, but needs an extra repository and a publishing step.
+  second template repository that contains only the AIMS skeleton. No development files for
+  the organization, but an extra repository and a publishing step, and the organization
+  lacks the tooling to improve its AIMS.
+- *Product material in separate directories* instead of `setup/product-files.txt`: easy to
+  find, but against the convention that all documentation is in `doc/`.
+- *Setup tasks in `aitasks/` with reserved numbers* (as TASK-0001 to TASK-0007 in the
+  original template): no new layout, but they collide with the development tasks of
+  aica-ai-ms and need a different layout anyway.
+- *Native registration of the setup skill:* `.claude/skills` as a directory with one
+  symbolic link per skill, maintained by a script. A slash command for the setup, but more
+  links, more problems on Windows, and the final setup task must remove links.
+- *Separate directories for development and AIMS skills* (TASK-0028): clearer separation,
+  but two skill directories to register; the two sections of `AGENTS.md` suffice.
 
-**Rationale (user):** the application will be extended with a demo organization and will
-become large, so a clean separation of the generator and the AIMS is preferred. The clean
-separation also allows separating the generator from its input data, so the generator can
-simply be updated with `git pull`.
+**Rationale (user):** "The generator approach makes it much more complicated." The main
+reason for the generator, updates, has few use cases, "because usually there is only one AIMS
+per organization. And, updates can be included from a central template by AI" (topic 9).
+Development files are no problem if they are organized correctly: "The organization will
+improve the AIMS. This means they will do development." A policy always defines the AIMS,
+not the template development or the initial setup.
 
-## 2. Structure of the generated AIMS repository
+## 2. Structure of the AIMS repository
 
-**Decision:** the generated AIMS is structured by AIMS process:
+**Decision:** the AIMS is structured by AIMS process. Today, this skeleton is in
+`aims-template/`; it moves to the main directory of the template (topic 1, TASK-0030), next to
+the development tooling (`aitasks/`, `doc/`, `tests/`) and, until the end of the setup,
+`setup/`:
 
 ```
 AGENTS.md                 rules for the AI, index of the processes
@@ -98,8 +156,7 @@ iso42001-map.md           requirements map: ISO/IEC 42001 chapters and Annex A c
 
 ## 3. Document format and conventions
 
-**Decision:** all documents of the generated AIMS and of the input repository follow these
-conventions:
+**Decision:** all documents of the AIMS follow these conventions:
 
 - Markdown with relative links between documents; Mermaid diagrams in fenced `mermaid` blocks.
 - Every document starts with a YAML front matter, restricted to a simple subset: only flat
@@ -124,7 +181,7 @@ conventions:
 - Every document has a stable `id` with a prefix per document type (e.g. `POL-`, `PROC-`,
   `RISK-`, `AIS-`, `REC-`; `MAP-` for the requirements map of topic 6; `REP-` for generated
   reports, topic 12).
-- **Meta information** of every document of the generated AIMS is kept in its front matter
+- **Meta information** of every document of the AIMS is kept in its front matter
   with these keys (defined by the policy "Control of documented information",
   `aims-template/policy/control-of-documented-information.md`):
 
@@ -197,10 +254,16 @@ and call scripts for every step that changes the AIMS instead of editing the fil
 
 **Rationale (user):** the format is proven and works with all assistants.
 
+**Setup skill and two audiences (TASK-0029, user decisions):** the setup skill in
+`setup/skills/` is not registered in `.claude/skills`; `AGENTS.md` refers to it in the states
+`cloned` and `in-setup` (topic 1). The consistency check QA-5 is extended to check the format
+of `setup/skills/*/SKILL.md` and this reference. `AGENTS.md` lists the skills for operating
+the AIMS and the skills for changing it in two separate tables.
+
 ## 5. Scripts for consistent access to the AIMS
 
-**Decision:** all scripts of the generator and of the generated AIMS (generation, changes to
-the AIMS, consistency checks, generated overviews) are written in **Python 3, minimum version
+**Decision:** all scripts of the AIMS and of its setup (e.g. the initialization script, changes
+to the AIMS, consistency checks, generated overviews) are written in **Python 3, minimum version
 3.12, using the standard library only**. They run on macOS, Linux and Windows.
 
 *Change (2026-11-25, after TASK-0006):* the minimum version was first decided as 3.10. Because
@@ -236,9 +299,13 @@ enforces this.
 generation (one source, but the AIMS script cannot be tested in the template as it runs in
 the AIMS); a separate reader in the AIMS (two implementations to keep in sync).
 
+When the AIMS scripts move to `scripts/` in the main directory (topic 1, TASK-0030), the
+module search path set by the package `generator` is no longer needed; the tests then find
+`scripts/` directly.
+
 ## 6. Conformity tracking
 
-**Decision:** the generated AIMS contains one requirements map, `iso42001-map.md` at its top
+**Decision:** the AIMS contains one requirements map, `iso42001-map.md` at its top
 level (user decision, replacing the per-requirement conformity files decided before). It
 mainly consists of two tables, one for the requirements of ISO/IEC 42001 chapters 4 to 10 and
 one for the Annex A controls, with one row per requirement or control and exactly three
@@ -279,7 +346,7 @@ explainable.
 
 ## 7. Integration of the organization's systems
 
-**Decision:** the generated AIMS contains a systems register `registers/systems/` with one file
+**Decision:** the AIMS contains a systems register `registers/systems/` with one file
 per system of the organization (e.g. `SYS-0003.md`). Its front matter holds `name`, `type`
 (e.g. ticket system, document management, HR system), `url`, `owner`, `access` (`link` or
 `mcp`) and, if applicable, the name of the MCP server. Documents reference systems by their ID,
@@ -301,7 +368,7 @@ MCP.
 
 ## 8. Export and rendering on the Git server
 
-**Decision:** the generated AIMS is viewed through the rendering of the organization's Git
+**Decision:** the AIMS is viewed through the rendering of the organization's Git
 server. The Git server must render Markdown with front matter, relative links and Mermaid
 diagrams (e.g. GitHub or GitLab). An HTML or PDF export is decided later in **TASK-0008**.
 
@@ -316,36 +383,61 @@ diagrams (e.g. GitHub or GitLab). An HTML or PDF export is decided later in **TA
 
 ## 9. Distribution and operation
 
-**Decision:** aica-ai-ms is an application that generates an AIMS, not a template project.
+**Decision (TASK-0029, user decisions; replaces the distribution of the generator):**
+aica-ai-ms is distributed as a project template, the same way as the original template for
+software development.
 
-- **Distribution:** aica-ai-ms is a public GitHub repository (not marked as a template).
-  Organizations `git clone` it and do not commit to it, so they can always update it with
-  `git pull`. Releases are Git tags with version numbers (e.g. `v1.2.0`), so an organization
-  can pull or pin a specific release.
-- **Set-up:** the setup skill and script create the input repository and the AIMS repository
-  as new Git repositories, each with an initial commit (`python3 -m generator init-input` and
-  `generate`, see topic 1 and `doc/buildAndTest.md`). By default, they are created next to the
-  generator, i.e. in the parent directory of the generator repository, as `<slug>-aims-input`
-  and `<slug>-aims`, with `<slug>` derived from the organization's name (user decision,
-  TASK-0026; fixed names would allow only one organization per directory). The organization
-  pushes both to its own Git server.
+- **Distribution:** aica-ai-ms is a public GitHub repository. An organization clones it
+  (`git clone`); the clone is in the state `template-development` (topic 1), the committed
+  state of the template, which is the right state for the developers of aica-ai-ms who make
+  the commits.
+- **Initialization:** right after the clone, the organization runs the initialization script
+  `setup/scripts/init_aims.py` (Python, topic 5; ported from `scripts/init-project.sh` of the
+  original template), or asks the AI to run it; `AGENTS.md` tells the AI to run it only when
+  the user explicitly asks to create an AIMS from the template. The script has no options.
+  After one explicit confirmation, which shows the number of commits to be deleted, it
+  1. refuses to run unless the state is `template-development`;
+  2. removes the product material listed in `setup/product-files.txt` and rewrites
+     `README.md` and the section "About this project" of `AGENTS.md`;
+  3. sets the state to `cloned`;
+  4. deletes the complete Git history and all remotes (the link to the origin), creates a
+     new repository, activates the Git hooks (topic 12) and makes one initial commit;
+  5. prints the next steps: add the remote of the organization's Git server
+     (`git remote add origin <URL>`) and start the setup with the AI.
+- **Set-up:** the setup skill works through the setup tasks in `setup/` and tailors the AIMS
+  in place (topic 1), until the final setup task sets the state `operational`.
 - **Operation:** people work in the AIMS repository with their AI assistant. Every change is a
   commit; changes that need approval are reviewed through merge or pull requests on the
-  organization's Git server (topic 3); access
-  control and history are provided by the Git server (see `doc/context.md`). The AIMS records
-  the version of the generator it was created with.
+  organization's Git server (topic 3); access control and history are provided by the Git
+  server (see `doc/context.md`).
+- **Updates:** an AIMS is not updated automatically. A specific AIMS skill looks at the
+  central AIMS template for improvements that may be ported to the AIMS (TASK-0033, which
+  decides the details, e.g. where the template version of the AIMS is recorded).
+- **Releases** are Git tags with version numbers (e.g. `v1.2.0`).
 
 **Alternatives discussed:**
 
-- *"Use this template" for the generator:* organizations create their own copy and merge
-  updates from an `upstream` remote; this needs manual merges and causes conflicts as soon as
-  the copy is changed.
-- *Release packages (zip archive or Python package):* no Git knowledge needed for the
-  generator, but a build and publishing step, and updates by manual download.
+- *Generator application (decided first):* organizations clone the generator, do not commit
+  to it and update it with `git pull`; the generator creates the input repository and the
+  AIMS repository next to it (TASK-0026, default names `<slug>-aims-input` and
+  `<slug>-aims`). Replaced together with the generator (topic 1).
+- *Committed state `cloned`*, with the developers of aica-ai-ms setting
+  `template-development` in the git-ignored `local-settings.md`: a clone is ready without a
+  script, but the committed state would be wrong for the developers who make the commits.
+- *Release tags that carry the state `cloned`:* organizations would have to clone a tag, and
+  every release needs an extra step.
+- *Options of `init-project.sh`* `--keep-git` ("Use this template" on GitHub) and
+  `--keep-history` (keep the history, rename `origin` to `upstream`): dropped; after a clone,
+  the history and the link to the origin are always wiped.
+- *Initialization as the first setup task* (as TASK-0001 of the original template): the
+  script runs before the setup tasks instead, so that the state in the repository is right
+  for the template developers and the clone starts with a clean initial commit.
+- *Release packages (zip archive or Python package):* no Git knowledge needed, but a build
+  and publishing step.
 
-**Rationale (user):** in its current state, aica-ai-ms is no longer a template project but an
-actual application that generates an AIMS; cloning it and updating it with `git pull` fits
-this.
+**Rationale (user):** the distribution should be the same as for the original template: after
+a clone, the complete Git history and the link to the origin are wiped. The committed state
+must be right for the template developers, who make most commits.
 
 ## 10. Build tool, test framework and static quality check
 
@@ -356,9 +448,10 @@ These tools are only needed for the development of aica-ai-ms, not by the organi
 - **Build tool:** none. The scripts are Python with the standard library only (topic 5), so
   nothing is compiled or packaged. An entry script `scripts/check.sh` runs all tests and
   checks with a single command, besides the existing `scripts/test.sh` and
-  `scripts/check-consistency.sh`.
+  `scripts/check-consistency.sh`. These scripts stay in every AIMS (topic 1).
 - **Test framework:** `unittest` from the Python standard library. Tests can, for example,
-  generate an AIMS from sample input data in a temporary directory and check the result.
+  initialize and set up a copy of the template in a temporary directory and check the
+  result.
 - **Static quality check:** Ruff (MIT license) for linting and formatting, a developer-only
   tool installed e.g. with Homebrew or `pipx`. TASK-0006 fixes its version (a stable release).
 
@@ -373,8 +466,8 @@ These tools are only needed for the development of aica-ai-ms, not by the organi
 
 ## 11. External source of the ISO/IEC 42001 text
 
-**Decision (TASK-0015):** the text of ISO/IEC 42001 must not be part of aica-ai-ms or of the
-generated AIMS (see `doc/context.md`), but a licensed copy outside the repositories (e.g.
+**Decision (TASK-0015):** the text of ISO/IEC 42001 must not be part of aica-ai-ms or of an
+AIMS (see `doc/context.md`), but a licensed copy outside the repositories (e.g.
 converted to Markdown) can be configured as a reference, so that the AI consults the actual
 text where necessary. The reference (`iso_source`) is a local path or a URL.
 
@@ -382,9 +475,10 @@ text where necessary. The reference (`iso_source`) is a local path or a URL.
   `local-settings.md` in the root of the repository, with the front matter key `iso_source`.
   The file is listed in `.gitignore`, so no personal path is committed. `AGENTS.md` tells the
   AI when and how to consult the source.
-- **Generated AIMS:** the reference is an optional parameter of the generation,
-  `python3 -m generator generate ... --iso-source PATH_OR_URL`. A local path must exist and is stored
-  as an absolute path. The generator stores it as `iso_source` in the front matter of the AIMS
+- **AIMS:** the reference is optional. Today it is a parameter of the generation,
+  `python3 -m generator generate ... --iso-source PATH_OR_URL`; in the project template
+  (topic 1), a setup task asks for it and stores it the same way (TASK-0032). A local path
+  must exist and is stored as an absolute path. The generator stores it as `iso_source` in the front matter of the AIMS
   `AGENTS.md`, which is committed and shared by all users of the AIMS, and keeps the
   instructions for the AI in `AGENTS.md` (a block between `iso-source:begin` and
   `iso-source:end` comments in `aims-template/AGENTS.md`). Without the parameter, the block is
@@ -399,7 +493,7 @@ text where necessary. The reference (`iso_source`) is a local path or a URL.
   shell command to read it, and assistants in an IDE may not see the variable.
 - *Key in the organization's `organization.md` instead of a command line option:* reproducible
   generation, but the value is committed to the input repository.
-- *Git-ignored local file in the generated AIMS:* fits a per-user licensed copy, but only the
+- *Git-ignored local file in the AIMS:* fits a per-user licensed copy, but only the
   user who generated the AIMS would have the reference.
 - *Local directory only:* simplest and always checkable by the generator, but excludes a
   source on a web server.
@@ -411,7 +505,7 @@ web server.
 
 ## 12. Generated reports
 
-**Decision (TASK-0024, user decisions):** the generated AIMS contains reports generated from
+**Decision (TASK-0024, user decisions):** the AIMS contains reports generated from
 the front matter of its documents in `reports/`, e.g. `reports/reviews.md` (all documents that
 need a review, sorted by `next_review`, withdrawn documents left out).
 
@@ -426,9 +520,9 @@ need a review, sorted by `next_review`, withdrawn documents left out).
   and an `id` with the prefix `REP-`, and states that it is generated.
 - **Automatic update:** a pre-commit hook, versioned in `.githooks/pre-commit` (Bash 3.2,
   finds Python 3.12 as `python3`, `python` or `py`), runs the report runner and adds the
-  reports to every commit. The generator activates it (`core.hooksPath`) before the initial
-  commit; after cloning, it is activated once with `git config core.hooksPath .githooks`,
-  because Git does not clone this setting. The runner reads the working tree, not only the
+  reports to every commit. The initialization script activates it (`core.hooksPath`) before
+  the initial commit (topic 9; today: the generator); after cloning, it is activated once
+  with `git config core.hooksPath .githooks`, because Git does not clone this setting. The runner reads the working tree, not only the
   staged files: changed documents are committed together. Merges on the Git server do not run
   the hook; a conflict in a report is resolved by running the report runner.
 

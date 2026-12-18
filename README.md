@@ -18,7 +18,8 @@ documents in Git and an AI coding assistant (AICA).
 
 - **Documents as code:** all documents relevant to the AIMS are managed as Markdown files in
   Git.
-- **Set-up of the AIMS:** the application sets up an AIMS for the organization.
+- **Project template for the AIMS:** an organization clones aica-ai-ms and sets up its AIMS
+  in place with the AI; the setup tasks guide it step by step.
 - **AI skills for the AIMS processes:** the AIMS that is set up provides AI skills, so that an
   AI coding assistant implements the processes of the AIMS and supports its operation.
 - **Conformity tracking:** the AIMS tracks its level of conformity with ISO/IEC 42001.
@@ -30,24 +31,26 @@ documents in Git and an AI coding assistant (AICA).
 ## Availability
 
 aica-ai-ms is open source and published under the BSD Zero Clause License (0BSD), see
-[`LICENSE`](LICENSE). It is distributed as a public GitHub repository that organizations clone
-and update with `git pull`.
+[`LICENSE`](LICENSE). It is a project template, distributed as a public GitHub repository
+that organizations clone (see [`doc/architecture.md`](doc/architecture.md), topics 1 and 9).
 
 ## Set up an AIMS
 
-Clone this repository, start your AI coding assistant in it and run the skill `setup-aims`
-(in Claude Code: `/setup-aims`; in other assistants, ask "set up an AIMS"). It asks for the
-organization's and the project's name, where to create the repositories and an optional ISO/IEC 42001 source,
-then creates two new Git repositories, by default next to this repository: the input
-repository with the organization's answers and the AIMS repository. Push both to your
-organization's Git server. Without an AI, call the setup script directly:
+aica-ai-ms is a project template: an organization's AIMS is a copy of this repository that is
+set up in place (decided in TASK-0029, see [`doc/architecture.md`](doc/architecture.md),
+topics 1 and 9):
 
-```bash
-python3 -m generator init-input --name "Demo GmbH" --project "Demo AIMS"
-python3 -m generator generate --input ../demo-gmbh-aims-input
-```
+1. Clone this repository.
+2. Run the initialization script (or ask the AI to run it). It removes the material about
+   aica-ai-ms itself, wipes the Git history and the link to the origin, and makes a new
+   initial commit. Then add the remote of your Git server: `git remote add origin <URL>`.
+3. Start your AI coding assistant in the repository and ask it to start the setup. The setup
+   skill works through the setup tasks in `setup/` and tailors the AIMS in place; the final
+   setup task removes `setup/` and sets the AIMS to "operational".
 
-The commands and their options are described in [`doc/buildAndTest.md`](doc/buildAndTest.md).
+The template is being implemented (TASK-0030 to TASK-0032). Until then, this repository still
+contains the earlier generator, which creates a separate input repository and AIMS
+repository; its commands are described in [`doc/buildAndTest.md`](doc/buildAndTest.md).
 
 ## Development
 
@@ -98,9 +101,9 @@ scripts/tasks.sh help          # all commands
 | `doc/`       | All project documentation                                               |
 | `scripts/`   | All scripts                                                             |
 | `skills/`    | Skills for the AI (`.claude/skills` links here for Claude Code)         |
-| `generator/` | The generator, a Python package (`python3 -m generator`)                |
-| `aims-template/` | Skeleton of a generated AIMS, copied by the generator               |
-| `tests/`     | Unit tests of the generator and the AIMS scripts                        |
+| `generator/` | The earlier generator (`python3 -m generator`), replaced by the template (TASK-0030) |
+| `aims-template/` | Skeleton of the AIMS; moves to the main directory (TASK-0030)       |
+| `tests/`     | Unit tests of the AIMS scripts (and, until TASK-0030, of the generator) |
 
 Key documents:
 
@@ -118,7 +121,8 @@ Skills:
 - `review-ai-specs`: checks `AGENTS.md`, the skills and the other AI docs for speed, efficiency
   and correctness
 - `perform-qa-measurements`: executes all QA measurements and reports the results
-- `setup-aims`: sets up the AIMS of an organization with the setup script (see "Set up an AIMS")
+- `setup-aims`: sets up an AIMS with the earlier generator; it moves to `setup/skills/` and
+  works through the setup tasks (TASK-0032)
 
 Scripts:
 

@@ -6,7 +6,7 @@
 | **Short description** | Check the token budget of the AIMS skills (QA measure M3) |
 | **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none|
-| **Dependencies**  | TASK-0007 |
+| **Dependencies**  | TASK-0007, TASK-0030 |
 
 ## Motivation
 
@@ -20,7 +20,9 @@ enough to remain in the context window. Today nothing limits their size.
 Implement the QA measure M3 of `doc/qameasures.md` (measurement QA-12):
 
 - Add a check (a `unittest` test or a Python script with tests) that enforces size limits for
-  every `SKILL.md` and for `AGENTS.md` in `aims-template/` (e.g. at most 500 lines per
+  `AGENTS.md` and every `SKILL.md` in `skills/` and `setup/skills/` (since TASK-0029 and
+  TASK-0030, the AIMS content is in the main directory, and `AGENTS.md` contains both the
+  sections "Operating the AIMS" and "Changing the AIMS") (e.g. at most 500 lines per
   `SKILL.md`, as the Agent Skills guidance suggests). Propose the concrete limits (lines and/or
   an estimate of tokens, e.g. by words) to the user and let the user decide; record them in
   `doc/qameasures.md`.
@@ -31,8 +33,8 @@ Implement the QA measure M3 of `doc/qameasures.md` (measurement QA-12):
 
 - [ ] The user has decided on the size limits, and `doc/qameasures.md` (measure M3) records
       them.
-- [ ] A check enforces the limits for every `SKILL.md` and `AGENTS.md` in `aims-template/`; a
-      test shows that a file over its limit is reported with its size and the limit.
+- [ ] A check enforces the limits for `AGENTS.md` and every `SKILL.md` in `skills/` and
+      `setup/skills/`; a test shows that a file over its limit is reported with its size and the limit.
 - [ ] The row QA-12 in the table of measurements of `skills/perform-qa-measurements/SKILL.md`
       has a command and the status `active`, and the skill runs it successfully.
 - [ ] `scripts/check.sh` passes.
