@@ -2,6 +2,10 @@
 
 **An AI management system according to ISO/IEC 42001, run with an AI coding assistant.**
 
+> **Warning: work in progress.** aica-ai-ms is under active development and not ready for
+> use yet. Its structure, documents and commands may change at any time, and an AIMS created
+> with the current version is neither complete nor conformant to ISO/IEC 42001.
+
 ## Domain
 
 aica-ai-ms creates an AI management system (AIMS) that is compliant with ISO/IEC 42001. It can
