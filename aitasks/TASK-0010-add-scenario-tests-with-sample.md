@@ -6,7 +6,7 @@
 | **Short description** | Add scenario tests with sample organizations (QA measure M2) |
 | **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none|
-| **Dependencies**  | TASK-0007 |
+| **Dependencies**  | TASK-0007, TASK-0029 |
 
 ## Motivation
 

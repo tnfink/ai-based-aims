@@ -6,7 +6,7 @@
 | **Short description** | Separate the skills for developers and generator users |
 | **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
-| **Dependencies**  | TASK-0026 |
+| **Dependencies**  | TASK-0026, TASK-0029 |
 
 ## Motivation
 

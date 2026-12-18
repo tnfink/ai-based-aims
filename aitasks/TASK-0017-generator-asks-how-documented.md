@@ -6,7 +6,7 @@
 | **Short description** | Generator asks how documented information is managed |
 | **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
-| **Dependencies**  | TASK-0016, TASK-0021, TASK-0022, TASK-0026, TASK-0027 |
+| **Dependencies**  | TASK-0016, TASK-0021, TASK-0022, TASK-0026, TASK-0027, TASK-0029 |
 
 ## Motivation
 
