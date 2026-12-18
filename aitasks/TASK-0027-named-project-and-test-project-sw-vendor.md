@@ -4,7 +4,7 @@
 |-------------------|---------------------------------------------------------------|
 | **ID**            | TASK-0027 |
 | **Short description** | Named project and test project SW Vendor |
-| **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
+| **Status**        | done <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
 | **Dependencies**  | TASK-0026 |
 
@@ -51,19 +51,19 @@ named project and the test project.
 
 ## Acceptance criteria
 
-- [ ] The generator uses a named project that contains all information it needs; a project
+- [x] The generator uses a named project that contains all information it needs; a project
       without a name leads to a clear error (`error: ...`, exit code 1), and a test checks
       this. The named project is described in `doc/architecture.md`, topic 1, and
       `doc/buildAndTest.md`.
-- [ ] `python3 -m generator init-input` creates an input repository with the project's name
+- [x] `python3 -m generator init-input` creates an input repository with the project's name
       (with the option agreed with the user), and a test in `tests/test_setup.py` checks the
       created input repository and the error for an invalid project name.
-- [ ] The setup skill `skills/setup-aims/SKILL.md` asks for the project's name and passes it
+- [x] The setup skill `skills/setup-aims/SKILL.md` asks for the project's name and passes it
       to `init-input`.
-- [ ] The test project "SW Vendor" exists in `tests/` with fixed input data for everything the
+- [x] The test project "SW Vendor" exists in `tests/` with fixed input data for everything the
       generator reads, and a test generates an AIMS from it without errors and without
       unfilled `{{` placeholders.
-- [ ] `scripts/check.sh` passes.
+- [x] `scripts/check.sh` passes.
 
 ## History
 
@@ -72,3 +72,5 @@ named project and the test project.
 | Timestamp                | Status | Comment       |
 |--------------------------|--------|---------------|
 | 2026-12-16T17:44+0100 | open   | Task created  |
+| 2026-12-17T14:57+0100 | in-work | Implementation started |
+| 2026-12-18T10:19+0100 | done | All acceptance criteria and the Definition of Done are fulfilled |

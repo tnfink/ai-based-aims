@@ -32,6 +32,18 @@ to the development process of this project, not to the application.
 - **Input data:** the organization's answers for the generator (e.g. its processes, tools,
   domain and the competences of its users) are stored in a separate input repository, outside
   the generator and outside the generated AIMS.
+
+  *Named project (TASK-0027, user decision):* the input repository is a **named project**
+  that contains all information the generator needs to create an AIMS, so the generation can
+  be repeated at any time from the same data. Its name is the key `project` in the front
+  matter of `organization.md`, next to the organization's name (`name`); the generator
+  reports a missing name as an error. `init-input` requires it (`--project`), and the setup
+  skill asks for it. The default directory names stay derived from the organization's name
+  (topic 9). The test project "SW Vendor" (`tests/projects/sw-vendor/`) is a named project
+  with fixed input data for the tests. *Alternatives discussed:* a separate `project.md`
+  (clear separation of project and organization data, but one more file); an optional
+  project name that defaults to the organization's name; default directory names derived
+  from the project's name.
 - **Generated AIMS:** a new, separate repository that the generator creates from
   `aims-template/` and the input data. It then belongs to the organization. A `git pull` of the
   generator updates only the generator (e.g. for future generations); an existing AIMS is not

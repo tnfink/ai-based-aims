@@ -1,23 +1,25 @@
 """Sets up the AIMS of an organization: the setup script of doc/architecture.md, topics 1 and 9.
 
 Usage:
-    python3 -m generator init-input --name NAME [--dir DIR]
+    python3 -m generator init-input --name NAME --project PROJECT [--dir DIR]
     python3 -m generator generate --input DIR [--output DIR] [--iso-source PATH_OR_URL]
 
-``init-input`` creates the input repository of an organization: a new Git repository with an
-``organization.md`` that contains the organization's name, and an initial commit. ``generate``
+``init-input`` creates the input repository of an organization, the *named project*: a new
+Git repository with an ``organization.md`` that contains the organization's name and the
+project's name, and an initial commit. ``generate``
 generates a new AIMS repository from an input repository. Without ``--dir`` or ``--output``,
 the repositories are created next to the generator, i.e. in the parent directory of the
 generator repository, as ``<slug>-aims-input`` and ``<slug>-aims``, where ``<slug>`` is derived
 from the organization's name (e.g. ``Demo GmbH`` -> ``demo-gmbh``). The skill ``setup-aims``
 calls these commands.
 
-The input directory must contain ``organization.md`` with the key ``name`` in its front
-matter. The output directory must not exist yet or must be empty. The generator copies
-``aims-template/`` into it, fills in the organization name and the generator version, and
-initializes it as a new Git repository with an initial commit. Before the commit, it activates
-the Git hooks of the AIMS (``.githooks/``), so that the pre-commit hook creates the generated
-reports (``scripts/reports.py``) and the initial commit contains them.
+The input directory must contain ``organization.md`` with the keys ``name`` (the organization's
+name) and ``project`` (the project's name) in its front matter. The output directory must not
+exist yet or must be empty. The generator copies ``aims-template/`` into it, fills in the
+organization name and the generator version, and initializes it as a new Git repository with
+an initial commit. Before the commit, it activates the Git hooks of the AIMS (``.githooks/``),
+so that the pre-commit hook creates the generated reports (``scripts/reports.py``) and the
+initial commit contains them.
 
 ``--iso-source`` optionally names an external source of the ISO/IEC 42001 text (a local path
 or a URL, see doc/architecture.md, topic 11). It is stored as ``iso_source`` in the front
@@ -61,8 +63,12 @@ class GeneratorError(Exception):
     """An error that is reported to the user without a traceback."""
 
 
-def read_organization_name(input_dir: Path) -> str:
-    """Return the organization name from the input repository INPUT_DIR."""
+def read_organization(input_dir: Path) -> tuple[str, str]:
+    """Return the organization's name and the project's name from the input repository INPUT_DIR.
+
+    The input repository is the named project (doc/architecture.md, topic 1): both names are
+    required.
+    """
     if not input_dir.is_dir():
         raise GeneratorError(f"input directory not found: {input_dir}")
     path = input_dir / ORGANIZATION_FILE
@@ -72,10 +78,14 @@ def read_organization_name(input_dir: Path) -> str:
         data, _ = read(path)
     except FrontMatterError as error:
         raise GeneratorError(str(error)) from error
-    name = data.get("name")
-    if not isinstance(name, str) or not name:
-        raise GeneratorError(f"{path}: the front matter has no 'name'")
-    return name
+    values = []
+    for key in ("name", "project"):
+        value = data.get(key)
+        if not isinstance(value, str) or not value:
+            raise GeneratorError(f"{path}: the front matter has no '{key}'")
+        values.append(value)
+    name, project = values
+    return name, project
 
 
 def check_output_dir(output_dir: Path) -> None:
@@ -106,43 +116,52 @@ def default_output_dir(name: str) -> Path:
     return DEFAULT_PARENT_DIR / f"{slug(name)}{AIMS_SUFFIX}"
 
 
-def organization_text(name: str) -> str:
-    """Return the content of organization.md for the organization NAME.
+def check_front_matter_value(label: str, key: str, value: str) -> None:
+    """Fail unless VALUE can be stored as the flat front matter value of KEY.
 
-    NAME must be storable as a flat value of the front matter subset (doc/architecture.md,
-    topic 3); this is checked by reading the result back.
+    The front matter subset is defined in doc/architecture.md, topic 3; the check reads the
+    value back. LABEL names the value in the error message, e.g. 'organization name'.
     """
-    if not name or "\n" in name or "\r" in name:
-        raise GeneratorError("the organization name must be a single, non-empty line")
-    text = f"---\nid: ORG\nname: {name}\n---\n\n# {name}\n"
+    if not value or "\n" in value or "\r" in value:
+        raise GeneratorError(f"the {label} must be a single, non-empty line")
     try:
-        data, _ = parse(text, ORGANIZATION_FILE)
+        data, _ = parse(f"---\n{key}: {value}\n---\n", ORGANIZATION_FILE)
     except FrontMatterError as error:
         raise GeneratorError(
-            f"the organization name '{name}' cannot be stored in the front matter: {error}"
+            f"the {label} '{value}' cannot be stored in the front matter: {error}"
         ) from error
-    if data.get("name") != name:
+    if data.get(key) != value:
         raise GeneratorError(
-            f"the organization name '{name}' cannot be stored in the front matter "
+            f"the {label} '{value}' cannot be stored in the front matter "
             "(it must not start with '[')"
         )
-    return text
 
 
-def init_input(name: str, input_dir: Path | None = None) -> Path:
-    """Create the input repository of the organization NAME and return its directory.
+def organization_text(name: str, project: str) -> str:
+    """Return the content of organization.md for the organization NAME and the PROJECT."""
+    check_front_matter_value("organization name", "name", name)
+    check_front_matter_value("project name", "project", project)
+    return f"---\nid: ORG\nname: {name}\nproject: {project}\n---\n\n# {name}\n"
+
+
+def init_input(name: str, project: str, input_dir: Path | None = None) -> Path:
+    """Create the input repository of the organization NAME for PROJECT; return its directory.
 
     Without INPUT_DIR, the repository is created at the default location next to the
     generator. The directory must not exist yet or must be empty.
     """
     name = name.strip()
-    text = organization_text(name)
+    project = project.strip()
+    text = organization_text(name, project)
     if input_dir is None:
         input_dir = default_input_dir(name)
     check_output_dir(input_dir)
     input_dir.mkdir(parents=True, exist_ok=True)
     (input_dir / ORGANIZATION_FILE).write_text(text, encoding="utf-8")
-    init_git(input_dir, f"Input repository of {name}, created by aica-ai-ms {__version__}")
+    init_git(
+        input_dir,
+        f"Input repository of {name}, project {project}, created by aica-ai-ms {__version__}",
+    )
     return input_dir
 
 
@@ -225,7 +244,7 @@ def generate(
     Without OUTPUT_DIR, the AIMS is created at the default location next to the generator.
     ISO_SOURCE optionally names an external source of the ISO/IEC 42001 text.
     """
-    name = read_organization_name(input_dir)
+    name, project = read_organization(input_dir)
     if output_dir is None:
         output_dir = default_output_dir(name)
     if iso_source is not None:
@@ -242,15 +261,18 @@ def generate(
     apply_iso_source(output_dir, iso_source)
     init_git(
         output_dir,
-        f"Initial AIMS of {name}, generated by aica-ai-ms {__version__}",
+        f"Initial AIMS of {name}, project {project}, generated by aica-ai-ms {__version__}",
         hooks_dir=AIMS_HOOKS_DIR,
     )
     return output_dir
 
 
 def run_init_input(args: argparse.Namespace) -> None:
-    input_dir = init_input(args.name, args.dir).resolve()
-    print(f"Created the input repository of {args.name.strip()} in {input_dir}")
+    input_dir = init_input(args.name, args.project, args.dir).resolve()
+    print(
+        f"Created the input repository of {args.name.strip()}, project "
+        f"{args.project.strip()}, in {input_dir}"
+    )
     print("Next steps:")
     print("  1. Complete the input data (the setup skill setup-aims asks for it).")
     print(f"  2. Generate the AIMS: python3 -m generator generate --input {input_dir}")
@@ -281,6 +303,7 @@ def main(argv: list[str] | None = None) -> int:
         "with organization.md and an initial commit.",
     )
     init.add_argument("--name", required=True, help="name of the organization")
+    init.add_argument("--project", required=True, help="name of the project")
     init.add_argument(
         "--dir",
         type=Path,

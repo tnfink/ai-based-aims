@@ -20,6 +20,7 @@ GIT_ENV = {
     "GIT_COMMITTER_NAME": "Test",
     "GIT_COMMITTER_EMAIL": "test@example.com",
 }
+PROJECT = "Demo AIMS"
 
 
 def git(directory, *args):
@@ -54,9 +55,13 @@ class SetupTest(unittest.TestCase):
             code = main(list(args))
         return code, stdout.getvalue(), stderr.getvalue()
 
-    def assertInputRepository(self, directory, name):
+    def init(self, name, *options, project=PROJECT):
+        return self.run_main("init-input", "--name", name, "--project", project, *options)
+
+    def assertInputRepository(self, directory, name, project=PROJECT):
         data, body = read(directory / "organization.md")
         self.assertEqual(data["name"], name)
+        self.assertEqual(data["project"], project)
         self.assertEqual(data["id"], "ORG")
         self.assertIn(f"# {name}", body)
         self.assertEqual(git(directory, "rev-list", "--count", "HEAD").strip(), "1")
@@ -64,27 +69,30 @@ class SetupTest(unittest.TestCase):
         self.assertIn(__version__, git(directory, "log", "-1", "--format=%s"))
 
     def test_creates_the_input_repository_at_the_default_location(self):
-        code, stdout, stderr = self.run_main("init-input", "--name", "Demo GmbH")
+        code, stdout, stderr = self.init("Demo GmbH")
         self.assertEqual(code, 0, stderr)
         directory = self.tmp / "demo-gmbh-aims-input"
         self.assertInputRepository(directory, "Demo GmbH")
-        self.assertIn(f"Created the input repository of Demo GmbH in {directory}", stdout)
+        self.assertIn(
+            f"Created the input repository of Demo GmbH, project {PROJECT}, in {directory}",
+            stdout,
+        )
         self.assertIn("Next steps", stdout)
         self.assertIn(f"generate --input {directory}", stdout)
 
     def test_creates_the_input_repository_at_an_explicit_location(self):
         directory = self.tmp / "somewhere" / "input"
-        code, _, stderr = self.run_main(
-            "init-input", "--name", "  Müller & Söhne AG  ", "--dir", str(directory)
+        code, _, stderr = self.init(
+            "  Müller & Söhne AG  ", "--dir", str(directory), project="  AIMS: Werk 2  "
         )
         self.assertEqual(code, 0, stderr)
-        self.assertInputRepository(directory, "Müller & Söhne AG")
+        self.assertInputRepository(directory, "Müller & Söhne AG", project="AIMS: Werk 2")
         self.assertFalse((self.tmp / "muller-sohne-ag-aims-input").exists())
 
     def test_accepts_an_empty_directory(self):
         directory = self.tmp / "input"
         directory.mkdir()
-        code, _, stderr = self.run_main("init-input", "--name", "Demo", "--dir", str(directory))
+        code, _, stderr = self.init("Demo", "--dir", str(directory))
         self.assertEqual(code, 0, stderr)
         self.assertInputRepository(directory, "Demo")
 
@@ -92,7 +100,7 @@ class SetupTest(unittest.TestCase):
         directory = self.tmp / "demo-aims-input"
         directory.mkdir()
         (directory / "existing.md").write_text("x", encoding="utf-8")
-        code, _, stderr = self.run_main("init-input", "--name", "Demo")
+        code, _, stderr = self.init("Demo")
         self.assertEqual(code, 1)
         self.assertIn("error: directory exists and is not empty", stderr)
         self.assertEqual(os.listdir(directory), ["existing.md"])
@@ -108,14 +116,33 @@ class SetupTest(unittest.TestCase):
             ("???", "cannot derive a directory name"),
         ):
             with self.subTest(name=name):
-                code, _, stderr = self.run_main("init-input", "--name", name)
+                code, _, stderr = self.init(name)
                 self.assertEqual(code, 1)
                 self.assertIn(message, stderr)
                 self.assertTrue(stderr.startswith("error: "), stderr)
                 self.assertEqual(os.listdir(self.tmp), [])
 
+    def test_fails_on_invalid_project_names(self):
+        for project, message in (
+            ("", "project name must be a single, non-empty line"),
+            ("AIMS\nkey: x", "project name must be a single, non-empty line"),
+            ("{AIMS}", "project name '{AIMS}' cannot be stored in the front matter"),
+            ("[AIMS]", "project name '[AIMS]' cannot be stored in the front matter"),
+        ):
+            with self.subTest(project=project):
+                code, _, stderr = self.init("Demo", project=project)
+                self.assertEqual(code, 1)
+                self.assertTrue(stderr.startswith("error: "), stderr)
+                self.assertIn(message, stderr)
+                self.assertEqual(os.listdir(self.tmp), [])
+
+    def test_requires_the_project_name(self):
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as exit:
+            main(["init-input", "--name", "Demo"])
+        self.assertEqual(exit.exception.code, 2)
+
     def test_generates_the_aims_at_the_default_location(self):
-        code, _, stderr = self.run_main("init-input", "--name", "Demo GmbH")
+        code, _, stderr = self.init("Demo GmbH")
         self.assertEqual(code, 0, stderr)
         input_dir = self.tmp / "demo-gmbh-aims-input"
         code, stdout, stderr = self.run_main("generate", "--input", str(input_dir))
@@ -134,7 +161,7 @@ class SetupTest(unittest.TestCase):
         output_dir = self.tmp / "out"
         source = self.tmp / "iso"
         source.mkdir()
-        code, _, stderr = self.run_main("init-input", "--name", "Demo", "--dir", str(input_dir))
+        code, _, stderr = self.init("Demo", "--dir", str(input_dir))
         self.assertEqual(code, 0, stderr)
         code, stdout, stderr = self.run_main(
             "generate",
@@ -153,7 +180,7 @@ class SetupTest(unittest.TestCase):
         self.assertIn(f"Generated the AIMS in {output_dir}", stdout)
 
     def test_generate_fails_on_an_existing_default_output(self):
-        self.run_main("init-input", "--name", "Demo")
+        self.init("Demo")
         (self.tmp / "demo-aims").mkdir()
         (self.tmp / "demo-aims" / "x").write_text("x", encoding="utf-8")
         code, _, stderr = self.run_main("generate", "--input", str(self.tmp / "demo-aims-input"))

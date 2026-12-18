@@ -29,13 +29,13 @@ To fix formatting findings, run `ruff format` (this changes files).
 ## Set up an AIMS
 
 An organization sets up its AIMS with the skill `setup-aims` (e.g. `/setup-aims` in Claude
-Code). The skill asks for the organization's name, the locations of the repositories and the
+Code). The skill asks for the organization's and the project's name, the locations of the repositories and the
 optional ISO/IEC 42001 source, asks the setup steps and calls the setup script for every step
 that changes files. The setup script is the generator, `python3 -m generator`, with two
 commands; they can also be called without an AI:
 
 ```bash
-python3 -m generator init-input --name NAME [--dir DIR]
+python3 -m generator init-input --name NAME --project PROJECT [--dir DIR]
 python3 -m generator generate --input DIR [--output DIR] [--iso-source PATH_OR_URL]
 ```
 
@@ -52,15 +52,22 @@ next steps; errors are printed as `error: ...` with exit code 1.
 - `--name`: the organization's name, a single line. Leading and trailing spaces are removed;
   a name that cannot be stored as a flat value of the front matter subset (empty, multi-line,
   or starting with one of `[ { | > & * !`) is an error.
+- `--project`: the project's name, a single line, with the same rules as `--name`.
 - `--dir` (optional): the directory of the new input repository. It must not exist yet or
   must be empty.
 
-It creates `organization.md` with the organization's name:
+### The named project
+
+The input repository is the **named project**: it contains all information the generator
+needs to create an AIMS, so the generation can be repeated at any time from the same data
+(`doc/architecture.md`, topic 1). Its `organization.md` contains the organization's name
+(`name`) and the project's name (`project`); `init-input` creates it:
 
 ```markdown
 ---
 id: ORG
 name: Demo GmbH
+project: Demo AIMS
 ---
 
 # Demo GmbH
@@ -68,8 +75,9 @@ name: Demo GmbH
 
 ### Generate the AIMS: `generate`
 
-- `--input`: the input repository of the organization. It must contain `organization.md`
-  with the key `name` in its front matter (see above).
+- `--input`: the input repository of the organization, i.e. the named project. Its
+  `organization.md` must contain the keys `name` and `project` in its front matter (see
+  above); a missing key is an error.
 - `--output` (optional): the directory of the new AIMS repository. It must not exist yet or
   must be empty. The default is derived from the name in `organization.md`.
 - `--iso-source` (optional): an external source of the ISO/IEC 42001 text, e.g. a licensed
@@ -82,6 +90,14 @@ name: Demo GmbH
 The generator copies `aims-template/`, fills in the organization name and the generator version
 in `AGENTS.md`, and creates a new Git repository with an initial commit. Afterwards, the
 organization pushes the input repository and the AIMS repository to its own Git server.
+
+### Test project "SW Vendor"
+
+`tests/projects/sw-vendor/` is a named project of a fictitious software vendor with fixed
+input data for everything the generator reads (today `organization.md` with the
+organization's and the project's name). The unit tests generate an AIMS from it
+(`tests/test_generator.py`). Every feature that adds input data extends this test project
+with fixed values.
 
 ## Configure the ISO/IEC 42001 source for the development
 

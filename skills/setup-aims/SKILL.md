@@ -1,6 +1,6 @@
 ---
 name: setup-aims
-description: Set up the AIMS of an organization with the generator. Use when the user asks to set up, create, generate or initialize an AIMS (AI management system) for an organization. Asks for the organization's name, the locations and the optional ISO/IEC 42001 source, creates the input repository, asks the setup steps and generates the AIMS with the setup script.
+description: Set up the AIMS of an organization with the generator. Use when the user asks to set up, create, generate or initialize an AIMS (AI management system) for an organization. Asks for the organization's and the project's name, the locations and the optional ISO/IEC 42001 source, creates the input repository, asks the setup steps and generates the AIMS with the setup script.
 ---
 
 # setup-aims
@@ -24,20 +24,23 @@ described in `doc/buildAndTest.md`, section "Set up an AIMS".
 Ask these questions together in one message, as plain text:
 
 1. The **name of the organization** (one line, e.g. `Demo GmbH`).
-2. The **location of the input repository**. Propose the default: next to the generator, i.e.
-   `../<slug>-aims-input`, where `<slug>` is derived from the name (e.g. `demo-gmbh`).
-3. The **location of the AIMS repository**. Propose the default `../<slug>-aims`.
-4. Optionally, an **ISO/IEC 42001 source**: a local path or URL of a licensed copy of the
+2. The **name of the project** (one line, e.g. `Demo AIMS`): the input repository is a named
+   project that contains all input data of the generator. Propose a name derived from the
+   organization's name, e.g. `<organization> AIMS`.
+3. The **location of the input repository**. Propose the default: next to the generator, i.e.
+   `../<slug>-aims-input`, where `<slug>` is derived from the organization's name (e.g. `demo-gmbh`).
+4. The **location of the AIMS repository**. Propose the default `../<slug>-aims`.
+5. Optionally, an **ISO/IEC 42001 source**: a local path or URL of a licensed copy of the
    standard. It is stored in the AIMS and shared by all its users, so it must be reachable for
    them (e.g. a URL or a shared drive). Without it, the AIMS works without the source.
 
 ## 3. Create the input repository
 
 ```bash
-python3 -m generator init-input --name '<name>' [--dir <input location>]
+python3 -m generator init-input --name '<name>' --project '<project>' [--dir <input location>]
 ```
 
-Quote the name so that the shell passes it unchanged (e.g. in single quotes). Leave out
+Quote both names so that the shell passes them unchanged (e.g. in single quotes). Leave out
 `--dir` for the default location. If the script reports an error (e.g. an existing
 non-empty directory or a name that cannot be stored), tell the user, ask for a corrected
 answer and run it again.

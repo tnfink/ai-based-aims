@@ -25,6 +25,11 @@ GIT_ENV = {
     "GIT_COMMITTER_EMAIL": "test@example.com",
 }
 
+# The input of the most tests: organization.md of a named project (doc/buildAndTest.md).
+ORGANIZATION = "---\nid: ORG\nname: Demo GmbH\nproject: Demo AIMS\n---\n# Demo GmbH\n"
+# The test project "SW Vendor" with fixed input data for everything the generator reads.
+SW_VENDOR = Path(__file__).resolve().parent / "projects" / "sw-vendor"
+
 SKELETON = ["policy", "processes", "registers", "skills", "scripts"]
 REQUIREMENTS_MAP = "iso42001-map.md"
 STATUS_VALUES = {"open", "partial", "implemented", "verified"}
@@ -70,7 +75,7 @@ class GeneratorTest(unittest.TestCase):
         ).stdout
 
     def test_generates_the_aims(self):
-        self.write_organization("---\nid: ORG\nname: Demo GmbH\n---\n# Demo GmbH\n")
+        self.write_organization(ORGANIZATION)
         code, stderr = self.run_main()
         self.assertEqual(code, 0, stderr)
 
@@ -101,7 +106,7 @@ class GeneratorTest(unittest.TestCase):
         self.assertTrue(approvers, "approvers must name at least one role")
 
     def test_generates_the_policy_on_documented_information(self):
-        self.write_organization("---\nid: ORG\nname: Demo GmbH\n---\n# Demo GmbH\n")
+        self.write_organization(ORGANIZATION)
         code, stderr = self.run_main()
         self.assertEqual(code, 0, stderr)
 
@@ -119,7 +124,7 @@ class GeneratorTest(unittest.TestCase):
         self.assertIn(f"]({POLICY})", row)
 
     def test_generates_the_role_catalog(self):
-        self.write_organization("---\nid: ORG\nname: Demo GmbH\n---\n# Demo GmbH\n")
+        self.write_organization(ORGANIZATION)
         code, stderr = self.run_main()
         self.assertEqual(code, 0, stderr)
 
@@ -143,7 +148,7 @@ class GeneratorTest(unittest.TestCase):
         )
 
     def test_generates_the_review_report_and_activates_the_hook(self):
-        self.write_organization("---\nid: ORG\nname: Demo GmbH\n---\n# Demo GmbH\n")
+        self.write_organization(ORGANIZATION)
         code, stderr = self.run_main()
         self.assertEqual(code, 0, stderr)
 
@@ -158,7 +163,7 @@ class GeneratorTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_the_hook_updates_the_review_report_with_every_commit(self):
-        self.write_organization("---\nid: ORG\nname: Demo GmbH\n---\n# Demo GmbH\n")
+        self.write_organization(ORGANIZATION)
         code, stderr = self.run_main()
         self.assertEqual(code, 0, stderr)
 
@@ -175,7 +180,7 @@ class GeneratorTest(unittest.TestCase):
         self.assertEqual(self.git("status", "--porcelain"), "")
 
     def test_generates_the_requirements_map(self):
-        self.write_organization("---\nid: ORG\nname: Demo GmbH\n---\n# Demo GmbH\n")
+        self.write_organization(ORGANIZATION)
         code, stderr = self.run_main()
         self.assertEqual(code, 0, stderr)
 
@@ -208,7 +213,7 @@ class GeneratorTest(unittest.TestCase):
                 self.assertTrue((path.parent / target).exists(), target)
 
     def test_stores_a_local_iso_source(self):
-        self.write_organization("---\nname: Demo GmbH\n---\n")
+        self.write_organization(ORGANIZATION)
         source = self.tmp / "ISO 42001 source"
         source.mkdir()
         code, stderr = self.run_main("--iso-source", str(source))
@@ -225,7 +230,7 @@ class GeneratorTest(unittest.TestCase):
         self.assertEqual(self.git("status", "--porcelain"), "")
 
     def test_stores_an_iso_source_url(self):
-        self.write_organization("---\nname: Demo GmbH\n---\n")
+        self.write_organization(ORGANIZATION)
         url = "https://docs.example.com/iso-42001/"
         code, stderr = self.run_main("--iso-source", url)
         self.assertEqual(code, 0, stderr)
@@ -233,21 +238,21 @@ class GeneratorTest(unittest.TestCase):
         self.assertEqual(data["iso_source"], url)
 
     def test_fails_on_missing_iso_source_path(self):
-        self.write_organization("---\nname: Demo GmbH\n---\n")
+        self.write_organization(ORGANIZATION)
         code, stderr = self.run_main("--iso-source", str(self.tmp / "missing"))
         self.assertEqual(code, 1)
         self.assertIn("path not found", stderr)
         self.assertFalse(self.output.exists())
 
     def test_fails_on_multi_line_iso_source(self):
-        self.write_organization("---\nname: Demo GmbH\n---\n")
+        self.write_organization(ORGANIZATION)
         code, stderr = self.run_main("--iso-source", "https://a.example.com/\nkey: x")
         self.assertEqual(code, 1)
         self.assertIn("single, non-empty line", stderr)
         self.assertFalse(self.output.exists())
 
     def test_accepts_an_empty_output_directory(self):
-        self.write_organization("---\nname: Demo GmbH\n---\n")
+        self.write_organization(ORGANIZATION)
         self.output.mkdir()
         code, stderr = self.run_main()
         self.assertEqual(code, 0, stderr)
@@ -259,10 +264,33 @@ class GeneratorTest(unittest.TestCase):
         self.assertFalse(self.output.exists())
 
     def test_fails_without_name(self):
-        self.write_organization("---\nid: ORG\n---\n")
+        self.write_organization("---\nid: ORG\nproject: Demo AIMS\n---\n")
         code, stderr = self.run_main()
         self.assertEqual(code, 1)
         self.assertIn("has no 'name'", stderr)
+
+    def test_fails_without_project_name(self):
+        for front_matter in ("name: Demo GmbH\n", "name: Demo GmbH\nproject:\n"):
+            with self.subTest(front_matter=front_matter):
+                self.write_organization(f"---\nid: ORG\n{front_matter}---\n")
+                code, stderr = self.run_main()
+                self.assertEqual(code, 1)
+                self.assertIn("error: ", stderr)
+                self.assertIn("has no 'project'", stderr)
+                self.assertFalse(self.output.exists())
+
+    def test_generates_the_aims_from_the_test_project_sw_vendor(self):
+        self.input = SW_VENDOR
+        code, stderr = self.run_main()
+        self.assertEqual(code, 0, stderr)
+
+        data, _ = read(self.output / "AGENTS.md")
+        self.assertEqual(data["organization"], "SW Vendor GmbH")
+        self.assertIn("project SW Vendor AIMS", self.git("log", "-1", "--format=%s"))
+        for path in self.output.rglob("*"):
+            if path.is_file() and ".git" not in path.relative_to(self.output).parts:
+                text = path.read_text(encoding="utf-8", errors="replace")
+                self.assertNotIn("{{", text, path)
 
     def test_fails_on_invalid_front_matter(self):
         self.write_organization("---\nname: {Demo}\n---\n")
@@ -271,7 +299,7 @@ class GeneratorTest(unittest.TestCase):
         self.assertIn("outside the allowed subset", stderr)
 
     def test_fails_on_non_empty_output_directory(self):
-        self.write_organization("---\nname: Demo GmbH\n---\n")
+        self.write_organization(ORGANIZATION)
         self.output.mkdir()
         (self.output / "existing.md").write_text("x", encoding="utf-8")
         code, stderr = self.run_main()

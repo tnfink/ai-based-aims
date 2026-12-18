@@ -37,13 +37,13 @@ and update with `git pull`.
 
 Clone this repository, start your AI coding assistant in it and run the skill `setup-aims`
 (in Claude Code: `/setup-aims`; in other assistants, ask "set up an AIMS"). It asks for the
-organization's name, where to create the repositories and an optional ISO/IEC 42001 source,
+organization's and the project's name, where to create the repositories and an optional ISO/IEC 42001 source,
 then creates two new Git repositories, by default next to this repository: the input
 repository with the organization's answers and the AIMS repository. Push both to your
 organization's Git server. Without an AI, call the setup script directly:
 
 ```bash
-python3 -m generator init-input --name "Demo GmbH"
+python3 -m generator init-input --name "Demo GmbH" --project "Demo AIMS"
 python3 -m generator generate --input ../demo-gmbh-aims-input
 ```
 
