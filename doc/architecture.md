@@ -15,16 +15,16 @@ can improve its AIMS with the same task workflow.
 **Decision (TASK-0029, user decisions; replaces the generator of TASK-0026 and TASK-0027):**
 aica-ai-ms is an **AIMS project template**, like the original template for software
 development (https://github.com/tnfink/ai-assisted-project-template). This repository is the
-template, and an organization's AIMS is a copy of it that is set up in place. The
-implementation follows in TASK-0030 to TASK-0032; until then, this repository still
-contains the generator (`generator/`, `aims-template/`, `doc/buildAndTest.md`).
+template, and an organization's AIMS is a copy of it that is set up in place. TASK-0030
+moved the AIMS content to the main directory and removed the generator; the states'
+checks, the initialization script and the setup follow in TASK-0031 and TASK-0032.
 
 - **AIMS content in the main directory:** the AIMS content is in the main directory of the
   repository (`policy/`, `processes/`, `registers/`, `reports/`, `iso42001-map.md`, the AIMS
   scripts in `scripts/` and the AIMS skills in `skills/`, see topic 2): the processes and
   registers are part of the AIMS. The setup tailors them in place; nothing is copied into
-  the AIMS. The files of today's `aims-template/` move there (TASK-0030); where they collide
-  with development files of the same name, they are merged: one `AGENTS.md`, one
+  the AIMS. The files of the former `aims-template/` moved there (TASK-0030); where they
+  collided with development files of the same name, they were merged: one `AGENTS.md`, one
   `CLAUDE.md`, one `.gitignore`, and both kinds of scripts and skills side by side.
 - **Development tooling stays:** the organization improves its AIMS and thus does
   development itself. The task workflow (`aitasks/`, `scripts/tasks.sh`, the task skills),
@@ -79,8 +79,17 @@ contains the generator (`generator/`, `aims-template/`, `doc/buildAndTest.md`).
   there is no `setup/`, and in `in-setup` the setup skill changes it).
 - **Placeholders** for the values the setup fills in must be valid in the front matter
   subset of topic 3 (e.g. `organization: TO-BE-SET` instead of `{{organization_name}}`,
-  whose leading `{` is not allowed); a check finds the placeholders left. TASK-0030 decides
-  the exact format.
+  whose leading `{` is not allowed); a check finds the placeholders left. Format (TASK-0030,
+  user decision): `TO-BE-SET(<key>)`, e.g. `organization: TO-BE-SET(organization_name)`; it
+  names the value, is visible in the rendered Markdown and is found by the regular
+  expression `TO-BE-SET\(([a-z_]+)\)` (test `tests/test_aims_content.py`). Alternative
+  discussed: a plain `TO-BE-SET`, shorter but without the name of the value.
+- **One `AGENTS.md` for both audiences (TASK-0030, user decision):** the sections "About this
+  project", "Operating the AIMS" (layout of the AIMS, conventions of the documents, reports,
+  ISO/IEC 42001 source, AIMS skills) and "Changing the AIMS" (development layout, tools,
+  architecture, development skills, conventions, process). The ISO/IEC 42001 source is
+  described once, for both ways to configure it (topic 11). Alternative discussed: two
+  separate sections on the source, one per way.
 - **Document control:** the policy "Control of documented information" (7.5) covers only
   the files of the AIMS in the state `operational`. A policy always defines the AIMS, not
   the template development or the initial setup: the content of `setup/`, the product
@@ -121,9 +130,9 @@ not the template development or the initial setup.
 
 ## 2. Structure of the AIMS repository
 
-**Decision:** the AIMS is structured by AIMS process. Today, this skeleton is in
-`aims-template/`; it moves to the main directory of the template (topic 1, TASK-0030), next to
-the development tooling (`aitasks/`, `doc/`, `tests/`) and, until the end of the setup,
+**Decision:** the AIMS is structured by AIMS process. The skeleton is in the main directory
+of the template (topic 1, moved there from `aims-template/` by TASK-0030), next to the
+development tooling (`aitasks/`, `doc/`, `tests/`) and, until the end of the setup,
 `setup/`:
 
 ```
@@ -183,7 +192,7 @@ iso42001-map.md           requirements map: ISO/IEC 42001 chapters and Annex A c
   reports, topic 12).
 - **Meta information** of every document of the AIMS is kept in its front matter
   with these keys (defined by the policy "Control of documented information",
-  `aims-template/policy/control-of-documented-information.md`):
+  `policy/control-of-documented-information.md`):
 
   | Key           | Content                                                               |
   |---------------|-----------------------------------------------------------------------|
@@ -200,7 +209,7 @@ iso42001-map.md           requirements map: ISO/IEC 42001 chapters and Annex A c
 
   Author and date of each change are not stored: Git records them. Scripts can create reports
   from these keys (e.g. documents whose review is due).
-- **Role catalog** (user decisions): `aims-template/policy/roles.md` defines every role of
+- **Role catalog** (user decisions): `policy/roles.md` defines every role of
   the AIMS in a table with the columns role name, description and current role holders
   (empty in the template). `owner` and `approvers` contain only role names of the catalog,
   and a new role is added to the catalog before a document uses it. Role names contain only
@@ -288,20 +297,18 @@ receives security updates until October 2028 and is the Python of Ubuntu 24.04 L
 widely available, e.g. on Ubuntu 24.04 LTS.
 
 **Shared front matter reader (TASK-0024, user decision):** the reader of the front matter
-subset of topic 3 exists only once, as the AIMS script `aims-template/scripts/frontmatter.py`.
-The AIMS scripts import it directly; the generator and the tests import it as `frontmatter`,
-because the package `generator` puts `aims-template/scripts/` on the module search path (the
-directory name `aims-template` is not a valid package name). AIMS scripts must not import
-`generator`, because the generated AIMS does not contain it; the stdlib-only check (QA-13)
-enforces this.
+subset of topic 3 exists only once, as the AIMS script `scripts/frontmatter.py`. The AIMS
+scripts import it directly (Python puts the directory of the running script on the module
+search path); the tests import it as `frontmatter`, because `tests/__init__.py` puts
+`scripts/` on the module search path (TASK-0030; before, the package of the earlier
+generator did this for `aims-template/scripts/`). Ruff treats `scripts/` as a source
+directory (`src` in `ruff.toml`), so these imports count as own modules. The stdlib-only
+check (QA-13) allows only the AIMS scripts and the test helpers besides the standard
+library.
 
 *Alternatives discussed:* the generator copies its reader into the AIMS during the
 generation (one source, but the AIMS script cannot be tested in the template as it runs in
 the AIMS); a separate reader in the AIMS (two implementations to keep in sync).
-
-When the AIMS scripts move to `scripts/` in the main directory (topic 1, TASK-0030), the
-module search path set by the package `generator` is no longer needed; the tests then find
-`scripts/` directly.
 
 ## 6. Conformity tracking
 
@@ -322,7 +329,7 @@ columns:
 
 The map only maps requirements to their implementation; conformance questions are not kept.
 It is updated with every change of the AIMS: the skill `add-task` adds this as an acceptance
-criterion to every task that changes `aims-template/`, and `doc/aiTaskDefinitionOfDone.md`
+criterion to every task that changes the AIMS content, and `doc/aiTaskDefinitionOfDone.md`
 requires it. A script (later task) calculates the conformity level per chapter and in total
 from the status column and checks the consistency: every requirement marked `implemented` or
 `verified` has an implementation, and every link exists. The history of the conformity level
@@ -475,14 +482,13 @@ text where necessary. The reference (`iso_source`) is a local path or a URL.
   `local-settings.md` in the root of the repository, with the front matter key `iso_source`.
   The file is listed in `.gitignore`, so no personal path is committed. `AGENTS.md` tells the
   AI when and how to consult the source.
-- **AIMS:** the reference is optional. Today it is a parameter of the generation,
-  `python3 -m generator generate ... --iso-source PATH_OR_URL`; in the project template
-  (topic 1), a setup task asks for it and stores it the same way (TASK-0032). A local path
-  must exist and is stored as an absolute path. The generator stores it as `iso_source` in the front matter of the AIMS
-  `AGENTS.md`, which is committed and shared by all users of the AIMS, and keeps the
-  instructions for the AI in `AGENTS.md` (a block between `iso-source:begin` and
-  `iso-source:end` comments in `aims-template/AGENTS.md`). Without the parameter, the block is
-  removed, so the AIMS contains no instruction that refers to a missing source.
+- **AIMS:** the reference is optional. It is stored as `iso_source` in the front matter of
+  `AGENTS.md`, which is committed and shared by all users of the AIMS; a setup task asks for
+  it (TASK-0032). A local path must exist and is stored as an absolute path. The instructions
+  for the AI are one section of `AGENTS.md` between `iso-source:begin` and `iso-source:end`
+  comments; it covers both ways, the front matter key and `local-settings.md` (TASK-0030,
+  user decision). Earlier, the generator stored the key from its option `--iso-source` and
+  removed the block without it.
 - In both cases, everything works without a source, and the AI never copies its text into a
   repository; it references the standard by chapter or control number and writes derived
   texts in its own words.
@@ -511,8 +517,9 @@ need a review, sorted by `next_review`, withdrawn documents left out).
 
 - **Report runner:** one entry script, `scripts/reports.py`, creates all reports. It keeps a
   list of reports (output file, input files, build function) and a list of excluded
-  directories without real documents (at least `reports/`, so a report never depends on
-  itself). Every run builds all reports but writes a file only if its content changed;
+  directories without AIMS documents: `reports/`, so a report never depends on itself, and
+  the development material `aitasks/`, `doc/` and `tests/` (TASK-0030).
+  Every run builds all reports but writes a file only if its content changed;
   `--check` writes nothing and fails if a report is outdated.
 - **Content:** a report depends only on the documents, not on the current date (no "overdue"
   marking; the reader compares the dates), so it changes only when the documents change.
@@ -521,8 +528,10 @@ need a review, sorted by `next_review`, withdrawn documents left out).
 - **Automatic update:** a pre-commit hook, versioned in `.githooks/pre-commit` (Bash 3.2,
   finds Python 3.12 as `python3`, `python` or `py`), runs the report runner and adds the
   reports to every commit. The initialization script activates it (`core.hooksPath`) before
-  the initial commit (topic 9; today: the generator); after cloning, it is activated once
-  with `git config core.hooksPath .githooks`, because Git does not clone this setting. The runner reads the working tree, not only the
+  the initial commit (topic 9, TASK-0031); after cloning, it is activated once with
+  `git config core.hooksPath .githooks`, because Git does not clone this setting; the
+  developers of the template activate it the same way.
+  The runner reads the working tree, not only the
   staged files: changed documents are committed together. Merges on the Git server do not run
   the hook; a conflict in a report is resolved by running the report runner.
 

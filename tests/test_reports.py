@@ -1,4 +1,4 @@
-"""Tests of the report runner of the AIMS (aims-template/scripts/reports.py)."""
+"""Tests of the report runner of the AIMS (scripts/reports.py)."""
 
 import contextlib
 import io
@@ -141,8 +141,9 @@ class ReportRunnerTest(unittest.TestCase):
         self.assertIn("policy/bad.md", err)
 
     def test_excludes_the_excluded_directories(self):
-        self.assertIn("reports", reports.EXCLUDED_DIRS)
-        self.write("reports/x.md", document("REP-0002", "X"))
+        for directory in ("aitasks", "doc", "reports", "tests"):
+            self.assertIn(directory, reports.EXCLUDED_DIRS)
+            self.write(f"{directory}/x.md", document("REP-0002", "X"))
         self.write(".hidden/y.md", document("POL-0009", "Y"))
         self.assertEqual(reports.input_files(self.aims, "**/*.md"), [])
 

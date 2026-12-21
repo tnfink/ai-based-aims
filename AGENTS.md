@@ -1,6 +1,15 @@
-# AGENTS.md
+---
+id: AIMS
+type: aims
+organization: TO-BE-SET(organization_name)
+aims_state: template-development
+---
+# AGENTS.md: AI management system of TO-BE-SET(organization_name)
 
-Guidance for AI coding assistants (Claude Code, Codex, Copilot, Cursor, etc.) working in this repository.
+Guidance for AI coding assistants (Claude Code, Codex, Copilot, Cursor, etc.) working in this
+repository: an AI management system (AIMS) according to ISO/IEC 42001, managed as Markdown
+files in Git. The section "Operating the AIMS" applies to all work with the AIMS documents,
+the section "Changing the AIMS" to changes of its structure, skills, scripts and tooling.
 
 ## About this project
 
@@ -9,48 +18,113 @@ development projects that rely heavily on an AI coding assistant.
 
 aica-ai-ms is a project template for an AI management system (AIMS) compliant with
 ISO/IEC 42001 for any organization: an organization clones it and sets up its AIMS in place
-(`doc/architecture.md`, topics 1 and 9, decided in TASK-0029; implemented by TASK-0030 to
-TASK-0032, until then the repository still contains the earlier generator). It eases the
-operation of the AIMS by managing all AIMS documents as Markdown files in Git and by providing
-AI skills, so that an AI coding assistant implements the AIMS processes; the AIMS also tracks
-its conformity with ISO/IEC 42001. aica-ai-ms is open source
-under the 0BSD license. Its context and constraints (e.g. no ISO/IEC 42001 text in the
-project) are described in `doc/context.md`.
+(`doc/architecture.md`, topics 1 and 9). The AIMS content is in the main directory of this
+repository; the states, the initialization script (TASK-0031) and the setup (TASK-0032) are
+not implemented yet. It eases the operation of the AIMS by managing all AIMS documents as
+Markdown files in Git and by providing AI skills, so that an AI coding assistant implements
+the AIMS processes; the AIMS also tracks its conformity with ISO/IEC 42001. aica-ai-ms is
+open source under the 0BSD license. Its context and constraints (e.g. no ISO/IEC 42001 text
+in the project) are described in `doc/context.md`.
 
 **Tech stack:** Python 3.12 or later with the standard library only (AIMS and setup
 scripts), Markdown with a front matter subset for all AIMS documents, Git; `unittest` for the
 tests and Ruff for the static quality check. There is no build step. The commands to test and
-check, and the commands of the earlier generator, are in [`doc/buildAndTest.md`](doc/buildAndTest.md).
+check are in [`doc/buildAndTest.md`](doc/buildAndTest.md).
 
 The domain, the problems solved and the features of the application are described in
 `README.md`. Keep this section up to date with project-specific information (purpose,
 tech stack, and a reference to `doc/buildAndTest.md` for the build and test commands).
 
-## Repository layout
+## Operating the AIMS
+
+### Repository layout of the AIMS
+
+| Directory or file      | Content                                                          |
+|------------------------|------------------------------------------------------------------|
+| `policy/`              | AI policy, scope, roles and responsibilities; [control of documented information](policy/control-of-documented-information.md), [role catalog](policy/roles.md) |
+| `processes/<process>/` | One directory per AIMS process: procedure, templates, records    |
+| `registers/`           | Registers: AI system inventory, risks, objectives, competences, systems |
+| `skills/`              | Skills for the AI assistant, one subdirectory per skill with a `SKILL.md` (AIMS and development skills side by side) |
+| `scripts/`             | Scripts for consistent access to the AIMS: [`reports.py`](scripts/reports.py) creates the reports, [`frontmatter.py`](scripts/frontmatter.py) reads the front matter; also the development scripts |
+| `reports/`             | Generated reports, e.g. `reports/reviews.md` (documents due for review); never edit them by hand |
+| `.githooks/`           | Git hooks of the AIMS: the pre-commit hook updates the reports with every commit |
+| [`iso42001-map.md`](iso42001-map.md) | ISO/IEC 42001 requirements map: status and implementing parts of every chapter and Annex A control; update it with every change of the AIMS |
+
+### Conventions of the AIMS documents
+
+- Every document is Markdown and starts with a front matter between `---` lines that contains
+  only flat `key: value` pairs and lists in the form `[a, b]`, including a stable `id`.
+- Documents are managed according to the policy
+  [Control of documented information](policy/control-of-documented-information.md). The meta
+  information of a document is kept only in its front matter, with the keys `id`, `type`,
+  `title`, `iso`, `owner`, `status` (`draft`, `active`, `withdrawn`), `approval` (`yes`,
+  `no`), `approvers` (list of roles allowed to approve; required if `approval: yes`),
+  `reviewed` and `next_review` (dates as `YYYY-MM-DD`); do not repeat it in the body.
+- Roles: `owner` and `approvers` contain only role names of the
+  [role catalog](policy/roles.md); add a new role to the catalog before you use it. Link a
+  role named in the text to its row in the catalog (e.g. `policy/roles.md#ai-officer`).
+- Documents that need approval (`approval: yes`): make new documents, changes of their meaning
+  and reviews in a branch and propose them by pull request; a person in one of the roles in
+  `approvers` approves the pull request, and this is the approval of the document.
+- Commit directly to the main branch: minor changes that do not change the meaning of a
+  document (e.g. typos, wording, formatting, broken links) and every change, including
+  reviews, of documents with `approval: no`. Explain the reason in the commit message.
+- Registers keep one file per entry.
+- Values the setup fills in are placeholders of the form `TO-BE-SET(<key>)` (e.g. the name
+  of the organization in this file); they are valid in the front matter and in the body.
+- Reference ISO/IEC 42001 only by chapter or control number (e.g. `6.1.2`, `A.5.2`). Never
+  copy text of the standard into the AIMS.
+- Change the AIMS through its scripts wherever a script exists.
+
+### Generated reports
+
+- `scripts/reports.py` creates all reports in `reports/` from the front matter of the
+  documents, e.g. `reports/reviews.md`: all documents that need a review, sorted by the date
+  of their next review. `python3 scripts/reports.py --check` only checks whether the reports
+  are up to date.
+- The pre-commit hook in `.githooks/` runs the script and adds the reports to every commit.
+  After cloning this repository, activate the hook once with
+  `git config core.hooksPath .githooks`.
+- The reports are built from the working tree: commit changed documents together (stage all
+  of them), so that the committed reports match the committed documents.
+- Merges on the Git server do not run the hook. If two branches conflict in a report, resolve
+  the conflict by running `python3 scripts/reports.py` and committing the result.
+- To add a report, add a build function and an entry to the list `REPORTS` in
+  `scripts/reports.py`. Directories without AIMS documents belong to `EXCLUDED_DIRS`.
+
+<!-- iso-source:begin -->
+### ISO/IEC 42001 source
+
+A licensed copy of ISO/IEC 42001 outside this repository (a local path or a URL) can be
+configured with the key `iso_source`: in the front matter above for the whole organization,
+or for a personal copy in the git-ignored file `local-settings.md` (see
+`doc/buildAndTest.md`). If one is configured, consult it when you need what a chapter or
+Annex A control requires (e.g. `6.1.2`, `A.5.2`), e.g. for AIMS documents or conformance
+questions: read its index first if it has one, then only the part you need. If none is
+configured or it cannot be read, continue without it. Never copy its text into this
+repository; reference it by chapter or control number and write derived texts in your own
+words (see `doc/context.md`).
+
+<!-- iso-source:end -->
+### Skills of the AIMS
+
+No AIMS skills yet.
+
+## Changing the AIMS
+
+### Repository layout for development
 
 Put every file into the directory for its kind:
 
 | Directory   | Content                                                                 |
 |-------------|-------------------------------------------------------------------------|
-| `doc/`      | All documentation; the only exceptions are this file, `CLAUDE.md` and the top-level `README.md` |
-| `scripts/`  | All scripts (build, test, setup, deployment, utilities)                 |
-| `skills/`   | Skills for the AI assistant (see below)                                 |
+| `doc/`      | All documentation; the only exceptions are this file, `CLAUDE.md`, the top-level `README.md` and the AIMS documents above |
+| `scripts/`  | All scripts (AIMS scripts, build, test, setup, utilities)               |
+| `skills/`   | Skills for the AI assistant (AIMS and development skills)               |
 | `aitasks/`  | Tasks for the AI assistant, one file per task                           |
-| `generator/` | The earlier generator (`python3 -m generator`), replaced by the template (TASK-0030) |
-| `aims-template/` | Skeleton of the AIMS (documents, skills, scripts); moves to the main directory (TASK-0030) |
-| `tests/`    | Unit tests (`unittest`) of the AIMS scripts (and, until TASK-0030, of the generator) |
+| `tests/`    | Unit tests (`unittest`) of the AIMS scripts and the AIMS documents      |
 
-## ISO/IEC 42001 source
-
-A developer can configure a licensed copy of ISO/IEC 42001 outside the repository in the
-git-ignored file `local-settings.md` (front matter key `iso_source`: a local path or a URL; see
-`doc/buildAndTest.md`). If it is configured, consult it when you need what a chapter or Annex A
-control requires (e.g. `6.1.2`, `A.5.2`), e.g. for template documents or conformance questions:
-read its index first if it has one, then only the part you need. If it is not configured or
-cannot be read, continue without it. Never copy its text into this project; reference it by
-chapter or control number and write derived texts in your own words (see `doc/context.md`).
-
-## Available tools
+### Available tools
 
 Use only the tools listed in [`doc/developerInfrastructure.md`](doc/developerInfrastructure.md);
 add a tool there before you use it in scripts or instructions.
@@ -59,13 +133,13 @@ Use stable releases of all tools, libraries and frameworks. Using a pre-release 
 alpha, beta or release candidate) needs the user's explicit decision, recorded in
 `doc/architecture.md`.
 
-## Architecture
+### Architecture
 
 Every implementation must follow the software architecture in
 [`doc/architecture.md`](doc/architecture.md). Read it before working on a task; a deviation
 needs the user's decision, recorded there.
 
-## Skills
+### Skills for changing the AIMS
 
 Skills are in `skills/`, one subdirectory per skill with a `SKILL.md`. Before starting work,
 check whether a skill applies and follow it. Assistants without native skill support read the
@@ -79,23 +153,26 @@ check whether a skill applies and follow it. Assistants without native skill sup
 | `review-documentation` | check all documents in `doc/` for consistency and correctness             |
 | `review-ai-specs`      | check this file, the skills and the other AI docs for speed, efficiency and correctness |
 | `perform-qa-measurements` | execute all QA measurements (tests, static and consistency checks) and report the results |
-| `setup-aims`           | set up an AIMS with the earlier generator (`python3 -m generator`); moves to `setup/skills/` (TASK-0032) |
 
 `.claude/skills` is a symbolic link to `skills/`, so Claude Code registers the skills natively;
 do not put skills into `.claude/skills` directly (see `doc/developerInfrastructure.md` for
 symbolic links on Windows).
 
-## Conventions
+### Conventions for development
 
+- **States:** the front matter key `aims_state` above records the state of this repository
+  (`template-development`, `cloned`, `in-setup`, `operational`; `doc/architecture.md`,
+  topic 1). Only in the state `template-development`, development tasks may change the
+  content of `setup/`.
 - **Scripts:** make shell scripts executable and give each a short header comment explaining
   what it does and how to call it. The scripts are tested by `scripts/test.sh`: add tests for
   every new script or command, and run `scripts/test.sh` after every change to a script.
 - **Tasks:** a task file is the specification of the work. Create, review and implement tasks
   with the skills above. Handle tasks with `scripts/tasks.sh` (`scripts/tasks.sh help` shows
   all commands): always create a task with `scripts/tasks.sh new "Short description"` (the
-  template is defined in the script), then fill in the remaining sections. The script reads the `ID`, `Status`, `Dependencies` and
-  `Short description` rows of the header table, so keep their format intact (dependencies as a
-  comma-separated list of task IDs, or `none`).
+  template is defined in the script), then fill in the remaining sections. The script reads
+  the `ID`, `Status`, `Dependencies` and `Short description` rows of the header table, so keep
+  their format intact (dependencies as a comma-separated list of task IDs, or `none`).
 - **Task status** is kept in the task file and is one of:
   - `open`: not started yet
   - `in-work`: currently being worked on
@@ -115,7 +192,7 @@ symbolic links on Windows).
   to their dependencies instead of renumbering.
 - Keep this file up to date when the structure or conventions of the project change.
 
-## Development process
+### Development process
 
 The development process of this project is described in
 [`doc/swDevelopmentProcess.md`](doc/swDevelopmentProcess.md).

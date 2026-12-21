@@ -1,4 +1,4 @@
-"""Tests for the front matter reader (aims-template/scripts/frontmatter.py)."""
+"""Tests for the front matter reader (scripts/frontmatter.py)."""
 
 import unittest
 

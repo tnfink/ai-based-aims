@@ -3,8 +3,8 @@
 # pre-commit - Git hook of the AIMS: updates the generated reports (scripts/reports.py) and
 # adds them to the commit, so that the reports always match the committed documents.
 #
-# Git runs it before every commit once the hooks of the AIMS are activated (the generator
-# does this; after cloning the AIMS, run once):
+# Git runs it before every commit once the hooks of the AIMS are activated; after cloning the
+# AIMS, run once:
 #   git config core.hooksPath .githooks
 #
 # The reports are built from the working tree: commit changed documents together.

@@ -15,7 +15,7 @@ runs all local measurements at once (see `doc/buildAndTest.md`).
 | QA-4 | Task dependencies exist and contain no cycle  | `scripts/check-consistency.sh` | Maintainability |
 | QA-5 | Skills are well-formed and registered         | `scripts/check-consistency.sh` | Compatibility, Interaction capability |
 | QA-6 | Links in Markdown files are valid             | `scripts/check-consistency.sh` | Reliability, Interaction capability |
-| QA-7 | Unit tests of the generator                   | `python3 -m unittest`          | Functional suitability, Reliability |
+| QA-7 | Unit tests of the AIMS scripts and documents  | `python3 -m unittest`          | Functional suitability, Reliability |
 | QA-8 | Lint                                          | `ruff check`                   | Maintainability, Reliability |
 | QA-9 | Format check                                  | `ruff format --check`          | Maintainability |
 
@@ -23,15 +23,15 @@ runs all local measurements at once (see `doc/buildAndTest.md`).
 
 | ID    | Measure | Quality objectives | Task |
 |-------|---------|--------------------|------|
-| QA-10 | **M1 Template validation:** tests check every Markdown document in `aims-template/` and in a generated AIMS: valid front matter subset, unique `id`, valid relative links, `iso` values only as chapter or control numbers | Reliability, Functional suitability | TASK-0009 |
-| QA-11 | **M2 Scenario tests:** generation tests with several sample input repositories (e.g. a small company, a regulated company); every tailoring feature extends the sample inputs and the scenario tests | Flexibility, Functional suitability | TASK-0010 |
-| QA-12 | **M3 Token budget:** a check of size limits for every `SKILL.md` and `AGENTS.md` in `aims-template/` (e.g. at most 500 lines per skill) | Performance efficiency | TASK-0011 |
-| QA-13 | **M4 Standard-library-only check:** a test (`tests/test_stdlib_only.py`) that `generator/`, the AIMS scripts in `aims-template/` and `tests/` import only modules of the Python standard library (`tests/` added by the user's decision in TASK-0012); the AIMS scripts may import each other but not `generator` (TASK-0024) | Compatibility | TASK-0012 |
+| QA-10 | **M1 Template validation:** tests check every Markdown document of the AIMS in the main directory and in a set-up AIMS: valid front matter subset, unique `id`, valid relative links, `iso` values only as chapter or control numbers | Reliability, Functional suitability | TASK-0009 |
+| QA-11 | **M2 Scenario tests:** setup tests with several sample organizations (e.g. a small company, a regulated company): a copy of the template is initialized and set up to the state `operational`; every setup task and tailoring feature extends the sample organizations and the scenario tests | Flexibility, Functional suitability | TASK-0010 |
+| QA-12 | **M3 Token budget:** a check of size limits for every `SKILL.md` and `AGENTS.md` of the AIMS (e.g. at most 500 lines per skill) | Performance efficiency | TASK-0011 |
+| QA-13 | **M4 Standard-library-only check:** a test (`tests/test_stdlib_only.py`) that the scripts in `scripts/` and `tests/` import only modules of the Python standard library (`tests/` added by the user's decision in TASK-0012); the AIMS scripts may import each other, and the tests the AIMS scripts and their helpers (TASK-0024, TASK-0030) | Compatibility | TASK-0012 |
 | QA-14 | **M5 Security rules in Ruff:** Ruff's built-in security rules (`S`) are enabled | Security | TASK-0012 |
 | QA-15 | **M6 CI on GitHub Actions:** `scripts/check.sh` runs on every push on Linux and macOS with Python 3.12 and the newest Python, the unit tests also on Windows | Compatibility, Reliability | TASK-0013 |
 
 **Rationale:** *proposed by the AI, accepted by the user* for M1 to M6. They close the gaps of
-the existing measures: M1 the consistency of the generated AIMS (Reliability), M2 the
+the existing measures: M1 the consistency of the AIMS documents (Reliability), M2 the
 tailoring to different organizations (Flexibility, the highest-rated objective), M3 the token
 usage (Performance efficiency), M4 the minimal tools (Compatibility), M5 the security of the
 code (Security), and M6 the execution on the supported platforms and Python versions

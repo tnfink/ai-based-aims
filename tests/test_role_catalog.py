@@ -1,13 +1,12 @@
-"""Tests of the role catalog of the AIMS template (doc/architecture.md, topic 3)."""
+"""Tests of the role catalog of the AIMS (doc/architecture.md, topic 3)."""
 
 import re
 import unittest
-from pathlib import Path
 
-from frontmatter import FrontMatterError, parse
+from frontmatter import parse
+from tests.aims_documents import REPO_DIR, aims_documents
 
-TEMPLATE_DIR = Path(__file__).resolve().parent.parent / "aims-template"
-CATALOG = TEMPLATE_DIR / "policy" / "roles.md"
+CATALOG = REPO_DIR / "policy" / "roles.md"
 ROLE_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 -]*$")
 ROW = re.compile(r'^\| <a id="([^"]*)"></a>([^|]*?) \|')
 LINK = re.compile(r"\]\(([^)\s]+)\)")
@@ -32,11 +31,6 @@ def read_catalog():
             raise AssertionError(f"role row without an anchor at the start: {line}")
         rows.append((match.group(1), match.group(2).strip()))
     return rows
-
-
-def template_documents():
-    """Return all Markdown documents of the AIMS template."""
-    return sorted(TEMPLATE_DIR.rglob("*.md"))
 
 
 class RoleCatalogTest(unittest.TestCase):
@@ -64,17 +58,11 @@ class RoleCatalogTest(unittest.TestCase):
 
     def test_owner_and_approvers_are_roles_of_the_catalog(self):
         checked = 0
-        for path in template_documents():
+        for path in aims_documents():
             text = path.read_text(encoding="utf-8")
             if not text.startswith("---"):
                 continue
-            try:
-                data, _ = parse(text, str(path))
-            except FrontMatterError:
-                # A front matter with unfilled placeholders (e.g. AGENTS.md) is only valid
-                # after the generation; it contains no owner or approvers.
-                self.assertIn("{{", text, path)
-                continue
+            data, _ = parse(text, str(path))
             roles = []
             if "owner" in data:
                 roles.append(data["owner"])
@@ -89,7 +77,7 @@ class RoleCatalogTest(unittest.TestCase):
     def test_links_to_roles_point_to_existing_anchors(self):
         anchors = {anchor for anchor, _ in self.rows}
         checked = 0
-        for path in template_documents():
+        for path in aims_documents():
             for target in LINK.findall(path.read_text(encoding="utf-8")):
                 file, _, fragment = target.partition("#")
                 linked = (path.parent / file).resolve() if file else path.resolve()

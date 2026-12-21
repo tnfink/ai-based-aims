@@ -26,7 +26,7 @@ measure whose implementation task is not yet `done` is listed with the status
 | QA-4 | Task dependencies exist and contain no cycle | `scripts/check-consistency.sh` | its line for QA-4 starts with `OK` | active |
 | QA-5 | Skills are well-formed and registered | `scripts/check-consistency.sh` | its line for QA-5 starts with `OK` | active |
 | QA-6 | Links in Markdown files are valid     | `scripts/check-consistency.sh` | its line for QA-6 starts with `OK` | active |
-| QA-7 | Unit tests of the generator           | `python3 -m unittest` | exit code 0, "OK"         | active |
+| QA-7 | Unit tests of the AIMS scripts and documents | `python3 -m unittest` | exit code 0, "OK"         | active |
 | QA-8 | Lint                                  | `ruff check`       | exit code 0                    | active |
 | QA-9 | Format check                          | `ruff format --check` | exit code 0                 | active |
 | QA-10 | M1 Template validation               | -                  | -                              | planned (TASK-0009) |

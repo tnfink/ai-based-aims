@@ -15,7 +15,7 @@ The policy "Control of documented information"
 owner reviews every document by the date in `next_review` at the latest, and section 3 states
 that the meta information can be used by scripts to create reports, e.g. a list of the
 documents whose review is due. Without such a report, the owners and the
-[AI Officer](../aims-template/policy/roles.md#ai-officer) have to open every document to find
+[AI Officer](../policy/roles.md#ai-officer) have to open every document to find
 out which reviews are due, and overdue reviews are easily missed, which an auditor would find
 as a nonconformity. A report that lists all documents that need a review, sorted by date, and
 that is updated automatically, shows at any time which reviews are due next.

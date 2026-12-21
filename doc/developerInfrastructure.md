@@ -11,7 +11,7 @@ is needed, add it to this document first, so the whole team installs it.
 | Tool   | Minimum version | Purpose                                                    | Check installation  |
 |--------|-----------------|------------------------------------------------------------|---------------------|
 | Bash   | 3.2             | Shell for running the scripts in `scripts/`                | `bash --version`    |
-| Python | 3.12            | Language of the generator, its tests and the AIMS scripts  | `python3 --version` |
+| Python | 3.12            | Language of the AIMS scripts and their tests               | `python3 --version` |
 | Git    | 2.20            | Version control                                            | `git --version`     |
 | Ruff   | 0.17.6          | Static quality check of the Python code (lint and format)  | `ruff --version`    |
 

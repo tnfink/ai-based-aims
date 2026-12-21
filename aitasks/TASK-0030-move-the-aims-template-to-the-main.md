@@ -4,7 +4,7 @@
 |-------------------|---------------------------------------------------------------|
 | **ID**            | TASK-0030 |
 | **Short description** | Move the AIMS template to the main directory |
-| **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
+| **Status**        | done <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
 | **Dependencies**  | TASK-0029 |
 
@@ -70,27 +70,27 @@ The states, the initialization script (TASK-0031) and the setup (TASK-0032) buil
 
 ## Acceptance criteria
 
-- [ ] `aims-template/` and `generator/` no longer exist; `policy/`, `processes/`,
+- [x] `aims-template/` and `generator/` no longer exist; `policy/`, `processes/`,
       `registers/`, `reports/`, `iso42001-map.md`, `.githooks/`, `scripts/frontmatter.py` and
       `scripts/reports.py` are in the main directory.
-- [ ] `AGENTS.md` has the structure agreed with the user, with the sections "Operating the
+- [x] `AGENTS.md` has the structure agreed with the user, with the sections "Operating the
       AIMS" and "Changing the AIMS", one skills table each, and the front matter key
       `aims_state: template-development`; its front matter is readable by
       `scripts/frontmatter.py`.
-- [ ] Every Markdown file in the repository that starts with a front matter (`---`) is
+- [x] Every Markdown file in the repository that starts with a front matter (`---`) is
       readable by `scripts/frontmatter.py`; the placeholders use the format agreed with the
       user, no `{{` placeholder is left, and a test lists the placeholders.
-- [ ] The tests of the former generator tests that check the template content run against
+- [x] The tests of the former generator tests that check the template content run against
       the documents in the main directory; `tests/test_generator.py`, `tests/test_setup.py`,
       `tests/projects/` and `skills/setup-aims/` are removed.
-- [ ] The Git hooks are active in this repository (`git config core.hooksPath` prints
+- [x] The Git hooks are active in this repository (`git config core.hooksPath` prints
       `.githooks`), `reports/` is committed, `python3 scripts/reports.py --check` passes, and
       `reports/reviews.md` lists no file from `aitasks/`, `doc/` or `tests/`.
-- [ ] No document refers to `aims-template/` or `python3 -m generator` any more, except as
+- [x] No document refers to `aims-template/` or `python3 -m generator` any more, except as
       history in `doc/architecture.md` and in task files (checked with `grep -rn`).
-- [ ] The rows of `iso42001-map.md` still link existing files (the requirements map is
+- [x] The rows of `iso42001-map.md` still link existing files (the requirements map is
       updated for the moved files).
-- [ ] `scripts/check.sh` passes.
+- [x] `scripts/check.sh` passes.
 
 ## History
 
@@ -99,3 +99,5 @@ The states, the initialization script (TASK-0031) and the setup (TASK-0032) buil
 | Timestamp                | Status | Comment       |
 |--------------------------|--------|---------------|
 | 2026-12-18T11:52+0100 | open   | Task created  |
+| 2026-12-21T17:32+0100 | in-work | Implementation started |
+| 2026-12-21T17:40+0100 | done | All acceptance criteria and the Definition of Done are fulfilled |

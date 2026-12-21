@@ -1,7 +1,12 @@
 """Tests of aica-ai-ms.
 
-Importing the generator package puts aims-template/scripts/ on the module search path, so that
-the tests can import the AIMS scripts (e.g. `frontmatter`, `reports`) directly.
+Puts scripts/ on the module search path, so that the tests can import the AIMS scripts (e.g.
+`frontmatter`, `reports`) directly.
 """
 
-import generator  # noqa: F401
+import sys
+from pathlib import Path
+
+SCRIPTS_DIR = str(Path(__file__).resolve().parent.parent / "scripts")
+if SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, SCRIPTS_DIR)

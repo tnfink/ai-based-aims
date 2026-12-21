@@ -10,22 +10,13 @@ import unittest
 from pathlib import Path
 
 REPO_DIR = Path(__file__).resolve().parent.parent
-CHECKED_DIRS = ["generator", "aims-template", "tests"]
-TEMPLATE_DIR = REPO_DIR / "aims-template"
-# The AIMS scripts (e.g. frontmatter, reports) may be imported everywhere. The generator
-# package may not be imported in aims-template/, because the generated AIMS does not contain it.
-AIMS_SCRIPTS = {path.stem for path in (TEMPLATE_DIR / "scripts").glob("*.py")}
-OWN_PACKAGES = {"generator"} | AIMS_SCRIPTS
+CHECKED_DIRS = ["scripts", "tests"]
+# The AIMS scripts (e.g. frontmatter, reports) and the helpers of the tests may be imported
+# everywhere.
+OWN_MODULES = {path.stem for path in (REPO_DIR / "scripts").glob("*.py")} | {"tests"}
 
 
-def allowed_modules(path: Path) -> set[str]:
-    """Return the non-standard top-level modules that PATH may import."""
-    if path.resolve().is_relative_to(TEMPLATE_DIR):
-        return AIMS_SCRIPTS
-    return OWN_PACKAGES
-
-
-def non_stdlib_imports(path: Path, own: set[str] = OWN_PACKAGES) -> list[str]:
+def non_stdlib_imports(path: Path, own: set[str] = OWN_MODULES) -> list[str]:
     """Return the top-level modules imported by PATH that are neither stdlib nor in OWN."""
     tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
     modules = []
@@ -48,27 +39,20 @@ class StdlibOnlyTest(unittest.TestCase):
         self.assertTrue(files)
         for path in files:
             with self.subTest(file=str(path.relative_to(REPO_DIR))):
-                self.assertEqual(non_stdlib_imports(path, allowed_modules(path)), [])
+                self.assertEqual(non_stdlib_imports(path), [])
 
     def test_reports_a_non_standard_import(self):
         source = (
             "import os\n"
             "import yaml\n"
+            "import frontmatter\n"
             "from requests.adapters import HTTPAdapter\n"
             "from . import sibling\n"
-            "from generator import frontmatter\n"
         )
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "example.py"
             path.write_text(source, encoding="utf-8")
             self.assertEqual(non_stdlib_imports(path), ["requests.adapters", "yaml"])
-
-    def test_reports_an_import_of_the_generator_in_the_aims_template(self):
-        source = "import frontmatter\nfrom generator import __version__\n"
-        with tempfile.TemporaryDirectory(dir=TEMPLATE_DIR / "scripts") as tmp:
-            path = Path(tmp) / "example.py"
-            path.write_text(source, encoding="utf-8")
-            self.assertEqual(non_stdlib_imports(path, allowed_modules(path)), ["generator"])
 
 
 if __name__ == "__main__":

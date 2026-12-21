@@ -52,9 +52,9 @@ topics 1 and 9):
    skill works through the setup tasks in `setup/` and tailors the AIMS in place; the final
    setup task removes `setup/` and sets the AIMS to "operational".
 
-The template is being implemented (TASK-0030 to TASK-0032). Until then, this repository still
-contains the earlier generator, which creates a separate input repository and AIMS
-repository; its commands are described in [`doc/buildAndTest.md`](doc/buildAndTest.md).
+The AIMS content is already in the main directory of this repository; the initialization
+script and the setup are being implemented (TASK-0031 and TASK-0032). Until then, an AIMS
+cannot be set up from the template yet.
 
 ## Development
 
@@ -67,7 +67,7 @@ introduces its development process.
 
 Install the tools listed in [`doc/developerInfrastructure.md`](doc/developerInfrastructure.md)
 and an AI coding assistant, then start the assistant in the project directory, e.g. `claude`.
-The commands to run the tests and checks and to set up an AIMS are described in
+The commands to run the tests and checks and to update the generated reports are described in
 [`doc/buildAndTest.md`](doc/buildAndTest.md); `scripts/check.sh` runs all tests and checks.
 
 ### Working with tasks
@@ -99,15 +99,17 @@ scripts/tasks.sh help          # all commands
 
 | Path         | Content                                                                 |
 |--------------|-------------------------------------------------------------------------|
-| `AGENTS.md`  | Instructions for AI coding assistants: layout, conventions, rules       |
+| `AGENTS.md`  | Instructions for AI coding assistants: operating and changing the AIMS  |
 | `CLAUDE.md`  | Imports `AGENTS.md`, so Claude Code loads the same instructions         |
 | `aitasks/`   | Tasks for the AI, one Markdown file per task                            |
 | `doc/`       | All project documentation                                               |
 | `scripts/`   | All scripts                                                             |
 | `skills/`    | Skills for the AI (`.claude/skills` links here for Claude Code)         |
-| `generator/` | The earlier generator (`python3 -m generator`), replaced by the template (TASK-0030) |
-| `aims-template/` | Skeleton of the AIMS; moves to the main directory (TASK-0030)       |
-| `tests/`     | Unit tests of the AIMS scripts (and, until TASK-0030, of the generator) |
+| `policy/`, `processes/`, `registers/` | AIMS documents: policies, one directory per AIMS process, registers |
+| `reports/`   | Reports generated from the AIMS documents with every commit             |
+| `iso42001-map.md` | ISO/IEC 42001 requirements map of the AIMS                         |
+| `.githooks/` | Git hooks of the AIMS (activate with `git config core.hooksPath .githooks`) |
+| `tests/`     | Unit tests of the AIMS scripts and the AIMS documents                   |
 
 Key documents:
 
@@ -125,8 +127,6 @@ Skills:
 - `review-ai-specs`: checks `AGENTS.md`, the skills and the other AI docs for speed, efficiency
   and correctness
 - `perform-qa-measurements`: executes all QA measurements and reports the results
-- `setup-aims`: sets up an AIMS with the earlier generator; it moves to `setup/skills/` and
-  works through the setup tasks (TASK-0032)
 
 Scripts:
 
@@ -134,3 +134,5 @@ Scripts:
 - `scripts/test.sh`: automated tests for the scripts
 - `scripts/check-consistency.sh`: consistency checks of scripts, tasks, skills and links
 - `scripts/check.sh`: runs all tests and checks with a single command
+- `scripts/reports.py`, `scripts/frontmatter.py`: the AIMS scripts; they create the reports
+  and read the front matter of the AIMS documents
