@@ -32,7 +32,7 @@ organization for its roles and changes the role catalog `policy/roles.md` in pla
   approves; the approvers are roles of the catalog (`approvers`), so this setup task may also
   ask which roles approve the template documents. Propose to the user where the setup task
   goes (e.g. before or after the setup task of TASK-0017) and let the user decide; adapt the
-  order of the setup tasks (TASK-0017, TASK-0020) accordingly.
+  order rows of the setup tasks (TASK-0017, TASK-0020) accordingly, not their IDs.
 - **Questions:** derive the questions from the role catalog of TASK-0022, e.g. which roles
   of the template the organization uses, their names in the organization, additional roles,
   their descriptions and the current role holders. Propose the list of questions to the user
@@ -42,10 +42,18 @@ organization for its roles and changes the role catalog `policy/roles.md` in pla
   Documents that refer to a role of the catalog (`owner`, `approvers` and links to the
   catalog) must still refer to an existing role; if the organization renames a role, the
   script adapts these references, or the skill prevents the renaming of roles that documents
-  use. Propose the approach to the user and let the user decide.
+  use. This includes `scripts/reports.py`, which writes the fixed role `AI Officer` as the
+  `owner` of the generated report, and the example link in `AGENTS.md`. Propose the approach
+  to the user and let the user decide.
 - **Validation:** the script reports a clear error if a change violates the rules of
   TASK-0022: a role name with characters other than letters, digits, spaces and hyphens, a
   duplicate role name, or an `owner` or `approvers` value that is not a role of the catalog.
+- **Adapt the tests that stay in the AIMS:** they check the untailored catalog and fail as
+  soon as an organization tailors it: `tests/test_role_catalog.py` expects the current role
+  holders to be empty, and the test of the role catalog in `tests/test_aims_content.py`
+  expects the role `AI Officer`. Move these checks to the template-only tests for the
+  unfilled template (TASK-0032; `TEMPLATE_ONLY_FILES` in `setup/scripts/init_aims.py`). The
+  checks that apply to every catalog (e.g. names, anchors, `owner` and `approvers`) stay.
 - **Tests** on a temporary copy of the repository with fixed roles and role holders. If the
   scenario tests of TASK-0010 exist, extend their sample organizations with roles.
 - Document the questions in the skill and the setup task.
@@ -66,9 +74,16 @@ organization for its roles and changes the role catalog `policy/roles.md` in pla
       following the id rule of TASK-0022, their descriptions and role holders.
 - [ ] A test checks that after a change every `owner` and `approvers` value is a role of the
       catalog and every link to the catalog with a fragment points to an existing anchor,
-      including the agreed handling of renamed roles.
+      including the agreed handling of renamed roles and the generated reports in `reports/`.
+- [ ] The rows of `iso42001-map.md` affected by the changes (at least 5.3 and A.3.2) link the
+      skill and have the correct status.
 - [ ] Tests check that the script reports a clear error for an invalid role name, a
       duplicate role name and an `owner` or `approvers` value that is not in the catalog.
+- [ ] In the template, a template-only test still checks that the role holders are empty and
+      that the catalog contains the role `AI Officer`.
+- [ ] `scripts/check.sh` passes in an initialized temporary copy after the role catalog has
+      been tailored with role holders, an additional role and, if the agreed approach allows
+      it, a renamed `AI Officer` (checked by a test).
 - [ ] `scripts/check.sh` passes.
 
 ## History
