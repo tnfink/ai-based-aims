@@ -51,7 +51,8 @@ setup skill, the layout of a setup task and the final setup task must exist firs
      check fails, it reports the findings and changes nothing;
   2. removes the reference to the setup skill from `AGENTS.md` and all other setup-only text
      and code (see *Setup-only text and code*), and sets the state `operational`;
-  3. runs the state check for `operational` and, if it passes, removes `setup/`.
+  3. runs the state check for `operational` and, if it passes, removes `setup/`; if it fails,
+     it keeps `setup/`, reports the findings and how to undo the changes with Git.
   Propose whether the check is a script (e.g. `setup/scripts/`) and how the removal is done.
 - **Checks per state:** extend the state check `setup/scripts/check_state.py` of TASK-0031
   for `in-setup` and `operational` (table in topic 1). The final setup task runs the checks for
@@ -62,7 +63,7 @@ setup skill, the layout of a setup task and the final setup task must exist firs
   `AGENTS.md` in the states `initialized` and `in-setup` (topic 4).
 - **Setup-only text and code** outside `setup/` is marked with a comment, and the final setup
   task deletes everything marked (user decision, 2026-12-24): at least in `AGENTS.md`,
-  `README.md`, `doc/architecture.md` (the versions of `setup/starter/`),
+  `README.md` and `doc/architecture.md` (both in the versions of `setup/starter/`),
   `doc/buildAndTest.md`, `doc/qameasures.md` (QA-16), the skill `perform-qa-measurements`
   (QA-16), `scripts/check.sh`, `scripts/check-consistency.sh` (the extension of
   QA-5), `scripts/test.sh` and `ruff.toml`. Propose the form of the
@@ -75,7 +76,9 @@ setup skill, the layout of a setup task and the final setup task must exist firs
   template-only test file. `scripts/check.sh` must pass in every state.
 - **Tests:** a test sets up a temporary copy of the repository from `initialized` to
   `operational` with fixed answers (initialization, the setup tasks via their scripts, the
-  final setup task) and checks the result with the state checks.
+  final setup task) and checks the result with the state checks. The unit tests also run on
+  Windows in the CI (TASK-0013), so only the parts that call Bash scripts may be skipped if
+  the tools are missing (as in `tests/test_init_aims.py`).
 - Record the user decisions of this task in `doc/architecture.md` (topics 1 and 11).
 - Document the setup in `README.md` and `doc/buildAndTest.md`, and update the notes that it is
   not implemented yet.
@@ -96,7 +99,8 @@ setup skill, the layout of a setup task and the final setup task must exist firs
 - [ ] The setup skill makes one commit after each setup task confirmed by the user.
 - [ ] The final setup task sets `operational` only after its check passes, and removes
       `setup/` and all marked setup-only text and code; tests check a failing check and a
-      working tree with uncommitted changes (nothing is changed) and a passing check.
+      working tree with uncommitted changes (nothing is changed), a passing check, and that
+      `setup/` is kept if the state check for `operational` fails.
 - [ ] After the setup, `setup/` and the state check are mentioned only in
       `scripts/reports.py` and in Python tests (checked by a test).
 - [ ] The state check covers `in-setup` and, for the final setup task, `operational`. QA-5
