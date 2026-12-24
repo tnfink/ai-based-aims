@@ -10,6 +10,21 @@ to the development process of this project. Since aica-ai-ms is a project templa
 the generic parts of this development process stay in every AIMS, so that the organization
 can improve its AIMS with the same task workflow.
 
+## Terms
+
+These terms are used in all documents, tasks and scripts (user decision, 2026-12-24):
+
+| Term | Meaning |
+|------|---------|
+| **AIMS template** (short: the template) | aica-ai-ms itself, which is developed further in this repository (state `template-development`) |
+| **AIMS** | the AI management system of one organization, created from the AIMS template; it evolves on its own. The repository is an AIMS from its initialization on, i.e. in the states `initialized`, `in-setup` and `operational` (topic 1) |
+| **Template-only files** | files needed only to develop the AIMS template; the initialization script removes them or replaces them by starter versions for the AIMS |
+| **Setup files** | the content of `setup/`; the final setup task removes them |
+| **AIMS files** | all other files: they are part of the template and stay in every AIMS |
+
+Write "AIMS template" in full where "template" could also mean the original template for
+software development, the template of a task file or a document template in `processes/`.
+
 ## 1. Structure: project template, setup and AIMS
 
 **Decision (TASK-0029, user decisions; replaces the generator of TASK-0026 and TASK-0027):**
@@ -32,16 +47,19 @@ checks, the initialization script and the setup follow in TASK-0031 and TASK-003
 - **Two audiences:** `AGENTS.md` has a section "Operating the AIMS" (AIMS skills,
   conventions of the documents) and a section "Changing the AIMS" (task workflow,
   development skills, QA), each with its own skills table. All skills stay in `skills/`.
-- **Material about aica-ai-ms as a product** (its development tasks in `aitasks/`,
-  `LICENSE`, `doc/context.md`, `doc/architecture.md`, `doc/qualityobjectives.md`, the tests
-  of the template) is listed in `setup/product-files.txt`; the initialization script removes
-  it and rewrites `README.md` and the section "About this project" of `AGENTS.md` (topic 9).
+- **Template-only files** (the development tasks of the template in `aitasks/`, `LICENSE`,
+  `doc/context.md`, `doc/architecture.md`, `doc/qualityobjectives.md`, the tests of the
+  template) are listed in the constant `TEMPLATE_ONLY_FILES` of the initialization script,
+  the only place that uses the list (user decision, 2026-12-24). The script removes them and
+  rewrites `README.md` and the section "About this project" of `AGENTS.md` (topic 9).
+  `doc/context.md`, `doc/architecture.md` and `doc/qualityobjectives.md` are replaced by short
+  starter versions for the AIMS, kept in `setup/`, because AIMS files refer to them.
   A list avoids moving these files into separate directories against the convention that
-  all documentation is in `doc/`; a test checks that every listed path exists.
+  all documentation is in `doc/`; a test checks that every entry matches an existing path.
 - **Directory `setup/`:** everything used only in the setup phase, each kind in its own
   subdirectory: `setup/tasks/` (setup tasks), `setup/skills/` (the setup skill
-  `setup-aims`), `setup/scripts/` (the initialization script `init_aims.py`) and
-  `setup/product-files.txt`. The final setup task removes `setup/` as a whole.
+  `setup-aims`), `setup/scripts/` (the initialization script `init_aims.py`) and the starter
+  versions of the documents above. The final setup task removes `setup/` as a whole.
 - **Setup tasks:** the setup steps are setup tasks, separated from the development tasks:
   files `setup/tasks/SETUP-<NN>-<slug>.md` with their own IDs (`SETUP-01`, ...), so they
   never collide with the `TASK-` IDs. A setup task has a header table with ID, short
@@ -54,12 +72,12 @@ checks, the initialization script and the setup follow in TASK-0031 and TASK-003
   the Git history, and their results in the AIMS documents.
 - **Setup skill:** the skill `setup/skills/setup-aims/SKILL.md` works through the setup
   tasks in order. It is not registered natively: `.claude/skills` stays one symbolic link to
-  `skills/`, and in the states `cloned` and `in-setup` `AGENTS.md` tells the AI to read and
+  `skills/`, and in the states `initialized` and `in-setup` `AGENTS.md` tells the AI to read and
   follow it, as assistants without native skill support do anyway. The setup is started with
   a plain request (e.g. "start the setup"). The tools for development tasks
   (`scripts/tasks.sh`, `add-task`, `improve-task`, `implement-task`) do not change.
 - **First and final setup task:** the setup skill's first step switches the state from
-  `cloned` to `in-setup`. The final setup task checks the setup (all setup tasks done, no
+  `initialized` to `in-setup`. The final setup task checks the setup (all setup tasks done, no
   placeholders left, requirements map consistent), removes `setup/` and sets the state to
   `operational`.
 - **States:** the front matter key `aims_state` of `AGENTS.md` records the state of the
@@ -67,13 +85,21 @@ checks, the initialization script and the setup follow in TASK-0031 and TASK-003
 
   | State                  | Meaning                                       | Checks                                            |
   |------------------------|-----------------------------------------------|---------------------------------------------------|
-  | `template-development` | development of the template (this repository); the committed state of the template | `setup/` complete; placeholders and product material allowed |
-  | `cloned`               | initialized copy of an organization, setup not started | `setup/` complete; no product material; placeholders allowed |
-  | `in-setup`             | setup in progress                             | as `cloned`                                       |
+  | `template-development` | development of the template (this repository); the committed state of the template | `setup/` complete; placeholders allowed |
+  | `initialized`          | AIMS of an organization after the initialization script, setup not started | `setup/` complete; placeholders allowed |
+  | `in-setup`             | setup in progress                             | as `initialized`                                  |
   | `operational`          | set up and in operation (not: conforming to ISO/IEC 42001) | no `setup/`, no placeholders, no reference to the setup skill |
 
-  Transitions: `template-development` -> `cloned` by the initialization script (topic 9),
-  `cloned` -> `in-setup` by the setup skill, `in-setup` -> `operational` by the final setup
+  A fresh clone is still in the state `template-development`; therefore the state after the
+  initialization script is called `initialized` (first named `cloned`, renamed by the user's
+  decision on 2026-12-24).
+
+  The removal of the template-only files is verified once, by the initialization script and
+  its test, not by the state checks (user decision, 2026-12-24): the organization may add
+  files with the same paths, e.g. its own `LICENSE` or `TASK-0001`.
+
+  Transitions: `template-development` -> `initialized` by the initialization script (topic 9),
+  `initialized` -> `in-setup` by the setup skill, `in-setup` -> `operational` by the final setup
   task. Only in the state `template-development`, development tasks may change the content
   of `setup/`; `AGENTS.md` states this rule (a technical check adds little: in `operational`
   there is no `setup/`, and in `in-setup` the setup skill changes it).
@@ -92,8 +118,8 @@ checks, the initialization script and the setup follow in TASK-0031 and TASK-003
   separate sections on the source, one per way.
 - **Document control:** the policy "Control of documented information" (7.5) covers only
   the files of the AIMS in the state `operational`. A policy always defines the AIMS, not
-  the template development or the initial setup: the content of `setup/`, the product
-  material and the states `template-development`, `cloned` and `in-setup` are outside its
+  the template development or the initial setup: the content of `setup/`, the template-only
+  files and the states `template-development`, `initialized` and `in-setup` are outside its
   scope.
 
 **Alternatives discussed:**
@@ -110,8 +136,11 @@ checks, the initialization script and the setup follow in TASK-0031 and TASK-003
   second template repository that contains only the AIMS skeleton. No development files for
   the organization, but an extra repository and a publishing step, and the organization
   lacks the tooling to improve its AIMS.
-- *Product material in separate directories* instead of `setup/product-files.txt`: easy to
-  find, but against the convention that all documentation is in `doc/`.
+- *Template-only files in separate directories* instead of a list: easy to find, but against
+  the convention that all documentation is in `doc/`.
+- *List of the template-only files in a separate file* (decided first, in `setup/`): can be
+  edited without opening the script, but one more file to parse, used only by the script and
+  its test.
 - *Setup tasks in `aitasks/` with reserved numbers* (as TASK-0001 to TASK-0007 in the
   original template): no new layout, but they collide with the development tasks of
   aica-ai-ms and need a different layout anyway.
@@ -265,7 +294,7 @@ and call scripts for every step that changes the AIMS instead of editing the fil
 
 **Setup skill and two audiences (TASK-0029, user decisions):** the setup skill in
 `setup/skills/` is not registered in `.claude/skills`; `AGENTS.md` refers to it in the states
-`cloned` and `in-setup` (topic 1). The consistency check QA-5 is extended to check the format
+`initialized` and `in-setup` (topic 1). The consistency check QA-5 is extended to check the format
 of `setup/skills/*/SKILL.md` and this reference. `AGENTS.md` lists the skills for operating
 the AIMS and the skills for changing it in two separate tables.
 
@@ -402,15 +431,22 @@ software development.
   `setup/scripts/init_aims.py` (Python, topic 5; ported from `scripts/init-project.sh` of the
   original template), or asks the AI to run it; `AGENTS.md` tells the AI to run it only when
   the user explicitly asks to create an AIMS from the template. The script has no options.
-  After one explicit confirmation, which shows the number of commits to be deleted, it
-  1. refuses to run unless the state is `template-development`;
-  2. removes the product material listed in `setup/product-files.txt` and rewrites
-     `README.md` and the section "About this project" of `AGENTS.md`;
-  3. sets the state to `cloned`;
-  4. deletes the complete Git history and all remotes (the link to the origin), creates a
+  It (steps 1 to 3 refined by user decisions, 2026-12-24)
+  1. refuses to run unless the state is `template-development`, the working tree has no
+     uncommitted changes, and a Git name and email are set outside the configuration of the
+     repository; otherwise the initial commit would fail after the history is deleted;
+  2. asks for one explicit confirmation, which shows the number of commits to be deleted; it
+     reads the answer from standard input, so that users, tests and the AI can give it, and
+     aborts without changes on every answer but `yes`;
+  3. removes the template-only files or replaces them by their starter versions (topic 1),
+     and rewrites `README.md` and the section "About this project" of `AGENTS.md`;
+  4. sets the state to `initialized`;
+  5. deletes the complete Git history and all remotes (the link to the origin), creates a
      new repository, activates the Git hooks (topic 12) and makes one initial commit;
-  5. prints the next steps: add the remote of the organization's Git server
+  6. prints the next steps: add the remote of the organization's Git server
      (`git remote add origin <URL>`) and start the setup with the AI.
+
+  Afterwards, `scripts/check.sh` passes in the new repository.
 - **Set-up:** the setup skill works through the setup tasks in `setup/` and tailors the AIMS
   in place (topic 1), until the final setup task sets the state `operational`.
 - **Operation:** people work in the AIMS repository with their AI assistant. Every change is a
@@ -428,10 +464,10 @@ software development.
   to it and update it with `git pull`; the generator creates the input repository and the
   AIMS repository next to it (TASK-0026, default names `<slug>-aims-input` and
   `<slug>-aims`). Replaced together with the generator (topic 1).
-- *Committed state `cloned`*, with the developers of aica-ai-ms setting
+- *Committed state `initialized`*, with the developers of aica-ai-ms setting
   `template-development` in the git-ignored `local-settings.md`: a clone is ready without a
   script, but the committed state would be wrong for the developers who make the commits.
-- *Release tags that carry the state `cloned`:* organizations would have to clone a tag, and
+- *Release tags that carry the state `initialized`:* organizations would have to clone a tag, and
   every release needs an extra step.
 - *Options of `init-project.sh`* `--keep-git` ("Use this template" on GitHub) and
   `--keep-history` (keep the history, rename `origin` to `upstream`): dropped; after a clone,

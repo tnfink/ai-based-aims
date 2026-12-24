@@ -19,9 +19,9 @@ setup skill, the layout of a setup task and the final setup task must exist firs
 ## Task description
 
 - **Setup skill** `setup/skills/setup-aims/SKILL.md` (format of topic 4, `name` and
-  `description`): switches the state from `cloned` to `in-setup` as its first step, then
+  `description`): switches the state from `initialized` to `in-setup` as its first step, then
   works through the open setup tasks in their order, and lets scripts or AIMS skills make
-  every change of files (topic 4). `AGENTS.md` tells the AI in the states `cloned` and
+  every change of files (topic 4). `AGENTS.md` tells the AI in the states `initialized` and
   `in-setup` to read and follow it (no native registration, topic 4).
 - **Setup tasks** in `setup/tasks/SETUP-<NN>-<slug>.md` with the layout of topic 1 (header
   table with ID, short description, status `open` or `done` and order; sections *Purpose*,
@@ -37,9 +37,9 @@ setup skill, the layout of a setup task and the final setup task must exist firs
   whether the check is a script (e.g. `setup/scripts/`) and how the removal is done.
 - **Checks per state:** extend the state check of TASK-0031 for `in-setup` and
   `operational` (table in topic 1), and the consistency check QA-5 for the format of
-  `setup/skills/*/SKILL.md` and the reference in `AGENTS.md` in the states `cloned` and
+  `setup/skills/*/SKILL.md` and the reference in `AGENTS.md` in the states `initialized` and
   `in-setup` (topic 4).
-- **Tests:** a test sets up a temporary copy of the repository from `cloned` to
+- **Tests:** a test sets up a temporary copy of the repository from `initialized` to
   `operational` with fixed answers (initialization, the setup tasks via their scripts, the
   final setup task) and checks the result with the state checks.
 - Document the setup in `README.md` and `doc/buildAndTest.md`.
@@ -48,8 +48,8 @@ setup skill, the layout of a setup task and the final setup task must exist firs
 
 ## Acceptance criteria
 
-- [ ] `setup/skills/setup-aims/SKILL.md` exists, switches `cloned` to `in-setup` and works
-      through the setup tasks; `AGENTS.md` refers to it in the states `cloned` and
+- [ ] `setup/skills/setup-aims/SKILL.md` exists, switches `initialized` to `in-setup` and works
+      through the setup tasks; `AGENTS.md` refers to it in the states `initialized` and
       `in-setup`.
 - [ ] The layout of a setup task is described in `setup/` and `doc/architecture.md`, and the
       setup tasks for the organization's name and the ISO/IEC 42001 source exist.
@@ -58,7 +58,7 @@ setup skill, the layout of a setup task and the final setup task must exist firs
       passing check.
 - [ ] The state check covers `in-setup` and `operational`, and QA-5 checks the setup skill;
       tests check this.
-- [ ] A test sets up a temporary copy from `cloned` to `operational` and the state checks
+- [ ] A test sets up a temporary copy from `initialized` to `operational` and the state checks
       pass for `operational`.
 - [ ] `README.md` and `doc/buildAndTest.md` describe the setup.
 - [ ] `scripts/check.sh` passes.

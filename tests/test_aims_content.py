@@ -25,7 +25,7 @@ ROLE_CATALOG = "policy/roles.md"
 REVIEWS = "reports/reviews.md"
 # Meta information keys of every AIMS document (doc/architecture.md, topic 3).
 META_KEYS = {"id", "type", "title", "iso", "owner", "status", "approval", "reviewed", "next_review"}
-AIMS_STATES = {"template-development", "cloned", "in-setup", "operational"}
+AIMS_STATES = {"template-development", "initialized", "in-setup", "operational"}
 # Placeholders for the values the setup fills in (doc/architecture.md, topic 1).
 PLACEHOLDER = re.compile(r"TO-BE-SET\(([a-z_]+)\)")
 # The placeholders left in the template, per file. TASK-0031 and TASK-0032 check them per

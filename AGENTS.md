@@ -16,9 +16,10 @@ the section "Changing the AIMS" to changes of its structure, skills, scripts and
 This is the project **aica-ai-ms**. It was created from a template for software
 development projects that rely heavily on an AI coding assistant.
 
-aica-ai-ms is a project template for an AI management system (AIMS) compliant with
-ISO/IEC 42001 for any organization: an organization clones it and sets up its AIMS in place
-(`doc/architecture.md`, topics 1 and 9). The AIMS content is in the main directory of this
+aica-ai-ms is the **AIMS template**: a project template for an AI management system (AIMS)
+compliant with ISO/IEC 42001 for any organization (terms: `doc/architecture.md`,
+"Terms"): an organization clones it and sets up its AIMS in place (`doc/architecture.md`,
+topics 1 and 9). The AIMS content is in the main directory of this
 repository; the states, the initialization script (TASK-0031) and the setup (TASK-0032) are
 not implemented yet. It eases the operation of the AIMS by managing all AIMS documents as
 Markdown files in Git and by providing AI skills, so that an AI coding assistant implements
@@ -161,7 +162,7 @@ symbolic links on Windows).
 ### Conventions for development
 
 - **States:** the front matter key `aims_state` above records the state of this repository
-  (`template-development`, `cloned`, `in-setup`, `operational`; `doc/architecture.md`,
+  (`template-development`, `initialized`, `in-setup`, `operational`; `doc/architecture.md`,
   topic 1). Only in the state `template-development`, development tasks may change the
   content of `setup/`.
 - **Scripts:** make shell scripts executable and give each a short header comment explaining
