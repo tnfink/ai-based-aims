@@ -14,7 +14,7 @@ The document on the context of the organization (ISO/IEC 42001, chapter 4; TASK-
 contains placeholders that the setup fills in. Without a guided way to collect these values,
 the organization has to work out the content and edit the document by hand. Asking the user
 for the context of the organization right after the management of documented information
-(the first setup task, TASK-0017) makes the AIMS fit the organization from the start, and the
+(the setup task of TASK-0017) makes the AIMS fit the organization from the start, and the
 context is the basis for the scope and the later planning (chapters 4.3 and 6). The context
 must be reviewed and updated during operation, so the questions are an AIMS skill that a
 setup task runs for the first time (TASK-0029).

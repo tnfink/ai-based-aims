@@ -24,7 +24,8 @@ skill for the first time. The input repository, the named project and the test p
 
 ## Task description
 
-Ask, as the first setup task, how documented information should be managed, and tailor the
+Ask, as the first setup task about the content of the AIMS (after the name of the organization
+and the ISO/IEC 42001 source), how documented information should be managed, and tailor the
 policy "Control of documented information" of TASK-0016 in place with the answers.
 
 - **Questions:** determine the questions from the policy "Control of documented
@@ -41,9 +42,9 @@ policy "Control of documented information" of TASK-0016 in place with the answer
   by scripts where the skill fills in values (e.g. the placeholders of the format of
   TASK-0030), following topic 4; propose to the user which changes are made by a script.
   Keep the user's answers as given.
-- **Setup task:** add the setup task that runs this skill for the first time as the first
-  setup task with questions in `setup/tasks/`, in the layout of TASK-0032, before the final
-  setup task.
+- **Setup task:** add the setup task that runs this skill for the first time in
+  `setup/tasks/`, in the layout of `setup/README.md`, directly after `SETUP-02` (source of the
+  ISO/IEC 42001 text), i.e. as `SETUP-03`, and renumber the later setup tasks.
 - **No unfilled placeholders:** after the skill has run, the policy contains no placeholder;
   a missing or invalid answer is reported as an error or replaced by a documented default.
 - **Tests:** a test runs the scripts of the skill with fixed answers on a temporary copy of
@@ -59,7 +60,7 @@ policy "Control of documented information" of TASK-0016 in place with the answer
       managed, with the list of questions agreed with the user, and tailors the policy
       "Control of documented information" in place; it is listed in the section "Operating
       the AIMS" of `AGENTS.md`.
-- [ ] A setup task in `setup/tasks/` runs this skill as the first setup task with questions.
+- [ ] A setup task in `setup/tasks/` runs this skill, directly after `SETUP-02`, and the IDs of the setup tasks are consecutive.
 - [ ] A test runs the scripts of the skill with fixed answers on a temporary copy of the
       repository and checks that the policy contains the answers and no placeholder.
 - [ ] Missing or invalid answers lead to a clear error message or a documented default, and
