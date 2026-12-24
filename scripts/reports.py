@@ -13,7 +13,7 @@ this script and adds the reports to every commit.
 
 To add a report, write a build function that returns the content of the report and add an
 entry to REPORTS. Directories without AIMS documents (the generated reports and the
-development material: tasks, documentation of aica-ai-ms, tests) are listed in EXCLUDED_DIRS
+development material: tasks, documentation, setup files, tests) are listed in EXCLUDED_DIRS
 and are never inputs of a report.
 """
 
@@ -32,8 +32,8 @@ from frontmatter import FrontMatterError, Value, parse
 
 AIMS_DIR = Path(__file__).resolve().parent.parent
 # Directories (relative to the AIMS) whose files are never inputs of a report: the generated
-# reports and the development material, which contains no AIMS documents.
-EXCLUDED_DIRS = ("aitasks", "doc", "reports", "tests")
+# reports, the setup files and the development material, which contain no AIMS documents.
+EXCLUDED_DIRS = ("aitasks", "doc", "reports", "setup", "tests")
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 

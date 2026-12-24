@@ -1,0 +1,37 @@
+# AI management system
+
+This repository contains the AI management system (AIMS) of our organization according to
+ISO/IEC 42001. All documents are Markdown files in Git, and an AI coding assistant supports
+the AIMS processes with skills and scripts. The AIMS was created from the AIMS template
+aica-ai-ms.
+
+## Getting started
+
+1. Clone this repository and install the tools listed in `doc/developerInfrastructure.md`.
+2. Activate the Git hooks once per clone: `git config core.hooksPath .githooks`. They update
+   the generated reports with every commit.
+3. Start your AI coding assistant in the repository. It reads its instructions from
+   `AGENTS.md`.
+
+If the AIMS is not set up yet (the directory `setup/` still exists), ask the assistant to
+"start the setup".
+
+## Where to find what
+
+| Path                   | Content                                                          |
+|------------------------|------------------------------------------------------------------|
+| `AGENTS.md`            | Instructions for the AI: operating and changing the AIMS         |
+| `iso42001-map.md`      | Requirements map: which part implements which requirement        |
+| `policy/`              | AI policy, scope, roles and responsibilities                     |
+| `processes/`           | One directory per AIMS process                                   |
+| `registers/`           | Registers, e.g. AI systems and risks                             |
+| `reports/`             | Generated reports, e.g. `reports/reviews.md`: the reviews due    |
+| `doc/`, `aitasks/`     | Documentation and tasks for changing the AIMS                    |
+| `scripts/`, `skills/`, `tests/` | Scripts, AI skills and tests                            |
+
+## Changing the AIMS
+
+Changes of the documents follow the policy `policy/control-of-documented-information.md`.
+Changes of the structure, skills and scripts are specified as tasks in `aitasks/` and follow
+`doc/swDevelopmentProcess.md`; `scripts/check.sh` runs all tests and checks (see
+`doc/buildAndTest.md`).

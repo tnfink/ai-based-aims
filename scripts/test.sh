@@ -258,6 +258,10 @@ test_check_all() {
     out="$(PATH="$repo/bin:$PATH" "$repo/scripts/check.sh")"
     check_equal "check.sh prints one OK line per step" "5" "$(printf '%s\n' "$out" | grep -c '^OK ')"
 
+    mkdir -p "$repo/setup/scripts" && touch "$repo/setup/scripts/check_state.py"
+    out="$(PATH="$repo/bin:$PATH" "$repo/scripts/check.sh")"
+    check_contains "check.sh checks the state while setup/ exists" "$out" "OK    State of the AIMS"
+
     repo="$TMP/check-all-fail"
     make_check_all_repo "$repo"
     printf '#!/usr/bin/env bash\necho "lint finding in $*"\nexit 1\n' > "$repo/bin/ruff"

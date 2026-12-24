@@ -31,8 +31,8 @@ software development, the template of a task file or a document template in `pro
 aica-ai-ms is an **AIMS project template**, like the original template for software
 development (https://github.com/tnfink/ai-assisted-project-template). This repository is the
 template, and an organization's AIMS is a copy of it that is set up in place. TASK-0030
-moved the AIMS content to the main directory and removed the generator; the states'
-checks, the initialization script and the setup follow in TASK-0031 and TASK-0032.
+moved the AIMS content to the main directory and removed the generator; TASK-0031
+added the states' checks and the initialization script; the setup follows in TASK-0032.
 
 - **AIMS content in the main directory:** the AIMS content is in the main directory of the
   repository (`policy/`, `processes/`, `registers/`, `reports/`, `iso42001-map.md`, the AIMS
@@ -58,8 +58,9 @@ checks, the initialization script and the setup follow in TASK-0031 and TASK-003
   all documentation is in `doc/`; a test checks that every entry matches an existing path.
 - **Directory `setup/`:** everything used only in the setup phase, each kind in its own
   subdirectory: `setup/tasks/` (setup tasks), `setup/skills/` (the setup skill
-  `setup-aims`), `setup/scripts/` (the initialization script `init_aims.py`) and the starter
-  versions of the documents above. The final setup task removes `setup/` as a whole.
+  `setup-aims`), `setup/scripts/` (the initialization script `init_aims.py` and the state check
+  `check_state.py`) and `setup/starter/` (the starter versions of the documents above and of
+  `README.md`, with the paths of their targets). The final setup task removes `setup/` as a whole.
 - **Setup tasks:** the setup steps are setup tasks, separated from the development tasks:
   files `setup/tasks/SETUP-<NN>-<slug>.md` with their own IDs (`SETUP-01`, ...), so they
   never collide with the `TASK-` IDs. A setup task has a header table with ID, short
@@ -88,11 +89,18 @@ checks, the initialization script and the setup follow in TASK-0031 and TASK-003
   | `template-development` | development of the template (this repository); the committed state of the template | `setup/` complete; placeholders allowed |
   | `initialized`          | AIMS of an organization after the initialization script, setup not started | `setup/` complete; placeholders allowed |
   | `in-setup`             | setup in progress                             | as `initialized`                                  |
-  | `operational`          | set up and in operation (not: conforming to ISO/IEC 42001) | no `setup/`, no placeholders, no reference to the setup skill |
+  | `operational`          | set up and in operation (not: conforming to ISO/IEC 42001) | checked once by the final setup task: no placeholders, no reference to the setup skill; no check afterwards |
 
   A fresh clone is still in the state `template-development`; therefore the state after the
   initialization script is called `initialized` (first named `cloned`, renamed by the user's
   decision on 2026-12-24).
+
+  **State check (TASK-0031, user decision):** the script `setup/scripts/check_state.py`, run by
+  `scripts/check.sh` as long as it exists. It is a setup file: the final setup task runs it a
+  last time and removes it with `setup/`, because an operational AIMS cannot go back to an
+  earlier state, so the check is not needed any more. Its tests and those of the
+  initialization script are template-only files. *Alternatives discussed:* a permanent script
+  in `scripts/`; a part of the unit tests, which the setup could not call on its own.
 
   The removal of the template-only files is verified once, by the initialization script and
   its test, not by the state checks (user decision, 2026-12-24): the organization may add

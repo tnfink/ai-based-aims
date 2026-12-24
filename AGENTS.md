@@ -19,9 +19,8 @@ development projects that rely heavily on an AI coding assistant.
 aica-ai-ms is the **AIMS template**: a project template for an AI management system (AIMS)
 compliant with ISO/IEC 42001 for any organization (terms: `doc/architecture.md`,
 "Terms"): an organization clones it and sets up its AIMS in place (`doc/architecture.md`,
-topics 1 and 9). The AIMS content is in the main directory of this
-repository; the states, the initialization script (TASK-0031) and the setup (TASK-0032) are
-not implemented yet. It eases the operation of the AIMS by managing all AIMS documents as
+topics 1 and 9). The AIMS content is in the main directory of this repository; the
+initialization script exists, the setup (TASK-0032) is not implemented yet. It eases the operation of the AIMS by managing all AIMS documents as
 Markdown files in Git and by providing AI skills, so that an AI coding assistant implements
 the AIMS processes; the AIMS also tracks its conformity with ISO/IEC 42001. aica-ai-ms is
 open source under the 0BSD license. Its context and constraints (e.g. no ISO/IEC 42001 text
@@ -124,6 +123,7 @@ Put every file into the directory for its kind:
 | `skills/`   | Skills for the AI assistant (AIMS and development skills)               |
 | `aitasks/`  | Tasks for the AI assistant, one file per task                           |
 | `tests/`    | Unit tests (`unittest`) of the AIMS scripts and the AIMS documents      |
+| `setup/`    | Everything used only until the end of the setup: `setup/scripts/`, `setup/starter/` (documents a new AIMS starts with) |
 
 ### Available tools
 
@@ -165,6 +165,8 @@ symbolic links on Windows).
   (`template-development`, `initialized`, `in-setup`, `operational`; `doc/architecture.md`,
   topic 1). Only in the state `template-development`, development tasks may change the
   content of `setup/`.
+- **Initialization:** run `setup/scripts/init_aims.py` only when the user explicitly asks to
+  create an AIMS from the template: it deletes the complete Git history and all remotes.
 - **Scripts:** make shell scripts executable and give each a short header comment explaining
   what it does and how to call it. The scripts are tested by `scripts/test.sh`: add tests for
   every new script or command, and run `scripts/test.sh` after every change to a script.

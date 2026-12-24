@@ -45,16 +45,15 @@ set up in place (decided in TASK-0029, see [`doc/architecture.md`](doc/architect
 topics 1 and 9):
 
 1. Clone this repository.
-2. Run the initialization script (or ask the AI to run it). It removes the material about
-   aica-ai-ms itself, wipes the Git history and the link to the origin, and makes a new
-   initial commit. Then add the remote of your Git server: `git remote add origin <URL>`.
+2. Run the initialization script `python3 setup/scripts/init_aims.py` (or ask the AI to run
+   it) and confirm with `yes`. It removes the files needed only to develop the template,
+   deletes the Git history and the link to the origin, and makes a new initial commit. Then add the remote of your Git server: `git remote add origin <URL>`.
 3. Start your AI coding assistant in the repository and ask it to start the setup. The setup
    skill works through the setup tasks in `setup/` and tailors the AIMS in place; the final
    setup task removes `setup/` and sets the AIMS to "operational".
 
-The AIMS content is already in the main directory of this repository; the initialization
-script and the setup are being implemented (TASK-0031 and TASK-0032). Until then, an AIMS
-cannot be set up from the template yet.
+The setup (step 3) is still being implemented (TASK-0032). Until then, an AIMS can be
+initialized, but not set up from the template yet.
 
 ## Development
 
@@ -110,6 +109,7 @@ scripts/tasks.sh help          # all commands
 | `iso42001-map.md` | ISO/IEC 42001 requirements map of the AIMS                         |
 | `.githooks/` | Git hooks of the AIMS (activate with `git config core.hooksPath .githooks`) |
 | `tests/`     | Unit tests of the AIMS scripts and the AIMS documents                   |
+| `setup/`     | Everything used only until the end of the setup, e.g. the initialization script |
 
 Key documents:
 

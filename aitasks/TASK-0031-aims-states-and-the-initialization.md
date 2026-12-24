@@ -4,7 +4,7 @@
 |-------------------|---------------------------------------------------------------|
 | **ID**            | TASK-0031 |
 | **Short description** | AIMS states and the initialization script |
-| **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
+| **Status**        | done <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
 | **Dependencies**  | TASK-0029, TASK-0030 |
 
@@ -26,7 +26,9 @@ development, the setup and the operation.
   the starter versions (see below) exist; TASK-0032 adds the setup skill and the setup tasks.
   An unknown or missing state is an error. The state check does not look for template-only
   files, because the organization may add files with the same paths (e.g. its own `LICENSE`
-  or `TASK-0001`). Propose the form of the check (e.g. a Python script in `scripts/` or part
+  or `TASK-0001`). *Decided by the user:* a script that is a setup file
+  (`setup/scripts/check_state.py`), removed with `setup/` by the final setup task, because an
+  operational AIMS cannot go back to an earlier state. Propose the form of the check (e.g. a Python script in `scripts/` or part
   of the unit tests) to the user.
 - **Template-only files:** the constant `TEMPLATE_ONLY_FILES` in `setup/scripts/init_aims.py`
   lists the files and directories the initialization script removes or replaces (topic 1,
@@ -79,26 +81,26 @@ development, the setup and the operation.
 
 ## Acceptance criteria
 
-- [ ] A check run by `scripts/check.sh` verifies the state and its checks for
+- [x] A check run by `scripts/check.sh` verifies the state and its checks for
       `template-development` and `initialized`; a missing or unknown state fails, and tests check
       this.
-- [ ] `TEMPLATE_ONLY_FILES` in `setup/scripts/init_aims.py` contains the list agreed with the
+- [x] `TEMPLATE_ONLY_FILES` in `setup/scripts/init_aims.py` contains the list agreed with the
       user, and a test checks that every entry matches an existing path.
-- [ ] The starter versions of `doc/context.md`, `doc/architecture.md` and
+- [x] The starter versions of `doc/context.md`, `doc/architecture.md` and
       `doc/qualityobjectives.md` agreed with the user exist in `setup/`.
-- [ ] `setup/scripts/init_aims.py` exists, has no options, and does steps 1 to 6 of the task
+- [x] `setup/scripts/init_aims.py` exists, has no options, and does steps 1 to 6 of the task
       description; the tests listed in the task description pass.
-- [ ] `scripts/check.sh` passes in a repository created by the initialization script (checked
+- [x] `scripts/check.sh` passes in a repository created by the initialization script (checked
       by a test).
-- [ ] `AGENTS.md` contains the two rules of the task description.
-- [ ] `setup` is in `EXCLUDED_DIRS` of `scripts/reports.py`, and `tests/test_stdlib_only.py`
+- [x] `AGENTS.md` contains the two rules of the task description.
+- [x] `setup` is in `EXCLUDED_DIRS` of `scripts/reports.py`, and `tests/test_stdlib_only.py`
       checks `setup/scripts/`.
-- [ ] `doc/buildAndTest.md` describes the initialization and the states; `doc/qameasures.md`
+- [x] `doc/buildAndTest.md` describes the initialization and the states; `doc/qameasures.md`
       and the skill `perform-qa-measurements` describe the new checks.
-- [ ] `AGENTS.md` and `README.md` list `setup/`, and no document says any more that the states
+- [x] `AGENTS.md` and `README.md` list `setup/`, and no document says any more that the states
       or the initialization script are not implemented (checked with `grep -rn TASK-0031`,
       except as history in `doc/architecture.md` and in task files).
-- [ ] `scripts/check.sh` passes.
+- [x] `scripts/check.sh` passes.
 
 ## History
 
@@ -107,3 +109,5 @@ development, the setup and the operation.
 | Timestamp                | Status | Comment       |
 |--------------------------|--------|---------------|
 | 2026-12-18T11:52+0100 | open   | Task created  |
+| 2026-12-24T16:31+0100 | in-work | Implementation started |
+| 2026-12-24T16:37+0100 | done | All acceptance criteria and the Definition of Done are fulfilled |

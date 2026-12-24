@@ -28,7 +28,7 @@ Implement the QA measure M2 of `doc/qameasures.md` (measurement QA-11):
 - Add `unittest` tests that, for each sample organization, set up a temporary copy of the
   repository from `template-development` via the initialization script (TASK-0031) and the
   setup tasks to the state `operational`, and check the result (e.g. the answers are in the
-  tailored documents, the state checks for `operational` pass).
+  tailored documents, the final setup task and `scripts/check.sh` pass).
 - Document in `doc/qameasures.md` (measure M2) that every setup task and every tailoring
   feature must extend the sample organizations and the scenario tests.
 - Set the row QA-11 in `skills/perform-qa-measurements/SKILL.md` to `active` with its command.

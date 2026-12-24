@@ -28,8 +28,7 @@ META_KEYS = {"id", "type", "title", "iso", "owner", "status", "approval", "revie
 AIMS_STATES = {"template-development", "initialized", "in-setup", "operational"}
 # Placeholders for the values the setup fills in (doc/architecture.md, topic 1).
 PLACEHOLDER = re.compile(r"TO-BE-SET\(([a-z_]+)\)")
-# The placeholders left in the template, per file. TASK-0031 and TASK-0032 check them per
-# state; the setup fills them in.
+# The placeholders left in the template, per file; the setup fills them in.
 EXPECTED_PLACEHOLDERS = {"AGENTS.md": ["organization_name", "organization_name"]}
 # Git identity for the commits in the test repository, independent of the developer's
 # configuration.
@@ -114,7 +113,7 @@ class AimsContentTest(unittest.TestCase):
         data, body = read(REPO_DIR / REVIEWS)
         self.assertEqual(data["id"], "REP-0001")
         self.assertIn(f"](../{POLICY})", body)
-        for directory in ("aitasks/", "doc/", "tests/"):
+        for directory in ("aitasks/", "doc/", "setup/", "tests/"):
             self.assertNotIn(f"](../{directory}", body)
         # S603: the test runs the report runner with fixed arguments.
         result = subprocess.run(  # noqa: S603

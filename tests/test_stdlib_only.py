@@ -10,10 +10,13 @@ import unittest
 from pathlib import Path
 
 REPO_DIR = Path(__file__).resolve().parent.parent
-CHECKED_DIRS = ["scripts", "tests"]
-# The AIMS scripts (e.g. frontmatter, reports) and the helpers of the tests may be imported
+# setup/scripts/ exists only until the end of the setup.
+CHECKED_DIRS = ["scripts", "setup/scripts", "tests"]
+# The scripts (e.g. frontmatter, reports, init_aims) and the helpers of the tests may be imported
 # everywhere.
-OWN_MODULES = {path.stem for path in (REPO_DIR / "scripts").glob("*.py")} | {"tests"}
+OWN_MODULES = {
+    path.stem for d in ("scripts", "setup/scripts") for path in (REPO_DIR / d).glob("*.py")
+} | {"tests"}
 
 
 def non_stdlib_imports(path: Path, own: set[str] = OWN_MODULES) -> list[str]:
@@ -37,6 +40,8 @@ class StdlibOnlyTest(unittest.TestCase):
     def test_project_imports_only_the_standard_library(self):
         files = python_files()
         self.assertTrue(files)
+        if (REPO_DIR / "setup").is_dir():
+            self.assertIn(REPO_DIR / "setup" / "scripts" / "init_aims.py", files)
         for path in files:
             with self.subTest(file=str(path.relative_to(REPO_DIR))):
                 self.assertEqual(non_stdlib_imports(path), [])

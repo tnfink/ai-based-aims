@@ -35,10 +35,15 @@ setup skill, the layout of a setup task and the final setup task must exist firs
   and that the requirements map is consistent; only then it removes `setup/`, removes the
   reference to the setup skill from `AGENTS.md` and sets the state `operational`. Propose
   whether the check is a script (e.g. `setup/scripts/`) and how the removal is done.
-- **Checks per state:** extend the state check of TASK-0031 for `in-setup` and
-  `operational` (table in topic 1), and the consistency check QA-5 for the format of
-  `setup/skills/*/SKILL.md` and the reference in `AGENTS.md` in the states `initialized` and
-  `in-setup` (topic 4).
+- **Checks per state:** extend the state check `setup/scripts/check_state.py` of TASK-0031
+  for `in-setup` and `operational` (table in topic 1). The final setup task runs the checks for
+  `operational` once and then removes the script with `setup/`: an operational AIMS cannot go
+  back, so no state check remains (user decision in TASK-0031); remove the leftovers in the
+  AIMS too (the step in `scripts/check.sh`, QA-16 in `doc/qameasures.md` and the skill
+  `perform-qa-measurements`). Tests of setup scripts are template-only files
+  (`TEMPLATE_ONLY_FILES` in `setup/scripts/init_aims.py`). Extend the consistency
+  check QA-5 for the format of `setup/skills/*/SKILL.md` and the reference in `AGENTS.md` in
+  the states `initialized` and `in-setup` (topic 4).
 - **Tests:** a test sets up a temporary copy of the repository from `initialized` to
   `operational` with fixed answers (initialization, the setup tasks via their scripts, the
   final setup task) and checks the result with the state checks.
@@ -56,10 +61,12 @@ setup skill, the layout of a setup task and the final setup task must exist firs
 - [ ] The final setup task sets `operational` only after its check passes and removes
       `setup/` and the reference to the setup skill; a test checks both a failing and a
       passing check.
-- [ ] The state check covers `in-setup` and `operational`, and QA-5 checks the setup skill;
-      tests check this.
-- [ ] A test sets up a temporary copy from `initialized` to `operational` and the state checks
-      pass for `operational`.
+- [ ] The state check covers `in-setup` and, for the final setup task, `operational`; it and
+      its references are gone after the setup. QA-5 checks the setup skill; tests
+      check this.
+- [ ] A test sets up a temporary copy from `initialized` to `operational`; the state
+      checks for `operational` pass before `setup/` is removed, and `scripts/check.sh` passes
+      afterwards.
 - [ ] `README.md` and `doc/buildAndTest.md` describe the setup.
 - [ ] `scripts/check.sh` passes.
 

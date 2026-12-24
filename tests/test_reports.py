@@ -141,7 +141,7 @@ class ReportRunnerTest(unittest.TestCase):
         self.assertIn("policy/bad.md", err)
 
     def test_excludes_the_excluded_directories(self):
-        for directory in ("aitasks", "doc", "reports", "tests"):
+        for directory in ("aitasks", "doc", "reports", "setup", "tests"):
             self.assertIn(directory, reports.EXCLUDED_DIRS)
             self.write(f"{directory}/x.md", document("REP-0002", "X"))
         self.write(".hidden/y.md", document("POL-0009", "Y"))

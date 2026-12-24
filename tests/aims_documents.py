@@ -13,7 +13,7 @@ def aims_documents() -> list[Path]:
     """Return all Markdown files of the AIMS: the same files the report runner reads.
 
     The development material (EXCLUDED_DIRS of scripts/reports.py, e.g. aitasks/, doc/,
-    tests/) and the developer's local files are not part of the AIMS.
+    setup/, tests/) and the developer's local files are not part of the AIMS.
     """
     return [
         REPO_DIR / path

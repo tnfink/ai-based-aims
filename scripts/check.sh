@@ -10,6 +10,7 @@
 #   tests of the scripts      scripts/test.sh
 #   consistency checks        scripts/check-consistency.sh
 #   unit tests                python3 -m unittest
+#   state of the AIMS         setup/scripts/check_state.py (until setup/ is removed)
 #   lint                      ruff check
 #   format                    ruff format --check
 #
@@ -63,6 +64,10 @@ $out
 step "Tests of the scripts" scripts/test.sh
 step "Consistency checks" scripts/check-consistency.sh
 step "Unit tests" python3 -m unittest
+# A setup file: the final setup task removes it with setup/.
+if [ -e setup/scripts/check_state.py ]; then
+    step "State of the AIMS" python3 setup/scripts/check_state.py
+fi
 step "Lint" ruff check
 step "Format" ruff format --check
 
