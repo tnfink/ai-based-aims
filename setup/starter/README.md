@@ -13,8 +13,11 @@ aica-ai-ms.
 3. Start your AI coding assistant in the repository. It reads its instructions from
    `AGENTS.md`.
 
-If the AIMS is not set up yet (the directory `setup/` still exists), ask the assistant to
-"start the setup".
+## Setup of the AIMS
+
+This AIMS is not set up yet. Start your AI coding assistant in the repository and ask it to
+"start the setup" (or to continue it); see `setup/README.md`. The end of the setup removes this
+section and the directory `setup/`.
 
 ## Where to find what
 

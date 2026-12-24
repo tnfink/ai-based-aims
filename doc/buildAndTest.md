@@ -21,7 +21,6 @@ every failed step, and exits with 1 if a step failed. Run it before every commit
 | Tests of the scripts  | `scripts/test.sh`               | The Bash scripts in `scripts/`                  |
 | Consistency checks    | `scripts/check-consistency.sh`  | Scripts, task files, skills and Markdown links  |
 | Unit tests            | `python3 -m unittest`           | The AIMS scripts, e.g. the report runner, and the AIMS documents in the main directory (tests in `tests/`), and that the Python code imports only the standard library (QA-13) |
-| State of the AIMS     | `python3 setup/scripts/check_state.py` | The state in `AGENTS.md` is known and its requirements are met (QA-16); only until the end of the setup removes `setup/` |
 | Lint                  | `ruff check`                    | Static quality check of the Python code, including the security rules `S` (QA-14) |
 | Format                | `ruff format --check`           | Formatting of the Python code                   |
 
@@ -72,32 +71,6 @@ git config core.hooksPath .githooks
 
 The hook needs Python 3.12 or later as `python3`, `python` or `py`. The reports are built from
 the working tree: commit changed documents together.
-
-## Initialize an AIMS from the template
-
-The front matter key `aims_state` of `AGENTS.md` records the state of the repository
-(`doc/architecture.md`, topic 1):
-
-| State                  | Meaning                                                  |
-|------------------------|----------------------------------------------------------|
-| `template-development` | the AIMS template and every fresh clone of it            |
-| `initialized`          | AIMS of an organization, setup not started               |
-| `in-setup`             | setup in progress                                        |
-| `operational`          | set up and in operation; never returns to an earlier state |
-
-In a fresh clone, run:
-
-```bash
-python3 setup/scripts/init_aims.py
-```
-
-**The script deletes the complete Git history and all remotes of the clone.** It asks for a
-confirmation on standard input, and only `yes` continues. It removes the files needed only to
-develop the template, puts the starter documents of `setup/starter/` in place, sets the state
-`initialized` and makes one initial commit. It refuses to run in another state, with
-uncommitted changes, or if no Git name and email are set outside the repository
-(`git config --global`). If it fails before the initial commit is made, it keeps the Git
-history. The setup itself follows with TASK-0032.
 
 ## Configure the ISO/IEC 42001 source for the development
 

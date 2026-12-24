@@ -64,7 +64,7 @@ $out
 step "Tests of the scripts" scripts/test.sh
 step "Consistency checks" scripts/check-consistency.sh
 step "Unit tests" python3 -m unittest
-# A setup file: the final setup task removes it with setup/.
+# Exists only until the end of the setup (setup/README.md).
 if [ -e setup/scripts/check_state.py ]; then
     step "State of the AIMS" python3 setup/scripts/check_state.py
 fi

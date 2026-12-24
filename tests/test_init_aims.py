@@ -6,66 +6,14 @@ without calling these tests again.
 """
 
 import os
-import shutil
-import subprocess
-import sys
-import tempfile
 import unittest
-from pathlib import Path
 
 import init_aims
 from tests.aims_documents import REPO_DIR
-
-SCRIPT = "setup/scripts/init_aims.py"
-CHECK_TOOLS = ("bash", "python3", "ruff")
+from tests.template_copy import HAS_CHECK_TOOLS, TemplateCopyTest
 
 
-class InitAimsTest(unittest.TestCase):
-    def setUp(self):
-        tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(tmp.cleanup)
-        self.aims = Path(tmp.name).resolve() / "aims"
-        # A Git configuration independent of the developer's.
-        self.config = Path(tmp.name) / "gitconfig"
-        self.config.write_text("[user]\n\tname = Test\n\temail = test@example.com\n", "utf-8")
-        self.env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
-        self.env |= {"HOME": tmp.name, "XDG_CONFIG_HOME": tmp.name, "GIT_CONFIG_NOSYSTEM": "1"}
-        self.env["GIT_CONFIG_GLOBAL"] = str(self.config)
-
-        # The files of the working tree, so that uncommitted changes are tested too.
-        files = self.run_command(
-            "git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", cwd=REPO_DIR
-        ).stdout
-        for name in filter(None, files.split("\0")):
-            source, target = REPO_DIR / name, self.aims / name
-            if source.is_symlink() or source.exists():
-                target.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(source, target, follow_symlinks=False)
-        self.git("init", "-q")
-        self.git("remote", "add", "origin", "https://example.com/template.git")
-        self.git("add", "-A")
-        self.git("commit", "-q", "-m", "First")
-        self.git("commit", "-q", "--allow-empty", "-m", "Second")
-
-    def run_command(self, *args, cwd=None, stdin=""):
-        # S603: the tests run git and the scripts with fixed arguments and without a shell.
-        return subprocess.run(  # noqa: S603
-            args,
-            cwd=cwd or self.aims,
-            env=self.env,
-            input=stdin,
-            capture_output=True,
-            encoding="utf-8",
-        )
-
-    def git(self, *args):
-        result = self.run_command("git", *args)
-        self.assertEqual(result.returncode, 0, result.stderr)
-        return result.stdout.strip()
-
-    def init(self, answer, *args):
-        return self.run_command(sys.executable, SCRIPT, *args, stdin=answer)
-
+class InitAimsTest(TemplateCopyTest):
     def assertRefused(self, message, answer="yes\n"):
         """Check that the script fails with MESSAGE and changes nothing."""
 
@@ -168,7 +116,7 @@ class InitAimsTest(unittest.TestCase):
             starter = (REPO_DIR / init_aims.STARTER_DIR / name).read_bytes()
             self.assertEqual((self.aims / name).read_bytes(), starter, name)
 
-        if all(shutil.which(tool) for tool in CHECK_TOOLS):
+        if HAS_CHECK_TOOLS:
             check = self.run_command("bash", "scripts/check.sh")
             self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
             self.assertIn("OK    State of the AIMS", check.stdout)

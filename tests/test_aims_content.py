@@ -26,10 +26,6 @@ REVIEWS = "reports/reviews.md"
 # Meta information keys of every AIMS document (doc/architecture.md, topic 3).
 META_KEYS = {"id", "type", "title", "iso", "owner", "status", "approval", "reviewed", "next_review"}
 AIMS_STATES = {"template-development", "initialized", "in-setup", "operational"}
-# Placeholders for the values the setup fills in (doc/architecture.md, topic 1).
-PLACEHOLDER = re.compile(r"TO-BE-SET\(([a-z_]+)\)")
-# The placeholders left in the template, per file; the setup fills them in.
-EXPECTED_PLACEHOLDERS = {"AGENTS.md": ["organization_name", "organization_name"]}
 # Git identity for the commits in the test repository, independent of the developer's
 # configuration.
 GIT_ENV = {
@@ -38,16 +34,6 @@ GIT_ENV = {
     "GIT_COMMITTER_NAME": "Test",
     "GIT_COMMITTER_EMAIL": "test@example.com",
 }
-
-
-def placeholders() -> dict[str, list[str]]:
-    """Return the placeholders in the AIMS documents: file -> keys, in the order found."""
-    found = {}
-    for path in aims_documents():
-        keys = PLACEHOLDER.findall(path.read_text(encoding="utf-8"))
-        if keys:
-            found[path.relative_to(REPO_DIR).as_posix()] = keys
-    return found
 
 
 class AimsContentTest(unittest.TestCase):
@@ -73,8 +59,7 @@ class AimsContentTest(unittest.TestCase):
         self.assertNotIn("generator_version", data)
         self.assertIn("\n## Operating the AIMS\n", body)
         self.assertIn("\n## Changing the AIMS\n", body)
-        self.assertEqual(body.count("<!-- iso-source:begin -->"), 1)
-        self.assertEqual(body.count("<!-- iso-source:end -->"), 1)
+        self.assertEqual(body.count("\n### ISO/IEC 42001 source\n"), 1)
         self.assertNotIn("\n\n\n", body)
 
     def test_all_front_matter_is_readable_and_has_no_old_placeholders(self):
@@ -84,9 +69,6 @@ class AimsContentTest(unittest.TestCase):
                 self.assertNotIn("{{", text)
                 if text.startswith("---"):
                     read(path)
-
-    def test_lists_the_placeholders(self):
-        self.assertEqual(placeholders(), EXPECTED_PLACEHOLDERS)
 
     def test_policy_on_documented_information(self):
         data, _ = read(REPO_DIR / POLICY)

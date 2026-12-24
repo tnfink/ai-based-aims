@@ -47,13 +47,16 @@ topics 1 and 9):
 1. Clone this repository.
 2. Run the initialization script `python3 setup/scripts/init_aims.py` (or ask the AI to run
    it) and confirm with `yes`. It removes the files needed only to develop the template,
-   deletes the Git history and the link to the origin, and makes a new initial commit. Then add the remote of your Git server: `git remote add origin <URL>`.
-3. Start your AI coding assistant in the repository and ask it to start the setup. The setup
-   skill works through the setup tasks in `setup/` and tailors the AIMS in place; the final
-   setup task removes `setup/` and sets the AIMS to "operational".
+   deletes the Git history and the link to the origin, and makes a new initial commit. Then
+   add the remote of your Git server: `git remote add origin <URL>`.
+3. Start your AI coding assistant in the repository and ask it to "start the setup". The setup
+   skill works through the setup tasks in `setup/tasks/`: it asks the questions of each task,
+   tailors the AIMS in place and makes one commit per task after you have confirmed the
+   result. The final setup task removes `setup/` and sets the AIMS to "operational".
 
-The setup (step 3) is still being implemented (TASK-0032). Until then, an AIMS can be
-initialized, but not set up from the template yet.
+[`setup/README.md`](setup/README.md) describes the steps and the states of an AIMS. So far, the
+setup asks for the name of the organization and the source of the ISO/IEC 42001 text; more
+setup tasks follow.
 
 ## Development
 
@@ -110,7 +113,7 @@ scripts/tasks.sh help          # all commands
 | `.githooks/` | Git hooks of the AIMS (activate with `git config core.hooksPath .githooks`) |
 | `.github/workflows/` | GitHub Actions workflow that runs all tests and checks           |
 | `tests/`     | Unit tests of the AIMS scripts and the AIMS documents                   |
-| `setup/`     | Everything used only until the end of the setup, e.g. the initialization script |
+| `setup/`     | Everything used only until the end of the setup: scripts, setup skill, setup tasks |
 
 Key documents:
 

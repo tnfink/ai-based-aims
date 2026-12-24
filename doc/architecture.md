@@ -32,7 +32,7 @@ aica-ai-ms is an **AIMS project template**, like the original template for softw
 development (https://github.com/tnfink/ai-assisted-project-template). This repository is the
 template, and an organization's AIMS is a copy of it that is set up in place. TASK-0030
 moved the AIMS content to the main directory and removed the generator; TASK-0031
-added the states' checks and the initialization script; the setup follows in TASK-0032.
+added the states' checks and the initialization script, TASK-0032 the setup.
 
 - **AIMS content in the main directory:** the AIMS content is in the main directory of the
   repository (`policy/`, `processes/`, `registers/`, `reports/`, `iso42001-map.md`, the AIMS
@@ -57,14 +57,18 @@ added the states' checks and the initialization script; the setup follows in TAS
   A list avoids moving these files into separate directories against the convention that
   all documentation is in `doc/`; a test checks that every entry matches an existing path.
 - **Directory `setup/`:** everything used only in the setup phase, each kind in its own
-  subdirectory: `setup/tasks/` (setup tasks), `setup/skills/` (the setup skill
-  `setup-aims`), `setup/scripts/` (the initialization script `init_aims.py` and the state check
-  `check_state.py`) and `setup/starter/` (the starter versions of the documents above and of
-  `README.md`, with the paths of their targets). The final setup task removes `setup/` as a whole.
+  subdirectory: `setup/tasks/` (setup tasks), `setup/skills/` (the setup skill `setup-aims`),
+  `setup/scripts/` (the initialization script `init_aims.py`, the script of the setup
+  `setup_aims.py` and the state check `check_state.py`) and `setup/starter/` (the starter
+  versions of the documents above and of `README.md`, with the paths of their targets).
+  `setup/README.md` describes all of it. The final setup task removes `setup/` as a whole.
 - **Setup tasks:** the setup steps are setup tasks, separated from the development tasks:
   files `setup/tasks/SETUP-<NN>-<slug>.md` with their own IDs (`SETUP-01`, ...), so they
-  never collide with the `TASK-` IDs. A setup task has a header table with ID, short
-  description, status (`open` or `done`) and order, and the sections *Purpose*,
+  never collide with the `TASK-` IDs. The ID gives the order: the IDs are consecutive, the
+  final setup task is always the last one, and a new setup task is inserted by renumbering
+  the later ones in the template (TASK-0032, user decision; discussed: a separate order number
+  with gaps). A setup task has a header table with ID, short description and status (`open`
+  or `done`), and the sections *Purpose*,
   *Questions* (with proposed answers), *Steps* (the AIMS skill or script to run),
   *Documents tailored* and *Completion check*. Questions that must be asked again during
   operation (e.g. the context of the organization, the roles, the management of documented
@@ -77,19 +81,33 @@ added the states' checks and the initialization script; the setup follows in TAS
   follow it, as assistants without native skill support do anyway. The setup is started with
   a plain request (e.g. "start the setup"). The tools for development tasks
   (`scripts/tasks.sh`, `add-task`, `improve-task`, `implement-task`) do not change.
-- **First and final setup task:** the setup skill's first step switches the state from
-  `initialized` to `in-setup`. The final setup task checks the setup (all setup tasks done, no
-  placeholders left, requirements map consistent), removes `setup/` and sets the state to
-  `operational`.
+- **Script of the setup (TASK-0032, user decisions):** `setup/scripts/setup_aims.py` leads
+  through the setup: `next` shows the next open setup task (the first call switches the state
+  from `initialized` to `in-setup`), `done` marks a setup task as done, `set-name` and
+  `set-iso-source` make the changes of the first setup tasks, and `finish` completes the
+  final one. Invalid answers lead to an error and change nothing. The setup skill makes one
+  commit per setup task after the user has confirmed its result. Discussed: one script per
+  step (shorter scripts, but shared code in another file).
+- **Final setup task:** `finish` requires a working tree without uncommitted changes, so that
+  its changes can be undone with Git. It checks that all other setup tasks are done, no
+  placeholder is left and the requirements map is consistent, removes the setup sections (see
+  below), sets the state `operational`, runs the state check and, if it passes, removes
+  `setup/`.
+- **Mentions of the setup outside `setup/` (TASK-0032, user decision):** everything about the
+  setup is in `setup/`. Only `AGENTS.md` and the `README.md` of the AIMS point to it, each in
+  one section "Setup of the AIMS", which `finish` deletes by its heading. Lines in scripts,
+  tests and `ruff.toml` that have no effect without `setup/` (e.g. the step in
+  `scripts/check.sh`) stay. Discussed: comments that mark all setup-only text and code for
+  its removal (more mentions, spread over about ten files).
 - **States:** the front matter key `aims_state` of `AGENTS.md` records the state of the
   repository:
 
   | State                  | Meaning                                       | Checks                                            |
   |------------------------|-----------------------------------------------|---------------------------------------------------|
-  | `template-development` | development of the template (this repository); the committed state of the template | `setup/` complete; placeholders allowed |
-  | `initialized`          | AIMS of an organization after the initialization script, setup not started | `setup/` complete; placeholders allowed |
-  | `in-setup`             | setup in progress                             | as `initialized`                                  |
-  | `operational`          | set up and in operation (not: conforming to ISO/IEC 42001) | checked once by the final setup task: no placeholders, no reference to the setup skill; no check afterwards |
+  | `template-development` | development of the template (this repository); the committed state of the template | `setup/` complete and well-formed (setup tasks, setup skill and the reference to it in `AGENTS.md`); placeholders allowed |
+  | `initialized`          | AIMS of an organization after the initialization script, setup not started | as `template-development` |
+  | `in-setup`             | setup in progress                             | as `template-development`                         |
+  | `operational`          | set up and in operation (not: conforming to ISO/IEC 42001) | checked once by the final setup task: no placeholders, no reference to `setup/` in `AGENTS.md` and `README.md`; no check afterwards |
 
   A fresh clone is still in the state `template-development`; therefore the state after the
   initialization script is called `initialized` (first named `cloned`, renamed by the user's
@@ -107,16 +125,16 @@ added the states' checks and the initialization script; the setup follows in TAS
   files with the same paths, e.g. its own `LICENSE` or `TASK-0001`.
 
   Transitions: `template-development` -> `initialized` by the initialization script (topic 9),
-  `initialized` -> `in-setup` by the setup skill, `in-setup` -> `operational` by the final setup
-  task. Only in the state `template-development`, development tasks may change the content
-  of `setup/`; `AGENTS.md` states this rule (a technical check adds little: in `operational`
-  there is no `setup/`, and in `in-setup` the setup skill changes it).
+  `initialized` -> `in-setup` by the setup skill (`next`), `in-setup` -> `operational` by the
+  final setup task. Only in the state `template-development`, development tasks may change the
+  content of `setup/`; `AGENTS.md` states this rule (a technical check adds little: in
+  `operational` there is no `setup/`, and in `in-setup` the setup skill changes it).
 - **Placeholders** for the values the setup fills in must be valid in the front matter
   subset of topic 3 (e.g. `organization: TO-BE-SET` instead of `{{organization_name}}`,
   whose leading `{` is not allowed); a check finds the placeholders left. Format (TASK-0030,
   user decision): `TO-BE-SET(<key>)`, e.g. `organization: TO-BE-SET(organization_name)`; it
   names the value, is visible in the rendered Markdown and is found by the regular
-  expression `TO-BE-SET\(([a-z_]+)\)` (test `tests/test_aims_content.py`). Alternative
+  expression `TO-BE-SET\(([a-z_]+)\)` (test `tests/test_template_content.py`). Alternative
   discussed: a plain `TO-BE-SET`, shorter but without the name of the value.
 - **One `AGENTS.md` for both audiences (TASK-0030, user decision):** the sections "About this
   project", "Operating the AIMS" (layout of the AIMS, conventions of the documents, reports,
@@ -303,9 +321,9 @@ and call scripts for every step that changes the AIMS instead of editing the fil
 
 **Setup skill and two audiences (TASK-0029, user decisions):** the setup skill in
 `setup/skills/` is not registered in `.claude/skills`; `AGENTS.md` refers to it in the states
-`initialized` and `in-setup` (topic 1). The consistency check QA-5 is extended to check the format
-of `setup/skills/*/SKILL.md` and this reference. `AGENTS.md` lists the skills for operating
-the AIMS and the skills for changing it in two separate tables.
+`initialized` and `in-setup` (topic 1). The state check (topic 1) checks the format of
+`setup/skills/*/SKILL.md` and this reference (TASK-0032; first planned in QA-5). `AGENTS.md`
+lists the skills for operating the AIMS and the skills for changing it in two separate tables.
 
 ## 5. Scripts for consistent access to the AIMS
 
@@ -544,10 +562,10 @@ text where necessary. The reference (`iso_source`) is a local path or a URL.
 - **AIMS:** the reference is optional. It is stored as `iso_source` in the front matter of
   `AGENTS.md`, which is committed and shared by all users of the AIMS; a setup task asks for
   it (TASK-0032). A local path must exist and is stored as an absolute path. The instructions
-  for the AI are one section of `AGENTS.md` between `iso-source:begin` and `iso-source:end`
-  comments; it covers both ways, the front matter key and `local-settings.md` (TASK-0030,
-  user decision). Earlier, the generator stored the key from its option `--iso-source` and
-  removed the block without it.
+  for the AI are one section of `AGENTS.md`; it covers both ways, the front matter key and
+  `local-settings.md` (TASK-0030, user decision). It stays in every AIMS: without a common
+  source, only the key is left out (TASK-0032, user decision). Earlier, the generator stored
+  the key from its option `--iso-source` and removed the block without it.
 - In both cases, everything works without a source, and the AI never copies its text into a
   repository; it references the standard by chapter or control number and writes derived
   texts in its own words.

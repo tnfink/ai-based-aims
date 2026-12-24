@@ -58,8 +58,7 @@ distributed (e.g. Bash, Git) are not restricted.
   for software development: a public GitHub repository that organizations clone. Right after
   the clone, an initialization script wipes the complete Git history and the link to the
   origin; the organization then pushes the new repository to its own Git server (see
-  `doc/architecture.md`, topic 9). Until TASK-0032 is implemented, the setup is
-  missing.
+  `doc/architecture.md`, topic 9).
 - **Updates:** an AIMS is not updated automatically, because it differs from the template
   immediately after its setup. Usually there is only one AIMS per organization; an AIMS skill
   looks at the central template for improvements that may be ported to the AIMS

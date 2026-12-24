@@ -2,7 +2,7 @@
 
 This document lists the automated QA measures of aica-ai-ms and the quality objectives of
 `doc/qualityobjectives.md` they address. The measures were decided by the user in TASK-0007.
-The skill `perform-qa-measurements` executes them (IDs QA-1 to QA-16); `scripts/check.sh`
+The skill `perform-qa-measurements` executes them (IDs QA-1 to QA-15); `scripts/check.sh`
 runs all local measurements at once (see `doc/buildAndTest.md`).
 
 ## Existing measures
@@ -18,7 +18,6 @@ runs all local measurements at once (see `doc/buildAndTest.md`).
 | QA-7 | Unit tests of the AIMS scripts and documents  | `python3 -m unittest`          | Functional suitability, Reliability |
 | QA-8 | Lint                                          | `ruff check`                   | Maintainability, Reliability |
 | QA-9 | Format check                                  | `ruff format --check`          | Maintainability |
-| QA-16 | State of the AIMS (known, `setup/` complete); a setup file, removed at the end of the setup (TASK-0031) | `python3 setup/scripts/check_state.py` | Reliability |
 
 ## Decided measures
 
@@ -27,7 +26,7 @@ runs all local measurements at once (see `doc/buildAndTest.md`).
 | QA-10 | **M1 Template validation:** tests check every Markdown document of the AIMS in the main directory and in a set-up AIMS: valid front matter subset, unique `id`, valid relative links, `iso` values only as chapter or control numbers | Reliability, Functional suitability | TASK-0009 |
 | QA-11 | **M2 Scenario tests:** setup tests with several sample organizations (e.g. a small company, a regulated company): a copy of the template is initialized and set up to the state `operational`; every setup task and tailoring feature extends the sample organizations and the scenario tests | Flexibility, Functional suitability | TASK-0010 |
 | QA-12 | **M3 Token budget:** a check of size limits for every `SKILL.md` and `AGENTS.md` of the AIMS (e.g. at most 500 lines per skill) | Performance efficiency | TASK-0011 |
-| QA-13 | **M4 Standard-library-only check:** a test (`tests/test_stdlib_only.py`) that the scripts in `scripts/` and `tests/` import only modules of the Python standard library (`tests/` added by the user's decision in TASK-0012, `setup/scripts/` by TASK-0031); the AIMS scripts may import each other, and the tests the AIMS scripts and their helpers (TASK-0024, TASK-0030) | Compatibility | TASK-0012 |
+| QA-13 | **M4 Standard-library-only check:** a test (`tests/test_stdlib_only.py`) that the scripts in `scripts/` and `tests/` import only modules of the Python standard library (`tests/` added by the user's decision in TASK-0012, the setup scripts by TASK-0031); the AIMS scripts may import each other, and the tests the AIMS scripts and their helpers (TASK-0024, TASK-0030) | Compatibility | TASK-0012 |
 | QA-14 | **M5 Security rules in Ruff:** Ruff's built-in security rules (`S`) are enabled | Security | TASK-0012 |
 | QA-15 | **M6 CI on GitHub Actions:** `scripts/check.sh` runs on every push and pull request on Linux and macOS, the unit tests also on Windows, each with Python 3.12 and the newest stable Python (`.github/workflows/checks.yml`) | Compatibility, Reliability | TASK-0013 |
 

@@ -1,0 +1,37 @@
+# SETUP-03: Finish the setup
+
+| Field                 | Value |
+|-----------------------|-------|
+| **ID**                | SETUP-03 |
+| **Short description** | Finish the setup |
+| **Status**            | open |
+
+## Purpose
+
+The AIMS is checked and becomes operational. Everything used only for the setup is removed: the
+directory `setup/` and the sections "Setup of the AIMS" in `AGENTS.md` and `README.md`. The
+setup tasks remain in the Git history. An operational AIMS cannot go back to the setup.
+
+## Questions
+
+1. After the check of step 1: may the setup be finished and `setup/` be removed?
+
+## Steps
+
+1. Run `python3 setup/scripts/setup_aims.py finish --check`. It checks that everything is
+   committed, all other setup tasks are done, no placeholder is left and the requirements map
+   is consistent. Show the user the findings and correct them with the user first.
+2. Ask the question. Only after the user agrees, run
+   `python3 setup/scripts/setup_aims.py finish`.
+3. If its last check fails, `setup/` is still there; follow the instructions of the message.
+4. Run `scripts/check.sh`, show the user the result, and commit all changes with the message
+   `Finish the setup of the AIMS`.
+
+## Documents tailored
+
+- `AGENTS.md`: the state `operational`, without the section "Setup of the AIMS"
+- `README.md`: without the section "Setup of the AIMS"
+
+## Completion check
+
+- `scripts/check.sh` passes, and `setup/` does not exist any more.

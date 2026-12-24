@@ -19,12 +19,12 @@ development projects that rely heavily on an AI coding assistant.
 aica-ai-ms is the **AIMS template**: a project template for an AI management system (AIMS)
 compliant with ISO/IEC 42001 for any organization (terms: `doc/architecture.md`,
 "Terms"): an organization clones it and sets up its AIMS in place (`doc/architecture.md`,
-topics 1 and 9). The AIMS content is in the main directory of this repository; the
-initialization script exists, the setup (TASK-0032) is not implemented yet. It eases the operation of the AIMS by managing all AIMS documents as
-Markdown files in Git and by providing AI skills, so that an AI coding assistant implements
-the AIMS processes; the AIMS also tracks its conformity with ISO/IEC 42001. aica-ai-ms is
-open source under the 0BSD license. Its context and constraints (e.g. no ISO/IEC 42001 text
-in the project) are described in `doc/context.md`.
+topics 1 and 9). The AIMS content is in the main directory of this repository. It
+eases the operation of the AIMS by managing all AIMS documents as Markdown files in Git and by
+providing AI skills, so that an AI coding assistant implements the AIMS processes; the AIMS
+also tracks its conformity with ISO/IEC 42001. aica-ai-ms is open source under the 0BSD
+license. Its context and constraints (e.g. no ISO/IEC 42001 text in the project) are described
+in `doc/context.md`.
 
 **Tech stack:** Python 3.12 or later with the standard library only (AIMS and setup
 scripts), Markdown with a front matter subset for all AIMS documents, Git; `unittest` for the
@@ -34,6 +34,25 @@ check are in [`doc/buildAndTest.md`](doc/buildAndTest.md).
 The domain, the problems solved and the features of the application are described in
 `README.md`. Keep this section up to date with project-specific information (purpose,
 tech stack, and a reference to `doc/buildAndTest.md` for the build and test commands).
+
+## Setup of the AIMS
+
+This section and the directory `setup/` exist only until the end of the setup; the final setup
+task removes both. [`setup/README.md`](setup/README.md) describes the states, the
+initialization, the setup and the layout of the setup tasks. The front matter key `aims_state`
+above decides what to do:
+
+- `template-development` (the AIMS template and every fresh clone of it): run
+  `setup/scripts/init_aims.py` only when the user explicitly asks to create an AIMS from the
+  template: it deletes the complete Git history and all remotes. Only in this state,
+  development tasks may change the content of `setup/`.
+- `initialized` or `in-setup` (an AIMS that is not set up yet): when the user asks to start,
+  continue or finish the setup, read and follow
+  [`setup/skills/setup-aims/SKILL.md`](setup/skills/setup-aims/SKILL.md). If the user asks for
+  other work on the AIMS, point out that the setup is not finished.
+
+Values the setup fills in are placeholders of the form `TO-BE-SET(<key>)` (e.g. the name of the
+organization in this file); they are valid in the front matter and in the body.
 
 ## Operating the AIMS
 
@@ -71,8 +90,6 @@ tech stack, and a reference to `doc/buildAndTest.md` for the build and test comm
   document (e.g. typos, wording, formatting, broken links) and every change, including
   reviews, of documents with `approval: no`. Explain the reason in the commit message.
 - Registers keep one file per entry.
-- Values the setup fills in are placeholders of the form `TO-BE-SET(<key>)` (e.g. the name
-  of the organization in this file); they are valid in the front matter and in the body.
 - Reference ISO/IEC 42001 only by chapter or control number (e.g. `6.1.2`, `A.5.2`). Never
   copy text of the standard into the AIMS.
 - Change the AIMS through its scripts wherever a script exists.
@@ -93,7 +110,6 @@ tech stack, and a reference to `doc/buildAndTest.md` for the build and test comm
 - To add a report, add a build function and an entry to the list `REPORTS` in
   `scripts/reports.py`. Directories without AIMS documents belong to `EXCLUDED_DIRS`.
 
-<!-- iso-source:begin -->
 ### ISO/IEC 42001 source
 
 A licensed copy of ISO/IEC 42001 outside this repository (a local path or a URL) can be
@@ -106,7 +122,6 @@ configured or it cannot be read, continue without it. Never copy its text into t
 repository; reference it by chapter or control number and write derived texts in your own
 words (see `doc/context.md`).
 
-<!-- iso-source:end -->
 ### Skills of the AIMS
 
 No AIMS skills yet.
@@ -124,7 +139,6 @@ Put every file into the directory for its kind:
 | `skills/`   | Skills for the AI assistant (AIMS and development skills)               |
 | `aitasks/`  | Tasks for the AI assistant, one file per task                           |
 | `tests/`    | Unit tests (`unittest`) of the AIMS scripts and the AIMS documents      |
-| `setup/`    | Everything used only until the end of the setup: `setup/scripts/`, `setup/starter/` (documents a new AIMS starts with) |
 
 ### Available tools
 
@@ -162,12 +176,6 @@ symbolic links on Windows).
 
 ### Conventions for development
 
-- **States:** the front matter key `aims_state` above records the state of this repository
-  (`template-development`, `initialized`, `in-setup`, `operational`; `doc/architecture.md`,
-  topic 1). Only in the state `template-development`, development tasks may change the
-  content of `setup/`.
-- **Initialization:** run `setup/scripts/init_aims.py` only when the user explicitly asks to
-  create an AIMS from the template: it deletes the complete Git history and all remotes.
 - **Scripts:** make shell scripts executable and give each a short header comment explaining
   what it does and how to call it. The scripts are tested by `scripts/test.sh`: add tests for
   every new script or command, and run `scripts/test.sh` after every change to a script.

@@ -42,8 +42,11 @@ TEMPLATE_ONLY_FILES = (
     "doc/architecture.md",
     "doc/context.md",
     "doc/qualityobjectives.md",
+    "tests/template_copy.py",
     "tests/test_check_state.py",
     "tests/test_init_aims.py",
+    "tests/test_setup_aims.py",
+    "tests/test_template_content.py",
 )
 STARTER_DIR = "setup/starter"
 # Files the AIMS starts with; the versions in STARTER_DIR replace those of the template.

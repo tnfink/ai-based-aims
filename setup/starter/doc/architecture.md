@@ -9,10 +9,8 @@ Keep the numbers of the topics: scripts, tests and documents refer to them.
 
 The AIMS content (`policy/`, `processes/`, `registers/`, `reports/`, `iso42001-map.md`) and
 the tooling to change it (`aitasks/`, `doc/`, `scripts/`, `skills/`, `tests/`) are in one
-repository. The front matter key `aims_state` of `AGENTS.md` records the state: `initialized`
-(setup not started), `in-setup` or `operational` (set up; it never returns to an earlier
-state). `setup/` contains everything used only for the setup and is removed at its end. Values
-the setup fills in are placeholders of the form `TO-BE-SET(<key>)`.
+repository. The front matter key `aims_state` of `AGENTS.md` records the state of the AIMS:
+`operational` once it is set up; it never returns to an earlier state.
 
 ## 2. Structure of the AIMS repository
 

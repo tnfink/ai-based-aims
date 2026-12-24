@@ -31,8 +31,8 @@ organization for its roles and changes the role catalog `policy/roles.md` in pla
   `setup/tasks/` (layout of TASK-0032). The setup task of TASK-0017 does not ask who
   approves; the approvers are roles of the catalog (`approvers`), so this setup task may also
   ask which roles approve the template documents. Propose to the user where the setup task
-  goes (e.g. before or after the setup task of TASK-0017) and let the user decide; adapt the
-  order rows of the setup tasks (TASK-0017, TASK-0020) accordingly, not their IDs.
+  goes (e.g. before or after the setup task of TASK-0017) and let the user decide; insert it
+  there and renumber the later setup tasks (`setup/README.md`).
 - **Questions:** derive the questions from the role catalog of TASK-0022, e.g. which roles
   of the template the organization uses, their names in the organization, additional roles,
   their descriptions and the current role holders. Propose the list of questions to the user

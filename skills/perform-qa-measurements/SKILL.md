@@ -35,7 +35,6 @@ measure whose implementation task is not yet `done` is listed with the status
 | QA-13 | M4 Standard-library-only check       | `python3 -m unittest tests.test_stdlib_only` | exit code 0, "OK" (also part of QA-7) | active |
 | QA-14 | M5 Security rules in Ruff            | `ruff check`       | exit code 0 (the `S` rules are part of QA-8) | active |
 | QA-15 | M6 CI on GitHub Actions              | `gh run list --workflow checks.yml --branch main --limit 1 --json status,conclusion,headSha,url` | `conclusion` is `success` | active |
-| QA-16 | State of the AIMS                    | `python3 setup/scripts/check_state.py` | exit code 0 | active while `setup/` exists, then not applicable |
 
 QA-15 reads the last CI run on the main branch of the repository's own GitHub remote; it does
 not start one. Report the commit it ran for (`headSha`) and whether it is the current commit
