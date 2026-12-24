@@ -185,6 +185,7 @@ scripts/                  scripts for consistent access to the AIMS (e.g. the re
                           reports.py and the front matter reader frontmatter.py, topic 12)
 reports/                  generated reports, e.g. reviews.md (topic 12); never edited by hand
 .githooks/                Git hooks of the AIMS: the pre-commit hook updates the reports
+.github/workflows/        GitHub Actions workflow with all tests and checks (topic 10)
 iso42001-map.md           requirements map: ISO/IEC 42001 chapters and Annex A controls with
                           their status and links to the implementing parts (see topic 6)
 ```
@@ -505,6 +506,17 @@ These tools are only needed for the development of aica-ai-ms, not by the organi
   result.
 - **Static quality check:** Ruff (MIT license) for linting and formatting, a developer-only
   tool installed e.g. with Homebrew or `pipx`. TASK-0006 fixes its version (a stable release).
+- **CI (TASK-0013, user decisions, 2026-12-24):** the GitHub Actions workflow
+  `.github/workflows/checks.yml` runs `scripts/check.sh` on Linux and macOS and the unit tests on
+  Windows, each with Python 3.12 and the newest stable Python, for every push and pull
+  request. It has only read access to the repository. The workflow is an AIMS file (see
+  "Terms") and stays in every AIMS, because the checks are useful there, too; an
+  organization that does not use GitHub can delete it. Therefore it does not depend on
+  template-only files or setup files. The skill `perform-qa-measurements` reads its result
+  with the GitHub CLI `gh`, an optional tool.
+- **Line endings (TASK-0013, user decision):** `.gitattributes`, also an AIMS file, forces LF
+  for all text files, because Bash scripts and Git hooks do not run with the CRLF line
+  endings Git for Windows usually checks out.
 
 **Alternatives discussed:**
 
@@ -512,6 +524,9 @@ These tools are only needed for the development of aica-ai-ms, not by the organi
   outside the standard library and needs a virtual environment and `pip`.
 - *Standard library only (`unittest` and `python3 -m py_compile`), no linter:* zero additional
   tools, but `py_compile` only finds syntax errors, so the static check is weak.
+- *Reading the CI result with the GitHub web API:* no additional tool, but private
+  repositories need an access token. *Checking it manually:* no automatic result.
+- *LF line endings only in the CI:* the problem would remain for users on Windows.
 
 **Rationale (user):** minimal tools, fast, and a dedicated linter tool.
 

@@ -1,0 +1,61 @@
+# Runs all tests and checks of this repository (QA-15, see doc/buildAndTest.md).
+# Repositories that are not on GitHub do not need this file and can delete it.
+name: Checks
+
+on:
+  push:
+  pull_request:
+
+# The workflow only reads the repository.
+permissions:
+  contents: read
+
+env:
+  # The version of doc/developerInfrastructure.md.
+  RUFF_VERSION: "0.17.6"
+
+jobs:
+  all-checks:
+    name: All checks (${{ matrix.os }}, Python ${{ matrix.python }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        # 3.x: the newest stable version, without pre-releases.
+        python: ["3.12", "3.x"]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+          check-latest: true
+      - name: Install Ruff
+        run: python3 -m pip install "ruff==$RUFF_VERSION"
+      - name: Run all tests and checks
+        run: scripts/check.sh
+
+  unit-tests-windows:
+    name: Unit tests (windows-latest, Python ${{ matrix.python }})
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.x"]
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      # .claude/skills is a symbolic link (doc/developerInfrastructure.md).
+      - name: Enable symbolic links in Git
+        run: git config --global core.symlinks true
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+          check-latest: true
+      - name: Run the unit tests
+        run: python3 -m unittest

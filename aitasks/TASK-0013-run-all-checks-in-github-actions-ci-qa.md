@@ -4,7 +4,7 @@
 |-------------------|---------------------------------------------------------------|
 | **ID**            | TASK-0013 |
 | **Short description** | Run all checks in GitHub Actions CI (QA measure M6) |
-| **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
+| **Status**        | in-work <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
 | **Dependencies**  | TASK-0007, TASK-0031 |
 
@@ -90,3 +90,4 @@ Implement the QA measure M6 of `doc/qameasures.md` (measurement QA-15):
 | Timestamp                | Status | Comment       |
 |--------------------------|--------|---------------|
 | 2026-11-25T20:55+0100 | open   | Task created  |
+| 2026-12-24T16:46+0100 | in-work | Implementation started |

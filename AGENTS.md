@@ -48,6 +48,7 @@ tech stack, and a reference to `doc/buildAndTest.md` for the build and test comm
 | `scripts/`             | Scripts for consistent access to the AIMS: [`reports.py`](scripts/reports.py) creates the reports, [`frontmatter.py`](scripts/frontmatter.py) reads the front matter; also the development scripts |
 | `reports/`             | Generated reports, e.g. `reports/reviews.md` (documents due for review); never edit them by hand |
 | `.githooks/`           | Git hooks of the AIMS: the pre-commit hook updates the reports with every commit |
+| `.github/workflows/`   | GitHub Actions workflow that runs all tests and checks; can be deleted in an AIMS that is not on GitHub |
 | [`iso42001-map.md`](iso42001-map.md) | ISO/IEC 42001 requirements map: status and implementing parts of every chapter and Annex A control; update it with every change of the AIMS |
 
 ### Conventions of the AIMS documents

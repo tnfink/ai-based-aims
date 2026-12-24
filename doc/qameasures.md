@@ -29,7 +29,7 @@ runs all local measurements at once (see `doc/buildAndTest.md`).
 | QA-12 | **M3 Token budget:** a check of size limits for every `SKILL.md` and `AGENTS.md` of the AIMS (e.g. at most 500 lines per skill) | Performance efficiency | TASK-0011 |
 | QA-13 | **M4 Standard-library-only check:** a test (`tests/test_stdlib_only.py`) that the scripts in `scripts/` and `tests/` import only modules of the Python standard library (`tests/` added by the user's decision in TASK-0012, `setup/scripts/` by TASK-0031); the AIMS scripts may import each other, and the tests the AIMS scripts and their helpers (TASK-0024, TASK-0030) | Compatibility | TASK-0012 |
 | QA-14 | **M5 Security rules in Ruff:** Ruff's built-in security rules (`S`) are enabled | Security | TASK-0012 |
-| QA-15 | **M6 CI on GitHub Actions:** `scripts/check.sh` runs on every push on Linux and macOS with Python 3.12 and the newest Python, the unit tests also on Windows | Compatibility, Reliability | TASK-0013 |
+| QA-15 | **M6 CI on GitHub Actions:** `scripts/check.sh` runs on every push and pull request on Linux and macOS, the unit tests also on Windows, each with Python 3.12 and the newest stable Python (`.github/workflows/checks.yml`) | Compatibility, Reliability | TASK-0013 |
 
 **Rationale:** *proposed by the AI, accepted by the user* for M1 to M6. They close the gaps of
 the existing measures: M1 the consistency of the AIMS documents (Reliability), M2 the

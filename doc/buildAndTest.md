@@ -27,6 +27,31 @@ every failed step, and exits with 1 if a step failed. Run it before every commit
 
 To fix formatting findings, run `ruff format` (this changes files).
 
+## Checks on GitHub (CI)
+
+The GitHub Actions workflow `.github/workflows/checks.yml` runs on every push and pull request
+(QA-15):
+
+| System         | Python                         | What runs                               |
+|----------------|--------------------------------|-----------------------------------------|
+| Linux, macOS   | 3.12 and the newest stable one | `scripts/check.sh`                      |
+| Windows        | 3.12 and the newest stable one | `python3 -m unittest`                   |
+
+Its results are on the *Actions* page of the repository. With the GitHub CLI `gh` (optional,
+see `doc/developerInfrastructure.md`), show the last run on the main branch, or the log of the
+failed steps of a run:
+
+```bash
+gh run list --workflow checks.yml --branch main --limit 1
+gh run view <run ID> --log-failed
+```
+
+The workflow installs Ruff in the version set in its variable `RUFF_VERSION`; keep it equal to
+the version in `doc/developerInfrastructure.md`. The workflow only reads the repository.
+
+The workflow is part of every AIMS created from the template. An organization that does not
+use GitHub can delete `.github/workflows/checks.yml`.
+
 ## Git hooks and generated reports
 
 The AIMS content is in the main directory of the repository (`doc/architecture.md`, topic 1).

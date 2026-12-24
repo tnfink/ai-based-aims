@@ -1,0 +1,3 @@
+# LF line endings for all text files on every system: with CRLF, which Git for Windows
+# usually checks out, the Bash scripts and the hook in .githooks/ do not run.
+* text=auto eol=lf

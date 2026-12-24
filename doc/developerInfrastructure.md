@@ -50,11 +50,33 @@ git config --global user.email "you@example.com"
 
 Ruff is used for the static quality check (`ruff check`, `ruff format --check`, configured in
 `ruff.toml`). Version 0.17.6 is the version the check was set up with; install it or a later
-stable release, as findings can differ between versions.
+stable release, as findings can differ between versions. The CI uses exactly this version: change
+`RUFF_VERSION` in `.github/workflows/checks.yml` together with it.
 
 - **macOS:** `brew install ruff`, or `pipx install ruff==0.17.6` for exactly this version.
 - **Linux / Windows:** `pipx install ruff==0.17.6` (see the
   [Ruff installation guide](https://docs.astral.sh/ruff/installation/)).
+
+## Optional tools
+
+These tools are only needed for some activities; scripts must not require them.
+
+| Tool              | Purpose                                                       | Check installation |
+|-------------------|---------------------------------------------------------------|--------------------|
+| GitHub CLI (`gh`) | Read the result of the CI (QA-15, `perform-qa-measurements`)  | `gh --version`     |
+
+Install `gh` with a package manager (e.g. `brew install gh`, or see the
+[installation guide](https://cli.github.com/)) and log in once with `gh auth login`.
+
+## GitHub Actions used by the CI
+
+The workflow `.github/workflows/checks.yml` (see `doc/buildAndTest.md`) uses these actions.
+GitHub loads them; developers do not install them. Their versions are defined in the workflow.
+
+| Action                 | Purpose                               |
+|------------------------|---------------------------------------|
+| `actions/checkout`     | Check out the repository              |
+| `actions/setup-python` | Install the Python version of the job |
 
 ## Git: symbolic links
 

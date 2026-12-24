@@ -108,6 +108,7 @@ scripts/tasks.sh help          # all commands
 | `reports/`   | Reports generated from the AIMS documents with every commit             |
 | `iso42001-map.md` | ISO/IEC 42001 requirements map of the AIMS                         |
 | `.githooks/` | Git hooks of the AIMS (activate with `git config core.hooksPath .githooks`) |
+| `.github/workflows/` | GitHub Actions workflow that runs all tests and checks           |
 | `tests/`     | Unit tests of the AIMS scripts and the AIMS documents                   |
 | `setup/`     | Everything used only until the end of the setup, e.g. the initialization script |
 
