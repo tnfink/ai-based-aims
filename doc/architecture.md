@@ -550,7 +550,9 @@ These tools are only needed for the development of aica-ai-ms, not by the organi
   "Terms") and stays in every AIMS, because the checks are useful there, too; an
   organization that does not use GitHub can delete it. Therefore it does not depend on
   template-only files or setup files. The skill `perform-qa-measurements` reads its result
-  with the GitHub CLI `gh`, an optional tool.
+  with the GitHub CLI `gh`, an optional tool. A new run cancels older unfinished runs of the
+  same branch or pull request (user decision, 2026-12-25), because runners, especially macOS,
+  are scarce; the price is that not every commit gets a complete run.
 - **Line endings (TASK-0013, user decision):** `.gitattributes`, also an AIMS file, forces LF
   for all text files, because Bash scripts and Git hooks do not run with the CRLF line
   endings Git for Windows usually checks out.

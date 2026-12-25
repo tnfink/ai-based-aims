@@ -36,6 +36,9 @@ The GitHub Actions workflow `.github/workflows/checks.yml` runs on every push an
 | Linux, macOS   | 3.12 and the newest stable one | `scripts/check.sh`                      |
 | Windows        | 3.12 and the newest stable one | `python3 -m unittest`                   |
 
+A new push cancels older unfinished runs on the same branch. A cancelled run is therefore not an
+error; the result of the newest run counts.
+
 Its results are on the *Actions* page of the repository. With the GitHub CLI `gh` (optional,
 see `doc/developerInfrastructure.md`), show the last run on the main branch, or the log of the
 failed steps of a run:

@@ -10,6 +10,12 @@ on:
 permissions:
   contents: read
 
+# A new run cancels older unfinished runs of the same branch or pull request, so that they do
+# not occupy runners any longer.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
 env:
   # The version of doc/developerInfrastructure.md.
   RUFF_VERSION: "0.17.6"
