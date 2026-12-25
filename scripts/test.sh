@@ -258,11 +258,11 @@ test_new_task() {
         "$(cat "$AITASKS_DIR"/TASK-000[123]-*.md | cksum)"
 
     # A lock left by an interrupted call
-    mkdir "$AITASKS_DIR/.new.lock"
+    : > "$AITASKS_DIR/.new.lock"
     out="$(TASKS_LOCK_TIMEOUT=0 "$TASKS" new "Locked" --body "$body" 2>&1)"
-    check_contains "new explains how to remove a lock" "$out" "rmdir '$AITASKS_DIR/.new.lock'"
-    check "new does not remove the lock of another call" test -d "$AITASKS_DIR/.new.lock"
-    rmdir "$AITASKS_DIR/.new.lock"
+    check_contains "new explains how to remove a lock" "$out" "rm '$AITASKS_DIR/.new.lock'"
+    check "new does not remove the lock of another call" test -f "$AITASKS_DIR/.new.lock"
+    mv "$AITASKS_DIR/.new.lock" "$TMP/removed.lock"
     check "new works after the lock is removed" "$TASKS" new "Unlocked" --body "$body"
     check "new removes its lock" test ! -e "$AITASKS_DIR/.new.lock"
 

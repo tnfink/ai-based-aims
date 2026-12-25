@@ -36,7 +36,7 @@
 # Note for developers: the comment block above is printed by "help" (it ends at the
 # first non-comment line). Document every new command there.
 # The template for new tasks is defined in the function print_template below.
-# "new" holds a lock (a directory in aitasks/) while it takes the next ID and creates the file;
+# "new" holds a lock (the file .new.lock in aitasks/) while it takes the next ID and creates the file;
 # TASKS_LOCK_TIMEOUT sets how many seconds it waits for another call (used by the tests).
 # Keep this script compatible with Bash 3.2 (see doc/developerInfrastructure.md).
 
@@ -64,10 +64,10 @@ die() {
 
 # Temporary directory and lock of this call; removed at the exit, also after an interruption.
 WORK_DIR=""
-LOCK_DIR=""
+LOCK_FILE=""
 cleanup() {
     [ -z "$WORK_DIR" ] || rm -rf "$WORK_DIR"
-    [ -z "$LOCK_DIR" ] || rmdir "$LOCK_DIR" 2>/dev/null || true
+    [ -z "$LOCK_FILE" ] || rm -f "$LOCK_FILE"
 }
 trap cleanup EXIT
 trap 'exit 130' INT
@@ -492,19 +492,21 @@ render_task() {
     '
 }
 
-# lock: waits until no other call creates a task. mkdir is atomic on every system.
+# lock: waits until no other call creates a task. With noclobber, Bash creates the file only if
+# it does not exist, in one atomic step. Do not use mkdir for this: the mkdir of Ubuntu 26.04
+# (uutils) can succeed for two calls at the same moment.
 lock() {
-    local dir="$TASKS_DIR/.new.lock" tries=$((${TASKS_LOCK_TIMEOUT:-30} * 10))
-    until mkdir "$dir" 2>/dev/null; do
+    local file="$TASKS_DIR/.new.lock" tries=$((${TASKS_LOCK_TIMEOUT:-30} * 10))
+    until (set -C; : > "$file") 2>/dev/null; do
         if [ "$tries" -le 0 ]; then
-            [ -d "$dir" ] || die "cannot write to $TASKS_DIR"
+            [ -e "$file" ] || die "cannot write to $TASKS_DIR"
             die "another call of 'new' is creating a task. If none is running, it was" \
-                "interrupted; then remove its lock with: rmdir '$dir'"
+                "interrupted; then remove its lock with: rm '$file'"
         fi
         tries=$((tries - 1))
         sleep 0.1
     done
-    LOCK_DIR="$dir"
+    LOCK_FILE="$file"
 }
 
 # cmd_new SHORT_DESCRIPTION [--deps IDS] [--link URL] [--body FILE]
