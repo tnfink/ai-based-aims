@@ -30,10 +30,14 @@ integrated in the AIMS (user's wording, adapted to the project template of TASK-
   (TASK-0019) in place.
 - **Questions:** derive the questions from the placeholders of the document on the context of
   the organization (TASK-0019), e.g. the internal and external issues, whether climate change
-  is a relevant issue, the AI systems with their intended purpose and the organization's
-  roles for them, the interested parties and their requirements, which of these requirements
+  is a relevant issue, the interested parties and their requirements, which of these requirements
   the AIMS addresses, and the scope of the AIMS. Propose the list of questions to the user
   and let the user decide.
+  Offer examples of typical issues and interested parties in the setup task. Do not ask for
+  the AI systems: they are recorded in the register of AI systems (TASK-0025).
+- **Several lines:** extend the command `setup_aims.py set` so that it can also insert several
+  lines, e.g. the rows of a table, from a file; propose the form of the option to the user.
+  Every invalid content (e.g. an empty file or a placeholder) is an error and changes nothing.
 - **Changes of files** are made by `setup/scripts/setup_aims.py` where values are filled in,
   following `doc/architecture.md`, topic 4; use the command of TASK-0017 if it fits, and
   propose to the user which changes are made by the script.
@@ -55,6 +59,8 @@ integrated in the AIMS (user's wording, adapted to the project template of TASK-
       tasks are consecutive.
 - [ ] A test runs the script with fixed answers on a temporary copy of the
       repository and checks that the document contains the answers and no placeholder.
+- [ ] Tests check that `setup_aims.py set` inserts several lines from a file, and that invalid
+      content leads to a clear error without any change.
 - [ ] `tests/test_setup_aims.py` completes the new setup task, and `scripts/check.sh` passes
       afterwards in the states `in-setup` and `operational`.
 - [ ] `scripts/check.sh` passes.
