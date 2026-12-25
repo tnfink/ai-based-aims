@@ -24,20 +24,32 @@ Every organization that accepts the proposals would get these flaws in its polic
 
 - Correct the proposal for the retention period in `SETUP-03` to "3 years"; section 8 of the policy
   already covers legal and contractual requirements.
-- Check every placeholder of `policy/control-of-documented-information.md` and
-  `policy/context-of-the-organization.md` with its proposed answer: the sentence or table cell
-  must read correctly with it, including the punctuation.
-- State in `SETUP-04` which answers are complete sentences and which are parts of sentences, or
-  change the text around the placeholders so that no such rule is needed.
-- Out of scope: changing answers automatically by script.
+- Adapt the text around the placeholders and the instructions of the setup tasks, so that every
+  answer fits. The placeholders were read with their proposed answers during the review of this
+  task (2026-12-25), with this result:
+
+  | Placeholder | Finding | Change |
+  |---|---|---|
+  | `git_server`, `git_server_url`, `document_copies` | fit | none |
+  | `review_interval` | the cell of the overview table starts in lower case ("every 12 months, at the latest ..."), unlike the other cells | start the cell with fixed text, e.g. "Interval: " |
+  | `retention_period` | fits with "3 years" | only the proposal, see above |
+  | `organization_description`, `climate_change`, `scope_statement` | are complete sentences, but nothing says so | instruction in `SETUP-04`: complete sentences with a period at the end |
+  | `external_issues`, `internal_issues`, `interested_parties` | table rows; fit | instruction in `SETUP-04`: no period at the end of a cell |
+  | `scope_boundaries` | a list directly below a line of text is not shown as a list by every Markdown program | add an empty line before the placeholder in the policy |
+  | `scope_exclusions` | "none" fits without a period, exclusions with reasons are sentences | instruction in `SETUP-04`: "none", or complete sentences with a period at the end |
+
+- `SETUP-03` already says that its answers are parts of sentences without a period at the end; this
+  stays.
+- Out of scope: changing answers automatically by script; texts for an AIMS without a Git server
+  (TASK-0039).
 
 ## Acceptance criteria
 
-- [ ] The proposal for the retention period contains no condition that the policy already adds.
-- [ ] Every placeholder of both policies has been read with its proposed answer or, if there is
-      none, with an example, and the sentence or table cell is correct.
-- [ ] `SETUP-03` and `SETUP-04` make clear for every answer how it ends, or the text around the
-      placeholders makes this unnecessary.
+- [ ] The proposal for the retention period in `SETUP-03` is "3 years", without a condition.
+- [ ] The changes of the table above are made in both policies and in `SETUP-04`.
+- [ ] Both policies have been filled in with the proposed answers, or with an example where there
+      is none, in a temporary copy of the repository; every sentence, table cell and list with
+      an answer reads correctly, including the punctuation.
 - [ ] `scripts/check.sh` passes.
 
 ## History
