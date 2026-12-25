@@ -181,8 +181,10 @@ symbolic links on Windows).
   every new script or command, and run `scripts/test.sh` after every change to a script.
 - **Tasks:** a task file is the specification of the work. Create, review and implement tasks
   with the skills above. Handle tasks with `scripts/tasks.sh` (`scripts/tasks.sh help` shows
-  all commands): always create a task with `scripts/tasks.sh new "Short description"` (the
-  template is defined in the script), then fill in the remaining sections. The script reads
+  all commands): always create a complete task in one call with
+  `scripts/tasks.sh new "Short description" [--deps IDS] [--link URL] --body FILE`; `FILE` (or
+  `-` for standard input) contains the sections. The script assigns the ID and adds the title,
+  the header table and the History; never choose an ID or create a task file yourself. It reads
   the `ID`, `Status`, `Dependencies` and `Short description` rows of the header table, so keep
   their format intact (dependencies as a comma-separated list of task IDs, or `none`).
 - **Task status** is kept in the task file and is one of:

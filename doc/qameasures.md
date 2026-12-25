@@ -11,7 +11,7 @@ runs all local measurements at once (see `doc/buildAndTest.md`).
 |------|-----------------------------------------------|--------------------------------|--------------------|
 | QA-1 | Tests of the Bash scripts                     | `scripts/test.sh`              | Reliability, Maintainability |
 | QA-2 | Syntax and permissions of the scripts         | `scripts/check-consistency.sh` | Reliability |
-| QA-3 | Task files are readable                       | `scripts/check-consistency.sh` | Maintainability |
+| QA-3 | Task files are readable and well-formed (unique ID, equal in file name, header table and title; all sections; no template comments left) | `scripts/check-consistency.sh` | Maintainability |
 | QA-4 | Task dependencies exist and contain no cycle  | `scripts/check-consistency.sh` | Maintainability |
 | QA-5 | Skills are well-formed and registered         | `scripts/check-consistency.sh` | Compatibility, Interaction capability |
 | QA-6 | Links in Markdown files are valid             | `scripts/check-consistency.sh` | Reliability, Interaction capability |

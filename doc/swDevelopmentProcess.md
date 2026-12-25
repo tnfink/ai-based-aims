@@ -48,6 +48,8 @@ and not deleted.
 - The status is one of `open`, `in-work`, `waiting`, `done` and `aborted`.
 - Tasks are created and listed, and their status is changed, with `scripts/tasks.sh`
   (`scripts/tasks.sh help` shows all commands). The task template is defined in that script.
+  It creates a complete task in one call with a unique ID, or an empty template to be filled in
+  with an editor; `scripts/check-consistency.sh` checks that all task files are well-formed.
 
 ### Human task management (HP issue tracker)
 

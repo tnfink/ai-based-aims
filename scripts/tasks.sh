@@ -6,8 +6,22 @@
 #   scripts/tasks.sh list [-deps] [STATE]     List tasks (ID, status, short description),
 #                                             optionally only those with the given STATE;
 #                                             -deps also shows the dependencies of each task
-#   scripts/tasks.sh new SHORT_DESCRIPTION    Create a new task with the next free ID
-#                                             (TASK-0001, TASK-0002, ...) and status open
+#   scripts/tasks.sh new SHORT_DESCRIPTION [--deps IDS] [--link URL] --body FILE
+#                                             Create a complete task with the next free ID
+#                                             (TASK-0001, TASK-0002, ...) and status open.
+#                                             FILE (or - for standard input) contains the
+#                                             sections "## Motivation", "## Task description"
+#                                             and "## Acceptance criteria" (with at least one
+#                                             "- [ ] ..."), and optionally further sections;
+#                                             title, header table and History are added.
+#                                             IDS: tasks that must be done first, e.g.
+#                                             TASK-0002,TASK-0005; URL: an external task
+#                                             (default of both: none)
+#   scripts/tasks.sh new SHORT_DESCRIPTION    Create an empty template to be filled in with an
+#                                             editor; the checks fail until this is done
+#   scripts/tasks.sh check                    Check that all task files are well-formed: unique
+#                                             ID, equal in file name, header table and title;
+#                                             all sections; no template comments left
 #   scripts/tasks.sh status ID STATE [COMMENT]
 #                                             Set the status of task ID (e.g. TASK-0003) and
 #                                             add a row to its History; COMMENT is required
@@ -22,6 +36,8 @@
 # Note for developers: the comment block above is printed by "help" (it ends at the
 # first non-comment line). Document every new command there.
 # The template for new tasks is defined in the function print_template below.
+# "new" holds a lock (a directory in aitasks/) while it takes the next ID and creates the file;
+# TASKS_LOCK_TIMEOUT sets how many seconds it waits for another call (used by the tests).
 # Keep this script compatible with Bash 3.2 (see doc/developerInfrastructure.md).
 
 set -euo pipefail
@@ -45,6 +61,17 @@ die() {
     echo "Error: $*" >&2
     exit 1
 }
+
+# Temporary directory and lock of this call; removed at the exit, also after an interruption.
+WORK_DIR=""
+LOCK_DIR=""
+cleanup() {
+    [ -z "$WORK_DIR" ] || rm -rf "$WORK_DIR"
+    [ -z "$LOCK_DIR" ] || rmdir "$LOCK_DIR" 2>/dev/null || true
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' HUP TERM
 
 is_valid_state() {
     local state
@@ -300,25 +327,144 @@ print_template() {
 TEMPLATE
 }
 
-cmd_new() {
-    local description="$1"
-    description="$(echo "$description" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
-    [ -n "$description" ] || die "SHORT_DESCRIPTION must not be empty"
-    case "$description" in
-        *'|'*) die "SHORT_DESCRIPTION must not contain '|'" ;;
+# template_comments: prints the texts that identify the comments of the template which must be
+# replaced: every one-line comment and the first text line of every longer comment, without
+# the comments that stay in a task file (Status row and History).
+template_comments() {
+    print_template | awk '
+        /^\| \*\*Status\*\*/ || /^<!-- All status changes/ { next }
+        in_comment { sub(/^[ \t]+/, ""); print; in_comment = 0; next }
+        /^<!--$/   { in_comment = 1; next }
+        (pos = index($0, "<!--")) > 0 {
+            text = substr($0, pos)
+            print substr(text, 1, index(text, "-->") + 2)
+        }'
+}
+
+# file_problems FILE: prints what is not well-formed in one task file, one problem per line.
+# Lines in code blocks are neither sections nor comments.
+file_problems() {
+    NAME="$(basename "$1")" COMMENTS="$(template_comments)" awk -F'|' '
+        BEGIN {
+            name = ENVIRON["NAME"]
+            file_id = match(name, /^TASK-[0-9]+/) ? substr(name, 1, RLENGTH) : ""
+            if (file_id == "") print name ": the file name does not start with a task ID"
+            comments = split(ENVIRON["COMMENTS"], comment, "\n")
+            sections = split("Motivation,Task description,Acceptance criteria,History", section, ",")
+        }
+        { sub(/\r$/, "") }
+        FNR == 1 && match($0, /^# TASK-[0-9]+:/) { title_id = substr($0, 3, RLENGTH - 3) }
+        /^[ \t]*(```|~~~)/ { code = !code; next }
+        code { next }
+        /^## / { heading = substr($0, 4); sub(/[ \t]+$/, "", heading); found[heading] = 1 }
+        heading == "" && id == "" {
+            key = $2; gsub(/^[ \t]+|[ \t]+$/, "", key)
+            if (key == "**ID**") { id = $3; gsub(/^[ \t]+|[ \t]+$/, "", id) }
+        }
+        {
+            for (i = 1; i <= comments; i++)
+                if (index($0, comment[i])) print name ":" FNR ": template comment not replaced"
+        }
+        END {
+            if (id == "") print name ": no ID in the header table"
+            else if (file_id != "" && id != file_id)
+                print name ": the ID " id " does not match the file name"
+            if (title_id == "") print name ": the title does not start with a task ID"
+            else if (id != "" && title_id != id)
+                print name ": the ID " title_id " of the title does not match the ID " id
+            for (i = 1; i <= sections; i++)
+                if (!(section[i] in found)) print name ": missing section \"" section[i] "\""
+        }' "$1"
+}
+
+# task_ids: prints the ID and the file name of every task file, tab-separated.
+task_ids() {
+    local file
+    while IFS= read -r file; do
+        [ -n "$file" ] || continue
+        printf '%s\t%s\n' "$(get_field "$file" "ID")" "$(basename "$file")"
+    done <<EOF
+$(task_files)
+EOF
+}
+
+# cmd_check: prints the problems of all task files; fails if there are any.
+cmd_check() {
+    local file problems
+    problems="$(
+        while IFS= read -r file; do
+            [ -n "$file" ] || continue
+            file_problems "$file"
+        done <<EOF
+$(task_files)
+EOF
+        task_ids | awk -F'\t' '
+            $1 != "" { files[$1] = files[$1] (count[$1]++ ? ", " : "") $2 }
+            END { for (id in files) if (count[id] > 1) print "duplicate ID " id ": " files[id] }
+        ' | sort
+    )"
+    [ -z "$problems" ] || { printf '%s\n' "$problems"; return 1; }
+}
+
+# body_problems FILE: prints why the sections in FILE cannot be the body of a new task.
+# Missing sections are found by file_problems.
+body_problems() {
+    awk '
+        /^[ \t]*(```|~~~)/ { code = !code; if (heading != "") text[heading] = 1; next }
+        !code && /^## / { heading = substr($0, 4); sub(/[ \t]+$/, "", heading); seen[heading]++; next }
+        /[^ \t]/ {
+            if (heading == "") { if (!before++) print "text before the first section (\"## ...\")" }
+            else text[heading] = 1
+        }
+        !code && heading == "Acceptance criteria" && /^- \[ \] *[^ \t]/ { criteria++ }
+        END {
+            if (code) print "a code block is not closed"
+            if ("History" in seen) print "the section \"History\" is added by the script"
+            for (h in seen) {
+                if (seen[h] > 1) print "section \"" h "\" exists more than once"
+                if (!(h in text)) print "section \"" h "\" is empty"
+            }
+            if (("Acceptance criteria" in seen) && !criteria)
+                print "no acceptance criterion (\"- [ ] ...\")"
+        }' "$1"
+}
+
+# check_value NAME VALUE: the value must fit into a cell of the header table.
+check_value() {
+    case "$2" in
+        "") die "$1 must not be empty" ;;
+        *'|'*) die "$1 must not contain '|'" ;;
+        *$'\n'*|*$'\r'*) die "$1 must not contain line breaks" ;;
     esac
+}
 
-    mkdir -p "$TASKS_DIR"
-    local id slug file timestamp
-    id="$(next_id)"
-    slug="$(slugify "$description")"
-    file="$TASKS_DIR/$id${slug:+-$slug}.md"
-    [ -e "$file" ] && die "file already exists: $file"
-    timestamp="$(date +%Y-%m-%dT%H:%M%z)"
+trim() {
+    printf '%s\n' "$1" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//'
+}
 
-    # Values are passed via the environment and replaced literally (no regex, so
-    # characters like "&" or "\" in the description are kept as they are).
-    print_template | ID="$id" DESCRIPTION="$description" TIMESTAMP="$timestamp" awk '
+# resolve_deps IDS: prints the comma-separated IDs in the form "TASK-0002, TASK-0005".
+resolve_deps() {
+    local rest="$1," item file result=""
+    if [ "$1" = "none" ]; then
+        echo "none"
+        return
+    fi
+    while [ -n "$rest" ]; do
+        item="$(trim "${rest%%,*}")"
+        rest="${rest#*,}"
+        file="$(find_task "$item")" || exit 1
+        result="$result${result:+, }$(get_field "$file" "ID")"
+    done
+    echo "$result"
+}
+
+# render_task ID DESCRIPTION [DEPENDENCIES LINK BODY_FILE]: prints a new task file. Without
+# BODY_FILE it is the template, otherwise a complete task.
+# Values are passed via the environment and replaced literally (no regex, so
+# characters like "&" or "\" in the description are kept as they are).
+render_task() {
+    print_template | ID="$1" DESCRIPTION="$2" DEPS="${3:-}" LINK="${4:-}" BODY="${5:-}" \
+        TIMESTAMP="$(date +%Y-%m-%dT%H:%M%z)" awk '
         function replace(line, placeholder, value,    out, pos) {
             out = ""
             while ((pos = index(line, placeholder)) > 0) {
@@ -327,15 +473,101 @@ cmd_new() {
             }
             return out line
         }
+        BEGIN { body = ENVIRON["BODY"] }
+        body != "" && /^\| \*\*External link\*\*/ { print "| **External link** | " ENVIRON["LINK"] " |"; next }
+        body != "" && /^\| \*\*Dependencies\*\*/  { print "| **Dependencies**  | " ENVIRON["DEPS"] " |"; next }
+        body != "" && /^## Motivation/ {
+            while ((getline line < body) > 0) print line
+            print ""
+            skip = 1
+        }
+        /^## History/ { skip = 0 }
+        skip { next }
         {
             line = replace($0, "{{ID}}", ENVIRON["ID"])
             line = replace(line, "{{DESCRIPTION}}", ENVIRON["DESCRIPTION"])
             line = replace(line, "{{TIMESTAMP}}", ENVIRON["TIMESTAMP"])
             print line
         }
-    ' > "$file"
+    '
+}
+
+# lock: waits until no other call creates a task. mkdir is atomic on every system.
+lock() {
+    local dir="$TASKS_DIR/.new.lock" tries=$((${TASKS_LOCK_TIMEOUT:-30} * 10))
+    until mkdir "$dir" 2>/dev/null; do
+        if [ "$tries" -le 0 ]; then
+            [ -d "$dir" ] || die "cannot write to $TASKS_DIR"
+            die "another call of 'new' is creating a task. If none is running, it was" \
+                "interrupted; then remove its lock with: rmdir '$dir'"
+        fi
+        tries=$((tries - 1))
+        sleep 0.1
+    done
+    LOCK_DIR="$dir"
+}
+
+# cmd_new SHORT_DESCRIPTION [--deps IDS] [--link URL] [--body FILE]
+cmd_new() {
+    local usage="usage: tasks.sh new SHORT_DESCRIPTION [--deps IDS] [--link URL] [--body FILE]"
+    local description="" deps="" link="" body="" has_description=false
+    while [ $# -gt 0 ]; do
+        case "$1" in
+            --deps|--link|--body)
+                [ $# -ge 2 ] || die "$1 needs a value ($usage)"
+                check_value "$1" "$2"
+                case "$1" in
+                    --deps) deps="$2" ;;
+                    --link) link="$2" ;;
+                    --body) body="$2" ;;
+                esac
+                shift 2
+                ;;
+            -*) die "unknown option '$1' ($usage)" ;;
+            *)
+                ! $has_description || die "$usage (quote SHORT_DESCRIPTION if it contains spaces)"
+                has_description=true
+                description="$(trim "$1")"
+                shift
+                ;;
+        esac
+    done
+    $has_description || die "$usage"
+    check_value SHORT_DESCRIPTION "$description"
+    [ -n "$body" ] || [ -z "$deps$link" ] || die "--deps and --link need --body"
+
+    # Everything is checked before the lock, with a placeholder instead of the ID.
+    local id slug file problems body_file=""
+    WORK_DIR="$(mktemp -d)"
+    if [ -n "$body" ]; then
+        deps="$(resolve_deps "${deps:-none}")" || exit 1
+        [ "$body" = "-" ] || [ -f "$body" ] || die "file not found: $body"
+        body_file="$WORK_DIR/body"
+        # Without carriage returns and without empty lines at the beginning and the end.
+        { if [ "$body" = "-" ]; then cat; else cat "$body"; fi; } | awk '
+            { sub(/\r$/, "") }
+            /^[ \t]*$/ { if (started) empty = empty "\n"; next }
+            { printf "%s%s\n", empty, $0; empty = ""; started = 1 }' > "$body_file"
+        render_task TASK-0000 "$description" "$deps" "${link:-none}" "$body_file" \
+            > "$WORK_DIR/TASK-0000.md"
+        problems="$(body_problems "$body_file"; file_problems "$WORK_DIR/TASK-0000.md" \
+            | sed 's/^TASK-0000\.md:[0-9: ]*//')"
+        [ -z "$problems" ] || die "no task was created:
+$(printf '%s\n' "$problems" | sort -u | sed 's/^/  /')"
+    fi
+
+    mkdir -p "$TASKS_DIR"
+    slug="$(slugify "$description")"
+    lock
+    id="$(next_id)"
+    file="$TASKS_DIR/$id${slug:+-$slug}.md"
+    render_task "$id" "$description" "$deps" "${link:-none}" "$body_file" > "$WORK_DIR/new"
+    # noclobber: never overwrite a file, even if something else just created it.
+    (set -C; : > "$file") 2>/dev/null || die "cannot create $file (does it already exist?)"
+    cat "$WORK_DIR/new" > "$file" || { rm -f "$file"; die "cannot write $file"; }
 
     echo "Created $id: $file"
+    [ -n "$body" ] || echo "Note: fill in the template; scripts/check.sh fails until then."
 }
 
 main() {
@@ -346,8 +578,11 @@ main() {
             cmd_list "$@"
             ;;
         new)
-            [ $# -eq 1 ] || die "usage: tasks.sh new SHORT_DESCRIPTION (quote it if it contains spaces)"
-            cmd_new "$1"
+            cmd_new "$@"
+            ;;
+        check)
+            [ $# -eq 0 ] || die "usage: tasks.sh check"
+            cmd_check
             ;;
         status)
             [ $# -ge 2 ] && [ $# -le 3 ] \

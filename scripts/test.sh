@@ -156,6 +156,119 @@ test_tasks() {
     unset AITASKS_DIR
 }
 
+# task_body: prints the sections of a complete task.
+task_body() {
+    printf '## Motivation\n\nWhy & \\1 "how".\n\n## Task description\n\nDo it.\n\n'
+    printf '## Acceptance criteria\n\n- [ ] It works.\n'
+}
+
+# refuse DESCRIPTION MESSAGE BODY ARGUMENTS...: "tasks.sh new" with BODY as standard input
+# must fail and print MESSAGE.
+refuse() {
+    local description="$1" message="$2" text="$3" out
+    shift 3
+    CHECKS=$((CHECKS + 1))
+    if out="$(printf '%s\n' "$text" | "$TASKS" new "$@" 2>&1)"; then
+        fail "new accepts $description"
+    fi
+    check_contains "new explains $description" "$out" "$message"
+}
+
+test_new_task() {
+    local out file body="$TMP/body.md" expected before i
+
+    # The empty template
+    export AITASKS_DIR="$TMP/template task"
+    out="$("$TASKS" new "First")"
+    check_contains "new without --body notes that the template must be filled in" "$out" \
+        "Note: fill in the template"
+    check_fails "tasks.sh check fails on an empty template" "$TASKS" check
+
+    # A complete task in one call
+    export AITASKS_DIR="$TMP/new tasks"
+    task_body | "$TASKS" new "First" --body - >/dev/null
+    task_body > "$body"
+    out="$("$TASKS" new "Second" --deps 1 --link https://example.com/browse/P-1 --body "$body")"
+    file="$AITASKS_DIR/TASK-0002-second.md"
+    check_equal "new with --body prints only the created task" "Created TASK-0002: $file" "$out"
+    check_equal "new sets the dependencies" "TASK-0001" "$(field "$file" Dependencies)"
+    check_equal "new sets the external link" "https://example.com/browse/P-1" \
+        "$(field "$file" "External link")"
+    expected="$(task_body)"
+    check_equal "new copies the sections unchanged" "$expected" \
+        "$(sed -n '/^## Motivation/,/^## History/p' "$file" | sed '$d')"
+    check_contains "new adds the creation to the history" "$(tail -1 "$file")" "| open   | Task created"
+    { printf '\n'; task_body; printf '\n## Results\n\n```\n## History\n```\n\n'; } \
+        | awk '{ printf "%s\r\n", $0 }' \
+        | "$TASKS" new --body - --deps "TASK-0001, TASK-0002" "Third" >/dev/null
+    file="$AITASKS_DIR/TASK-0003-third.md"
+    check_equal "new accepts several dependencies" "TASK-0001, TASK-0002" "$(field "$file" Dependencies)"
+    check_equal "new uses none without --link" "none" "$(field "$file" "External link")"
+    check_equal "new uses none without --deps" "none" \
+        "$(field "$AITASKS_DIR/TASK-0001-first.md" Dependencies)"
+    check_contains "new accepts further sections" "$(cat "$file")" "## Results"
+    check_equal "new removes carriage returns" "0" "$(tr -cd '\r' < "$file" | wc -c | tr -d ' ')"
+    check "tasks.sh check passes on the created tasks" "$TASKS" check
+    "$TASKS" status 3 in-work >/dev/null
+    check_contains "status works on a created task" "$(tail -1 "$file")" "| in-work |"
+
+    # Invalid input creates no file
+    before="$(ls -A "$AITASKS_DIR")"
+    for i in "Motivation" "Task description" "Acceptance criteria"; do
+        refuse "a missing section $i" "missing section \"$i\"" \
+            "$(task_body | sed "s/^## $i/## Other/")" "Bad" --body -
+    done
+    refuse "an empty section" 'section "Task description" is empty' \
+        "$(task_body | sed '/^Do it/d')" "Bad" --body -
+    refuse "a duplicate section" "exists more than once" "$(task_body; task_body)" "Bad" --body -
+    refuse "a missing criterion" "no acceptance criterion" \
+        "$(task_body | sed 's/^- \[ \]/-/')" "Bad" --body -
+    refuse "a section History" "is added by the script" \
+        "$(task_body; printf '\n## History\n\nx\n')" "Bad" --body -
+    refuse "text before the sections" "text before the first section" \
+        "$(echo "# Title"; task_body)" "Bad" --body -
+    refuse "an open code block" "code block is not closed" "$(task_body; echo '```')" "Bad" --body -
+    refuse "a template comment" "template comment not replaced" \
+        "$(task_body; echo '- [ ] <!-- e.g. Command Y prints Z for input W -->')" "Bad" --body -
+    refuse "an empty body" "missing section" "" "Bad" --body -
+    refuse "an unknown dependency" "task TASK-0099 not found" "$expected" "Bad" --deps 1,99 --body -
+    refuse "an invalid dependency" "invalid task ID" "$expected" "Bad" --deps First --body -
+    refuse "'|' in the link" "must not contain '|'" "$expected" "Bad" --link "a|b" --body -
+    refuse "'|' in the description" "must not contain '|'" "$expected" "a | b" --body -
+    refuse "a line break in the description" "must not contain line breaks" "$expected" \
+        "$(printf 'a\nb')" --body -
+    refuse "a missing file" "file not found" "" "Bad" --body "$TMP/missing.md"
+    refuse "--deps without --body" "need --body" "" "Bad" --deps 1
+    refuse "an option without a value" "needs a value" "" "Bad" --body
+    refuse "an unknown option" "unknown option" "" "Bad" --foo
+    refuse "a missing description" "usage:" "$expected" --body -
+    check_equal "new creates no file for invalid input" "$before" "$(ls -A "$AITASKS_DIR")"
+
+    # Calls at the same moment
+    before="$(cat "$AITASKS_DIR"/*.md | cksum)"
+    for i in 1 2 3 4 5 6 7 8; do
+        "$TASKS" new "Parallel $i" --body "$body" >"$TMP/parallel-$i" 2>&1 &
+    done
+    wait
+    check_equal "every parallel call creates its own task with a unique ID" \
+        "$(for i in 04 05 06 07 08 09 10 11; do echo "TASK-00$i"; done)" \
+        "$(ls "$AITASKS_DIR" | sed -n 's/^\(TASK-[0-9]*\)-parallel-[1-8]\.md$/\1/p' | sort)"
+    check "the tasks of parallel calls are well-formed" "$TASKS" check
+    check_equal "parallel calls change no existing file" "$before" \
+        "$(cat "$AITASKS_DIR"/TASK-000[123]-*.md | cksum)"
+
+    # A lock left by an interrupted call
+    mkdir "$AITASKS_DIR/.new.lock"
+    out="$(TASKS_LOCK_TIMEOUT=0 "$TASKS" new "Locked" --body "$body" 2>&1)"
+    check_contains "new explains how to remove a lock" "$out" "rmdir '$AITASKS_DIR/.new.lock'"
+    check "new does not remove the lock of another call" test -d "$AITASKS_DIR/.new.lock"
+    rmdir "$AITASKS_DIR/.new.lock"
+    check "new works after the lock is removed" "$TASKS" new "Unlocked" --body "$body"
+    check "new removes its lock" test ! -e "$AITASKS_DIR/.new.lock"
+
+    unset AITASKS_DIR
+}
+
 # ---------------------------------------------------------------------------
 # check-consistency.sh
 # ---------------------------------------------------------------------------
@@ -171,9 +284,8 @@ make_check_repo() {
     printf '# AGENTS.md\n\n| Skill | Use |\n|---|---|\n| `demo` | demo |\n' > "$dir/AGENTS.md"
     echo "# Doc" > "$dir/doc/a.md"
     echo "See [a](doc/a.md) and [web](https://example.com)." > "$dir/README.md"
-    "$dir/scripts/tasks.sh" new "First" >/dev/null
-    "$dir/scripts/tasks.sh" new "Second" >/dev/null
-    set_deps "$dir/aitasks/TASK-0002-second.md" "TASK-0001"
+    task_body | "$dir/scripts/tasks.sh" new "First" --body - >/dev/null
+    task_body | "$dir/scripts/tasks.sh" new "Second" --deps TASK-0001 --body - >/dev/null
 }
 
 # set_deps FILE DEPENDENCIES: sets the Dependencies row of a task file.
@@ -212,6 +324,34 @@ test_check() {
     out="$("$repo/scripts/check-consistency.sh")"
     check_contains "check finds a dependency cycle" "$out" "cycle: TASK-0001 -> TASK-0002 -> TASK-0001"
     check_contains "a cycle fails only QA-4" "$out" "OK    QA-3"
+
+    repo="$TMP/check-tasks"
+    make_check_repo "$repo"
+    cp "$repo/aitasks/TASK-0002-second.md" "$repo/aitasks/TASK-0002-other.md"
+    out="$("$repo/scripts/check-consistency.sh")"
+    check_fails "check fails on a duplicate task ID" "$repo/scripts/check-consistency.sh"
+    check_contains "check finds a duplicate task ID" "$out" \
+        "duplicate ID TASK-0002: TASK-0002-other.md, TASK-0002-second.md"
+    mv "$repo/aitasks/TASK-0002-other.md" "$repo/aitasks/TASK-0003-other.md"
+    out="$("$repo/scripts/check-consistency.sh")"
+    check_contains "check finds an ID that does not match the file name" "$out" \
+        "TASK-0003-other.md: the ID TASK-0002 does not match the file name"
+    sed -e 's/^| \*\*ID\*\*.*/| **ID**            | TASK-0003 |/' -e '/^## Motivation/d' \
+        "$repo/aitasks/TASK-0002-second.md" > "$repo/aitasks/TASK-0003-other.md"
+    out="$("$repo/scripts/check-consistency.sh")"
+    check_contains "check finds an ID that does not match the title" "$out" \
+        "the ID TASK-0002 of the title does not match the ID TASK-0003"
+    check_contains "check finds a missing section" "$out" \
+        'TASK-0003-other.md: missing section "Motivation"'
+
+    repo="$TMP/check-template"
+    make_check_repo "$repo"
+    "$repo/scripts/tasks.sh" new "Template" >/dev/null
+    out="$("$repo/scripts/check-consistency.sh")"
+    check_contains "check reports template comments in QA-3" "$out" "FAIL  QA-3"
+    check_equal "check finds every template comment" "8" \
+        "$(printf '%s\n' "$out" | grep -c 'template comment not replaced')"
+    check_contains "template comments fail only QA-3" "$out" "OK    QA-4"
 
     repo="$TMP/check-skills"
     make_check_repo "$repo"
@@ -276,6 +416,7 @@ test_check_all() {
 # ---------------------------------------------------------------------------
 
 test_tasks
+test_new_task
 test_check
 test_check_all
 

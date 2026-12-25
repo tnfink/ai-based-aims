@@ -8,7 +8,9 @@
 #
 # Checks (the IDs are those of the skill perform-qa-measurements):
 #   QA-2  Every scripts/*.sh has valid Bash syntax and is executable.
-#   QA-3  scripts/tasks.sh list -deps reads every task file in aitasks/.
+#   QA-3  scripts/tasks.sh list -deps reads every task file in aitasks/, and scripts/tasks.sh check
+#         finds them well-formed: unique ID, equal in file name, header table and title; all
+#         sections; no template comments left.
 #   QA-4  Every task dependency names an existing task; the dependencies contain no cycle.
 #   QA-5  Every skills/*/SKILL.md has a "name" equal to its directory and a "description",
 #         every skill is listed in the skills table of AGENTS.md, and .claude/skills
@@ -67,19 +69,21 @@ check_scripts() {
     report QA-2 "Syntax and permissions of the scripts" "$out"
 }
 
-# QA-3: task files are readable
+# QA-3: task files are readable and well-formed
 check_task_files() {
     local out listed files
     if ! out="$(scripts/tasks.sh list -deps 2>&1)"; then
-        report QA-3 "Task files are readable" "$out"
+        report QA-3 "Task files are well-formed" "$out"
         return
     fi
     listed=$(($(printf '%s\n' "$out" | wc -l) - 1))
     files=$(find aitasks -maxdepth 1 -name '*.md' 2>/dev/null | wc -l)
     if [ "$listed" -ne "$files" ]; then
-        report QA-3 "Task files are readable" "$files task files, but $listed tasks listed"
+        report QA-3 "Task files are well-formed" "$files task files, but $listed tasks listed"
+    elif out="$(scripts/tasks.sh check 2>&1)"; then
+        report QA-3 "Task files are well-formed" ""
     else
-        report QA-3 "Task files are readable" ""
+        report QA-3 "Task files are well-formed" "$out"
     fi
 }
 
