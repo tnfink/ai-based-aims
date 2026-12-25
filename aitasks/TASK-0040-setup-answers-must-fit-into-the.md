@@ -4,7 +4,7 @@
 |-------------------|---------------------------------------------------------------|
 | **ID**            | TASK-0040 |
 | **Short description** | Setup answers must fit into the sentences of the documents |
-| **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
+| **Status**        | done <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
 | **Dependencies**  | TASK-0017, TASK-0020 |
 
@@ -45,12 +45,12 @@ Every organization that accepts the proposals would get these flaws in its polic
 
 ## Acceptance criteria
 
-- [ ] The proposal for the retention period in `SETUP-03` is "3 years", without a condition.
-- [ ] The changes of the table above are made in both policies and in `SETUP-04`.
-- [ ] Both policies have been filled in with the proposed answers, or with an example where there
+- [x] The proposal for the retention period in `SETUP-03` is "3 years", without a condition.
+- [x] The changes of the table above are made in both policies and in `SETUP-04`.
+- [x] Both policies have been filled in with the proposed answers, or with an example where there
       is none, in a temporary copy of the repository; every sentence, table cell and list with
       an answer reads correctly, including the punctuation.
-- [ ] `scripts/check.sh` passes.
+- [x] `scripts/check.sh` passes.
 
 ## History
 
@@ -59,3 +59,5 @@ Every organization that accepts the proposals would get these flaws in its polic
 | Timestamp                | Status | Comment       |
 |--------------------------|--------|---------------|
 | 2026-12-25T14:08+0100 | open   | Task created  |
+| 2026-12-25T17:13+0100 | in-work | Implementation started |
+| 2026-12-25T17:14+0100 | done | All acceptance criteria and the Definition of Done are fulfilled |

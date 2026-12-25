@@ -21,7 +21,7 @@ organization, like every other document.
 2. How often are the documents reviewed?
    *Proposal:* every 12 months
 3. How long are records kept if nothing else is defined?
-   *Proposal:* 3 years; longer if legal or contractual requirements demand it.
+   *Proposal:* 3 years
 4. How do people without access to the Git server get the documents they need?
    *Proposal:* PDF export on request from the AI Officer
 

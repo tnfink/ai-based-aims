@@ -27,7 +27,7 @@ changes its row in this table.
 | Meta information | In the front matter of every document | [3](#3-identification-and-meta-information) |
 | Changes | By pull request; minor changes and changes of documents that need no approval directly on the main branch | [4](#4-creating-and-changing-documents) |
 | Approval | By a person in one of the roles in `approvers`, on the Git server | [5](#5-review-and-approval) |
-| Review | TO-BE-SET(review_interval), at the latest on the date in `next_review` | [5](#5-review-and-approval) |
+| Review | Interval: TO-BE-SET(review_interval), at the latest on the date in `next_review` | [5](#5-review-and-approval) |
 | People without access to the Git server | TO-BE-SET(document_copies) | [6](#6-availability-and-distribution) |
 | Retention of records | TO-BE-SET(retention_period), if nothing else is defined | [8](#8-retention-and-disposal) |
 

@@ -70,6 +70,7 @@ apply.
 **Scope statement:** TO-BE-SET(scope_statement)
 
 **Boundaries** (e.g. organizational units, locations, activities and AI systems):
+
 TO-BE-SET(scope_boundaries)
 
 **Exclusions** with reasons: TO-BE-SET(scope_exclusions)

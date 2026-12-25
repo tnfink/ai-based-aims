@@ -56,6 +56,14 @@ contain no header; write `|` within a cell as `\|`:
 | <interested party> | <relevant requirements> | <yes, or no with a reason> |
 ```
 
+Write the answers so that they fit into the document:
+
+- **Description of the organization, climate change and scope statement:** complete sentences
+  with a period at the end.
+- **Table rows:** no period at the end of a cell.
+- **Boundaries:** a list with one line per boundary (`- <boundary>`).
+- **Exclusions:** `none` without a period, or complete sentences with a period at the end.
+
 Fill in the confirmed answers; `--file` is needed for the tables and for several lines:
 
 ```bash
