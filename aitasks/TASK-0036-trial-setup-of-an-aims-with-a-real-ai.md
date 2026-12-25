@@ -4,7 +4,7 @@
 |-------------------|---------------------------------------------------------------|
 | **ID**            | TASK-0036 |
 | **Short description** | Trial setup of an AIMS with a real AI assistant |
-| **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
+| **Status**        | done <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
 | **Dependencies**  | TASK-0017, TASK-0020, TASK-0032 |
 
@@ -97,35 +97,48 @@ own (skill `add-task`) or is added to an existing open task.
 
 ## Acceptance criteria
 
-- [ ] The user has carried out the trial setup up to the state `operational`, or the reason why
+- [x] The user has carried out the trial setup up to the state `operational`, or the reason why
       it could not be finished is recorded.
-- [ ] The AI assistant has examined the trial AIMS as described above, and its findings are
+- [x] The AI assistant has examined the trial AIMS as described above, and its findings are
       recorded.
-- [ ] The section "Results and conclusions" contains the conditions of the trial, an answer to
+- [x] The section "Results and conclusions" contains the conditions of the trial, an answer to
       every point of "What to observe", and the conclusions; the user has confirmed them.
-- [ ] Every finding that needs a change names the task that covers it in the column
+- [x] Every finding that needs a change names the task that covers it in the column
       "Follow-up task".
-- [ ] The recorded results contain no confidential or personal information.
+- [x] The recorded results contain no confidential or personal information.
 
 ## Results and conclusions
 
-*To be filled in after the trial.*
+*From the examination of the trial AIMS by the AI assistant and the report of the user; confirmed by
+the user on 2026-12-25.*
 
-**Conditions:** date, commit of the template, AI assistant and model, operating system
+**Conditions:** 2026-12-25; template at `b6b898a` (concluded from the time of the clone, the files
+compared are identical); Claude Code with Claude Opus 5.6 (according to the commits); macOS;
+Python 3.15.3
 
 **Observations**
 
 | Topic | Observation | Rating (good, improve, error) | Follow-up task |
 |-------|-------------|-------------------------------|----------------|
-| Initialization | | | |
-| Order and rounds | | | |
-| Questions and proposals | | | |
-| Interruption | | | |
-| Confirmation and commits | | | |
-| Result | | | |
-| Effort | | | |
+| Overall | User: "Everything went well." The state is `operational`, no placeholder and no reference to `setup/` is left, nothing is uncommitted, and all parts of `scripts/check.sh` pass in a copy of the AIMS | good | none |
+| Initialization | One initial commit, no remote; no problems reported | good | none |
+| Order and rounds | All setup tasks were done in the intended order; the AI asked `SETUP-04` in three rounds (user) | good | none |
+| Questions and proposals | The issues, interested parties and scope match the organization, e.g. high-risk use for job applications, dependence on suppliers, small data team. The AI marked its proposals as such (user) | good | none |
+| No Git server | The user answered that there is no Git server. The setup does not provide for this answer. The AI adapted the policy, `AGENTS.md` and three documents in `doc/` consistently by hand: approvals are recorded in merge commits, backups and access control of the notebook are described. Every AI would have to work this out anew, and no test covers it | improve | TASK-0039 |
+| AI systems | The user already listed the AI systems during the setup, but they could not be recorded as entries, because the template has no register of AI systems yet (user) | improve | TASK-0025 |
+| Interruption | Not tried: the user did not interrupt the setup | not tested | none |
+| Confirmation and commits | One commit per setup task and one for the end of the setup, with the intended messages; confirmations cannot be seen in the files | good | none |
+| Result: documents | Complete and consistent with each other. Small flaws in the text: the retention period reads "3 years; longer if legal or contractual requirements demand it, if nothing else is defined", because the proposal in `SETUP-03` contains a condition that the policy adds as well; the scope statement ends without a period | improve | TASK-0040 |
+| Result: facts | Three facts differ from the profile: no Git server, all AI systems are bought, no existing management system. These were the answers of the user, so the AI recorded them as given | good | none |
+| Effort | About 13 minutes from the initialization (13:43) to the last commit (13:57), of which about 6 for `SETUP-04` | good | none |
 
 **Conclusions**
+
+- The setup works from the initialization to the state `operational` with a real AI assistant.
+- An AIMS without a Git server is a realistic case that the setup should support (TASK-0039).
+- The proposals in the setup tasks must fit into the sentences and tables they are inserted
+  into (TASK-0040).
+- Continuing an interrupted setup in a new session has not been tried with a real AI assistant.
 
 ## History
 
@@ -134,3 +147,6 @@ own (skill `add-task`) or is added to an existing open task.
 | Timestamp                | Status | Comment       |
 |--------------------------|--------|---------------|
 | 2026-12-25T13:24+0100 | open   | Task created  |
+| 2026-12-25T13:38+0100 | in-work | Implementation started |
+| 2026-12-25T13:38+0100 | waiting | Waiting for the user's trial setup and observations |
+| 2026-12-25T14:08+0100 | done | All acceptance criteria and the Definition of Done are fulfilled |

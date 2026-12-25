@@ -6,7 +6,7 @@
 | **Short description** | Register of AI systems in the AIMS template |
 | **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
-| **Dependencies**  | TASK-0019, TASK-0022, TASK-0024, TASK-0030 |
+| **Dependencies**  | TASK-0019, TASK-0020, TASK-0022, TASK-0024, TASK-0030, TASK-0032 |
 
 ## Motivation
 
@@ -85,6 +85,22 @@ directory of the repository (moved there by TASK-0030); all paths below are rela
   "AI systems" of the document of TASK-0019 by a link to the generated overview. The overview
   therefore also shows the intended purpose and the organization's roles for every AI system
   (chapter 4.1); these roles are roles of the role catalog (TASK-0019).
+- **Setup** (user decision, 2026-12-25, from the trial setup of TASK-0036): the user already lists
+  the AI systems of the organization during the setup, but they could not be recorded without a
+  register. Adapt the setup, so that it already creates the entries of the AI systems in the
+  register:
+  - It takes over the AI systems the user has named in `SETUP-04` (context of the organization),
+    asks whether the list is complete, and asks only for the information that is still missing.
+    An organization without AI systems can answer "none"; the register then stays empty.
+  - The entries are created with the same AIMS script as in the skill. It must work in the state
+    `in-setup`, too. Information that the user does not know yet may stay open, but the entry
+    must not contain a `TO-BE-SET(...)` placeholder, because the setup could not be finished
+    otherwise; propose to the user which fields are required during the setup.
+  - Propose to the user where the setup asks for it, e.g. in a setup task of its own directly
+    after `SETUP-04` (renumber the later ones, `setup/README.md`), or as a further round of
+    `SETUP-04`, and let the user decide.
+  - Adapt the texts of `SETUP-04` that say that the AI systems are recorded later, and the
+    sentence in `README.md` that lists what the setup asks for.
 - **Roles:** every role used in the register (e.g. `owner`) is a role of the role catalog
   (TASK-0022); if the register needs a new role (e.g. an owner per AI system), propose it to
   the user and add it to the catalog first.
@@ -94,8 +110,7 @@ directory of the repository (moved there by TASK-0030); all paths below are rela
   recorded there.
 - Out of scope: a skill or script that changes or withdraws existing register entries (can be
   a separate task); moving templates of other parts of the AIMS (there are none yet); the
-  setup asking the organization for its AI systems; the risk and impact assessment
-  processes themselves; the register of interested parties.
+  risk and impact assessment processes themselves; the register of interested parties.
 
 ## Acceptance criteria
 
@@ -115,6 +130,11 @@ directory of the repository (moved there by TASK-0030); all paths below are rela
 - [ ] A test in `tests/` runs the script that creates an entry in a temporary copy of the
       repository twice and checks that it creates two entries with consecutive IDs from the
       template.
+- [ ] The setup creates an entry in the register for every AI system the user names, at the
+      place agreed with the user, and `SETUP-04` no longer says that they are recorded later.
+- [ ] `tests/test_setup_aims.py` creates two AI systems during the setup and checks that the
+      register and the overview contain both and that `scripts/check.sh` passes in the states
+      `in-setup` and `operational`; a further test finishes the setup without an AI system.
 - [ ] The templates directory is in the exclusion list of the report runner; a test checks
       that the review report of the repository does not list the template.
 - [ ] The overview and the role catalog tests ignore the template; a test checks that the
