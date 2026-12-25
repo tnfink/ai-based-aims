@@ -12,7 +12,19 @@ from tests.aims_documents import REPO_DIR, aims_documents
 
 # The placeholders left in the template, per file; the setup fills them in.
 PLACEHOLDER = re.compile(r"TO-BE-SET\(([a-z_]+)\)")
-EXPECTED_PLACEHOLDERS = {"AGENTS.md": ["organization_name", "organization_name"]}
+POLICY = "policy/control-of-documented-information.md"
+POLICY_KEYS = [
+    "git_server",
+    "git_server_url",
+    "review_interval",
+    "document_copies",
+    "retention_period",
+]
+EXPECTED_PLACEHOLDERS = {
+    "AGENTS.md": ["organization_name", "organization_name"],
+    # In the overview table and, in the same order, in the text.
+    POLICY: POLICY_KEYS + POLICY_KEYS,
+}
 
 
 class TemplateContentTest(unittest.TestCase):
@@ -23,6 +35,18 @@ class TemplateContentTest(unittest.TestCase):
             if keys:
                 found[path.relative_to(REPO_DIR).as_posix()] = keys
         self.assertEqual(found, EXPECTED_PLACEHOLDERS)
+
+    def test_the_overview_of_the_policy_links_its_sections(self):
+        text = (REPO_DIR / POLICY).read_text(encoding="utf-8")
+        headings = {
+            number: f"{number}-{title.lower().replace(' ', '-')}"
+            for number, title in re.findall(r"^## (\d+)\. (.+)$", text, re.M)
+        }
+        links = re.findall(r"\| \[(\d+)\]\(#([^)]+)\) \|$", text, re.M)
+        self.assertEqual(len(links), 8)
+        for number, anchor in links:
+            with self.subTest(section=number):
+                self.assertEqual(anchor, headings[number])
 
     def test_all_setup_tasks_are_open(self):
         tasks = check_state.setup_tasks(REPO_DIR)

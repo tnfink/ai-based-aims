@@ -3,6 +3,7 @@
 Every test runs the scripts in an initialized temporary copy of this repository.
 """
 
+import re
 import shutil
 import sys
 import unittest
@@ -12,7 +13,16 @@ from frontmatter import read
 from tests.template_copy import HAS_CHECK_TOOLS, INIT_SCRIPT, TemplateCopyTest, run
 
 SCRIPT = "setup/scripts/setup_aims.py"
+KEY = "organization_name"
 NAME = 'Müller & Söhne: "AI" GmbH'
+POLICY = "policy/control-of-documented-information.md"
+POLICY_ANSWERS = {
+    "git_server": "GitLab of Müller & Söhne",
+    "git_server_url": "https://git.example.com/aims?a=1&b=2",
+    "review_interval": "every 6 months",
+    "retention_period": "10 years",
+    "document_copies": "PDF export on request from the AI Officer",
+}
 SOURCE_SECTION = "\n### ISO/IEC 42001 source\n"
 
 
@@ -47,17 +57,21 @@ class SetupAimsTest(TemplateCopyTest):
 
     def complete_all_but_the_final_task(self):
         self.succeed("next")
-        self.succeed("set-name", NAME)
+        self.succeed("set", "organization_name", NAME)
         self.succeed("done", "SETUP-01")
         self.commit("SETUP-01: Name of the organization")
         self.succeed("set-iso-source", "--none")
         self.succeed("done", "SETUP-02")
         self.commit("SETUP-02: Source of the ISO/IEC 42001 text")
+        for key, value in POLICY_ANSWERS.items():
+            self.succeed("set", key, value)
+        self.succeed("done", "SETUP-03")
+        self.commit("SETUP-03: Management of documented information")
 
     def test_sets_up_the_aims(self):
         output = self.succeed("next")
         self.assertIn("The state is now 'in-setup'.", output)
-        self.assertIn("(0 of 3 done): SETUP-01", output)
+        self.assertIn("(0 of 4 done): SETUP-01", output)
         self.assertIn("## Questions", output)
         self.assertEqual(self.agents()[0]["aims_state"], "in-setup")
         self.assertNotIn("The state is now", self.succeed("next"))
@@ -66,7 +80,7 @@ class SetupAimsTest(TemplateCopyTest):
         data, body = self.agents()
         self.assertEqual(data["organization"], NAME)
         self.assertIn(f"# AGENTS.md: AI management system of {NAME}\n", body)
-        self.assertIn("(2 of 3 done): SETUP-03", self.succeed("next"))
+        self.assertIn("(3 of 4 done): SETUP-04", self.succeed("next"))
         in_setup = self.aims.with_name("in-setup")
         shutil.copytree(self.aims, in_setup, symlinks=True)
 
@@ -79,7 +93,7 @@ class SetupAimsTest(TemplateCopyTest):
         self.assertIn(SOURCE_SECTION, body)
         self.assertIn("\n## Operating the AIMS\n", body)
         self.commit("Finish the setup of the AIMS")
-        self.assertEqual(self.git("rev-list", "--count", "HEAD"), "4")
+        self.assertEqual(self.git("rev-list", "--count", "HEAD"), "5")
 
         for path in self.aims.rglob("*.md"):
             with self.subTest(file=path.relative_to(self.aims).as_posix()):
@@ -99,7 +113,7 @@ class SetupAimsTest(TemplateCopyTest):
     def test_commands_need_the_state_in_setup(self):
         for args in (
             ("done", "SETUP-01"),
-            ("set-name", NAME),
+            ("set", "organization_name", NAME),
             ("set-iso-source", "--none"),
             ("finish",),
         ):
@@ -108,14 +122,49 @@ class SetupAimsTest(TemplateCopyTest):
 
     def test_rejects_an_invalid_name(self):
         self.succeed("next")
-        for name in ("", "  ", "Two\nlines", "[a, b]", "TO-BE-SET(organization_name)"):
+        for name in ("", "  ", "Two\nlines", "[a, b]", "a | b", "TO-BE-SET(git_server)"):
             with self.subTest(name=name):
-                self.assertRefused("the value of 'organization'", "set-name", name)
+                self.assertRefused("the value of 'organization_name'", "set", KEY, name)
 
     def test_rejects_setting_the_name_twice(self):
         self.succeed("next")
-        self.succeed("set-name", NAME)
-        self.assertRefused("already filled in", "set-name", "Other")
+        self.succeed("set", "organization_name", NAME)
+        self.assertRefused("no value to fill in for", "set", KEY, "Other")
+        self.assertRefused("open: document_copies, git_server", "set", "unknown", "x")
+
+    def test_fills_in_the_policy(self):
+        self.succeed("next")
+        for key, value in POLICY_ANSWERS.items():
+            self.succeed("set", key, value)
+        text = (self.aims / POLICY).read_text(encoding="utf-8")
+        self.assertNotIn("TO-BE-SET", text)
+        table, body = text.split("\n## 1. ", 1)
+        for key, value in POLICY_ANSWERS.items():
+            with self.subTest(key=key):
+                self.assertIn(value, "".join(re.findall(r"^\|.*$", table, re.M)))
+                self.assertIn(value, body)
+
+    def test_rejects_invalid_answers_for_the_policy(self):
+        self.succeed("next")
+        for value in ("", "a\nb", "a | b"):
+            with self.subTest(value=value):
+                self.assertRefused(
+                    "the value of 'review_interval'", "set", "review_interval", value
+                )
+        for url in (
+            "git.example.com",
+            "ssh://git.example.com",
+            "https://",
+            "https://a b",
+            "http://[",
+        ):
+            with self.subTest(url=url):
+                self.assertRefused("not a valid http(s) URL", "set", "git_server_url", url)
+
+    def test_prints_utf8_on_every_system(self):
+        self.env["PYTHONIOENCODING"] = "cp1252"  # as on Windows
+        self.succeed("next")
+        self.assertIn("Łódź GmbH", self.succeed("set", KEY, "Łódź GmbH"))
 
     def test_sets_replaces_and_removes_the_iso_source(self):
         self.succeed("next")
@@ -149,7 +198,7 @@ class SetupAimsTest(TemplateCopyTest):
         self.succeed("next")
         self.assertRefused("unknown setup task", "done", "SETUP-99")
         self.assertRefused("still open: SETUP-01", "done", "SETUP-02")
-        self.assertRefused("the final setup task", "done", "SETUP-03")
+        self.assertRefused("the final setup task", "done", "SETUP-04")
         self.succeed("done", "SETUP-01")
         self.assertRefused("already done", "done", "SETUP-01")
 

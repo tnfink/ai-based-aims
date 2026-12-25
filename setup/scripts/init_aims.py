@@ -82,6 +82,12 @@ class InitError(Exception):
     """The AIMS cannot be initialized."""
 
 
+def use_utf8() -> None:
+    """Print UTF-8 on every system; otherwise Windows uses its own encoding for pipes."""
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8")
+
+
 def git(*args: str, check: bool = True) -> str:
     """Run git in the repository and return its output."""
     # S603, S607: fixed arguments, no shell; git is found via PATH on purpose.
@@ -211,6 +217,7 @@ def new_repository() -> None:
 
 
 def main() -> int:
+    use_utf8()
     if len(sys.argv) > 1:
         print(__doc__)
         return 0 if sys.argv[1:] in (["-h"], ["--help"]) else 1

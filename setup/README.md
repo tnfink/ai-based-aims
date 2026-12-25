@@ -52,7 +52,7 @@ time. The skill uses this script:
 |------------------------------------------|-------------------------------------------|
 | `next`                                   | shows the next open setup task; the first call sets the state `in-setup` |
 | `done SETUP-01`                          | marks a setup task as done                |
-| `set-name "Example Ltd"`                 | fills in the name of the organization     |
+| `set organization_name "Example Ltd"`   | fills in the placeholder with this key in all files; a value of a key ending in `_url` must be an http(s) URL |
 | `set-iso-source <path or URL>`, `--none` | sets or leaves out the source of the ISO/IEC 42001 text |
 | `finish --check`                         | checks whether the setup can be finished  |
 | `finish`                                 | checks again, sets the state `operational`, and removes this directory and the sections "Setup of the AIMS" in `AGENTS.md` and `README.md` |
@@ -70,13 +70,14 @@ is inserted at its place, and the later ones are renumbered (file name, title an
 - **Sections**, exactly these and in this order:
   - *Purpose*: why the organization needs this step
   - *Questions*: the questions to ask, with proposed answers
-  - *Steps*: the AIMS skill or script to run
+  - *Steps*: the script to run
   - *Documents tailored*: the files that change
   - *Completion check*: how to check the result
 
-Questions that must be asked again during operation belong to an AIMS skill in `skills/`, which
-stays in the AIMS; the setup task only runs it for the first time.
+The questions are documented only in the setup task. During operation, the tailored documents
+are changed like every other document.
 
-Values the setup fills in are placeholders of the form `TO-BE-SET(<key>)`. A setup script that
-is needed only for the setup belongs to `setup/scripts/`; its tests are template-only files
-(`TEMPLATE_ONLY_FILES` in `setup/scripts/init_aims.py`).
+Values the setup fills in are placeholders of the form `TO-BE-SET(<key>)`,
+which `setup_aims.py set` fills in; list new ones in `tests/test_template_content.py`. A setup
+script that is needed only for the setup belongs to `setup/scripts/`; its tests are
+template-only files (`TEMPLATE_ONLY_FILES` in `setup/scripts/init_aims.py`).

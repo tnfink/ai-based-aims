@@ -6,7 +6,8 @@ the repository:
 
     python3 setup/scripts/setup_aims.py next              show the next open setup task
     python3 setup/scripts/setup_aims.py done SETUP-01     mark this setup task as done
-    python3 setup/scripts/setup_aims.py set-name NAME     fill in the organization's name
+    python3 setup/scripts/setup_aims.py set KEY VALUE     fill in the placeholder
+                                                          TO-BE-SET(KEY) in all files
     python3 setup/scripts/setup_aims.py set-iso-source SOURCE | --none
                                                           set or leave out the path or URL of
                                                           the ISO/IEC 42001 text
@@ -33,11 +34,10 @@ import check_state
 
 # Importing check_state puts scripts/ on the module search path.
 from frontmatter import FrontMatterError, parse
-from init_aims import InitError, git, remove_tree
+from init_aims import InitError, git, remove_tree, use_utf8
 
 REPO_DIR = Path(__file__).resolve().parent.parent.parent
 AGENTS_MD = REPO_DIR / "AGENTS.md"
-NAME_PLACEHOLDER = "TO-BE-SET(organization_name)"
 SETUP_SECTION = re.compile(r"^## Setup of the AIMS\n.*?(?=^## |\Z)", re.M | re.S)
 
 
@@ -69,7 +69,10 @@ def with_state(text: str, state: str) -> str:
 
 
 def check_value(key: str, value: str) -> str:
-    """Return VALUE without surrounding spaces if the front matter can store it as KEY."""
+    """Return VALUE without surrounding spaces if a document can store it unchanged.
+
+    It must fit into one line of the front matter and into a table cell.
+    """
     value = value.strip()
     if not value:
         raise SetupError(f"the value of '{key}' is empty")
@@ -79,9 +82,21 @@ def check_value(key: str, value: str) -> str:
         stored = parse(f"---\n{key}: {value}\n---\n")[0].get(key)
     except FrontMatterError as error:
         raise SetupError(f"the value of '{key}' cannot be stored: {error}") from error
-    if stored != value or check_state.PLACEHOLDER.search(value):
+    if stored != value or "|" in value or check_state.PLACEHOLDER.search(value):
         raise SetupError(f"the value of '{key}' cannot be stored unchanged: {value}")
     return value
+
+
+def check_url(url: str) -> str:
+    """Return URL if it is a valid http(s) URL."""
+    try:
+        parts = urlsplit(url)
+        valid = parts.scheme in ("http", "https") and bool(parts.hostname)
+    except ValueError:
+        valid = False
+    if not valid or re.search(r"[\s<>]", url):
+        raise SetupError(f"not a valid http(s) URL: {url}")
+    return url
 
 
 def command_next(_args: argparse.Namespace) -> None:
@@ -123,32 +138,34 @@ def command_done(args: argparse.Namespace) -> None:
     print(f"{task.id}: open -> done")
 
 
-def command_set_name(args: argparse.Namespace) -> None:
+def command_set(args: argparse.Namespace) -> None:
     require_in_setup()
-    name = check_value("organization", args.name)
-    changed = []
-    for file in check_state.files_with_placeholders(REPO_DIR):
-        path = REPO_DIR / file
-        text = path.read_text(encoding="utf-8")
-        if NAME_PLACEHOLDER in text:
-            write(path, text.replace(NAME_PLACEHOLDER, name))
-            changed.append(file)
-    if not changed:
+    texts = {
+        name: (REPO_DIR / name).read_text(encoding="utf-8")
+        for name in check_state.files_with_placeholders(REPO_DIR)
+    }
+    open_keys = {key for text in texts.values() for key in check_state.PLACEHOLDER.findall(text)}
+    if args.key not in open_keys:
         raise SetupError(
-            "the name is already filled in; to correct it before the commit, restore the "
-            "changed files with 'git checkout -- <file>' and run the command again"
+            f"no value to fill in for '{args.key}' (open: {', '.join(sorted(open_keys)) or 'none'})"
+            "; to correct a value before the commit, restore the changed files with "
+            "'git checkout -- <file>' and fill in all their values again"
         )
-    print(f"Filled in the name '{name}' in: {', '.join(changed)}")
+    value = check_value(args.key, args.value)
+    if args.key.endswith("_url"):
+        check_url(value)
+    placeholder = f"TO-BE-SET({args.key})"
+    changed = [name for name, text in texts.items() if placeholder in text]
+    for name in changed:
+        write(REPO_DIR / name, texts[name].replace(placeholder, value))
+    print(f"Filled in {args.key} = {value} in: {', '.join(changed)}")
 
 
 def checked_source(source: str) -> str:
     """Return the URL or the absolute path of SOURCE."""
     source = check_value("iso_source", source)
     if "://" in source:
-        url = urlsplit(source)
-        if url.scheme not in ("http", "https") or not url.hostname or " " in source:
-            raise SetupError(f"not a valid http(s) URL: {source}")
-        return source
+        return check_url(source)
     path = Path(source).expanduser()
     if not path.exists():
         raise SetupError(f"the path does not exist: {source}")
@@ -220,9 +237,10 @@ def parser() -> argparse.ArgumentParser:
     done = commands.add_parser("done")
     done.add_argument("id", metavar="ID")
     done.set_defaults(run=command_done)
-    set_name = commands.add_parser("set-name")
-    set_name.add_argument("name", metavar="NAME")
-    set_name.set_defaults(run=command_set_name)
+    set_value = commands.add_parser("set")
+    set_value.add_argument("key", metavar="KEY")
+    set_value.add_argument("value", metavar="VALUE")
+    set_value.set_defaults(run=command_set)
     set_source = commands.add_parser("set-iso-source")
     choice = set_source.add_mutually_exclusive_group(required=True)
     choice.add_argument("source", metavar="SOURCE", nargs="?")
@@ -235,6 +253,7 @@ def parser() -> argparse.ArgumentParser:
 
 
 def main() -> int:
+    use_utf8()
     args = parser().parse_args()
     try:
         args.run(args)

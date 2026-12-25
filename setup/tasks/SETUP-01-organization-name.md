@@ -18,7 +18,7 @@ The AIMS names the organization it belongs to.
 
 ## Steps
 
-1. Run `python3 setup/scripts/setup_aims.py set-name "<name>"`.
+1. Run `python3 setup/scripts/setup_aims.py set organization_name "<name>"`.
 
 ## Documents tailored
 

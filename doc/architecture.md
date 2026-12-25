@@ -69,11 +69,13 @@ added the states' checks and the initialization script, TASK-0032 the setup.
   the later ones in the template (TASK-0032, user decision; discussed: a separate order number
   with gaps). A setup task has a header table with ID, short description and status (`open`
   or `done`), and the sections *Purpose*,
-  *Questions* (with proposed answers), *Steps* (the AIMS skill or script to run),
-  *Documents tailored* and *Completion check*. Questions that must be asked again during
-  operation (e.g. the context of the organization, the roles, the management of documented
-  information) are AIMS skills that remain; a setup task only runs such a skill for the
-  first time, so removing the setup tasks loses nothing. The setup tasks remain traceable in
+  *Questions* (with proposed answers), *Steps* (the script to run),
+  *Documents tailored* and *Completion check*. The questions are
+  documented only in the setup tasks; there is no AIMS skill for asking them again (user
+  decision, 2026-12-24, TASK-0017; first planned for the management of documented
+  information, the context of the organization and the roles): the documents do not stay
+  static but change with the processes of the organization, and during operation they are
+  changed like every other document. The setup tasks remain traceable in
   the Git history, and their results in the AIMS documents.
 - **Setup skill:** the skill `setup/skills/setup-aims/SKILL.md` works through the setup
   tasks in order. It is not registered natively: `.claude/skills` stays one symbolic link to
@@ -83,9 +85,10 @@ added the states' checks and the initialization script, TASK-0032 the setup.
   (`scripts/tasks.sh`, `add-task`, `improve-task`, `implement-task`) do not change.
 - **Script of the setup (TASK-0032, user decisions):** `setup/scripts/setup_aims.py` leads
   through the setup: `next` shows the next open setup task (the first call switches the state
-  from `initialized` to `in-setup`), `done` marks a setup task as done, `set-name` and
-  `set-iso-source` make the changes of the first setup tasks, and `finish` completes the
-  final one. Invalid answers lead to an error and change nothing. The setup skill makes one
+  from `initialized` to `in-setup`), `done` marks a setup task as done, `set`
+  fills in the placeholder of a key in all files (TASK-0017; discussed: one command per
+  setup task), `set-iso-source` configures the source of topic 11, and `finish` completes
+  the final one. Invalid answers lead to an error and change nothing. The setup skill makes one
   commit per setup task after the user has confirmed its result. Discussed: one script per
   step (shorter scripts, but shared code in another file).
 - **Final setup task:** `finish` requires a working tree without uncommitted changes, so that
@@ -142,6 +145,11 @@ added the states' checks and the initialization script, TASK-0032 the setup.
   architecture, development skills, conventions, process). The ISO/IEC 42001 source is
   described once, for both ways to configure it (topic 11). Alternative discussed: two
   separate sections on the source, one per way.
+- **Overview in the policy (TASK-0017, user decision):** the policy "Control of documented
+  information" starts with an overview table of its key features, so that they are quickly
+  identified. The table is part of the policy and is changed together with its text.
+  Discussed: a table of settings that a script changes; dropped, because the policy itself
+  changes with the processes of the organization.
 - **Document control:** the policy "Control of documented information" (7.5) covers only
   the files of the AIMS in the state `operational`. A policy always defines the AIMS, not
   the template development or the initial setup: the content of `setup/`, the template-only

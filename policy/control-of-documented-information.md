@@ -17,6 +17,20 @@ created, changed, reviewed, approved, made available, protected and kept (ISO/IE
 chapter 7.5). It applies to every document of this AIMS repository and to the documented
 information of external origin that the AIMS uses.
 
+Overview of the key features; the sections contain the complete rules. A change of a rule also
+changes its row in this table.
+
+| Topic | Rule | Section |
+|-------|------|---------|
+| Documents | Markdown files in Git; the main branch is the only valid version | [2](#2-documents-are-markdown-files-in-git) |
+| Git server | TO-BE-SET(git_server), <TO-BE-SET(git_server_url)> | [2](#2-documents-are-markdown-files-in-git) |
+| Meta information | In the front matter of every document | [3](#3-identification-and-meta-information) |
+| Changes | By pull request; minor changes and changes of documents that need no approval directly on the main branch | [4](#4-creating-and-changing-documents) |
+| Approval | By a person in one of the roles in `approvers`, on the Git server | [5](#5-review-and-approval) |
+| Review | TO-BE-SET(review_interval), at the latest on the date in `next_review` | [5](#5-review-and-approval) |
+| People without access to the Git server | TO-BE-SET(document_copies) | [6](#6-availability-and-distribution) |
+| Retention of records | TO-BE-SET(retention_period), if nothing else is defined | [8](#8-retention-and-disposal) |
+
 ## 1. Which documented information the AIMS contains
 
 The AIMS contains the documented information that ISO/IEC 42001 requires and the documented
@@ -33,9 +47,9 @@ as possible.
   text keeps the documents readable without special software for as long as they are kept.
 - Git provides the versioning: every change is a commit with author, date and description, and
   the complete history of every document can be shown and restored.
-- The repository is hosted on the organization's Git server. The main branch of this
-  repository is the only valid version of the AIMS; copies (e.g. exports or printouts) are for
-  information only.
+- The repository is hosted on the organization's Git server: TO-BE-SET(git_server),
+  <TO-BE-SET(git_server_url)>. The main branch of this repository is the only valid version of
+  the AIMS; copies (e.g. exports or printouts) are for information only.
 - Documents link each other with relative Markdown links, so they can be read and navigated
   directly on the Git server.
 
@@ -107,6 +121,8 @@ change of a report alone is not a change of the meaning of a document.
   for following this policy, and the Git history makes every direct change traceable.
 - Every reviewer checks that a document is suitable and adequate: it is correct, complete,
   understandable and consistent with the other documents of the AIMS.
+- Review interval: TO-BE-SET(review_interval). At every review, `next_review` is set
+  accordingly; the owner may choose an earlier date.
 - The owner reviews every document by the date in `next_review` at the latest; the report
   `reports/reviews.md` shows which reviews are due next (section 3). A review that
   leads to no change of the content updates `reviewed` and `next_review`, and sets
@@ -119,8 +135,8 @@ change of a report alone is not a change of the meaning of a document.
 - Everybody who works in the AIMS has read access to the AIMS repository on the Git server
   and finds every document there, also through the requirements map and the index
   [`AGENTS.md`](../AGENTS.md).
-- People without access to the Git server receive the documents they need as exports or
-  through the channels the organization has defined; these copies are not controlled.
+- People without access to the Git server receive the documents they need in this way:
+  TO-BE-SET(document_copies). These copies are not controlled.
 
 ## 7. Protection
 
@@ -137,7 +153,7 @@ change of a report alone is not a change of the meaning of a document.
 
 - Documents are kept as long as they are needed for the AIMS and as long as legal and
   contractual requirements demand it. The process description of a record states how long
-  the record is kept.
+  the record is kept; if it does not, the retention period is: TO-BE-SET(retention_period).
 - Git keeps every earlier version of a document. A document that is no longer needed is first
   withdrawn (`status: withdrawn`) and deleted after its retention period. Withdrawal and
   deletion change the meaning of the AIMS: for a document with `approval: yes` they are made

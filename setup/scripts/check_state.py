@@ -23,7 +23,7 @@ REPO_DIR = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(REPO_DIR / "scripts"))
 
 from frontmatter import FrontMatterError, read  # noqa: E402 (needs the path set above)
-from init_aims import STARTER_DIR, STARTER_FILES  # noqa: E402
+from init_aims import STARTER_DIR, STARTER_FILES, use_utf8  # noqa: E402
 from reports import input_files  # noqa: E402
 
 SKILL = "setup/skills/setup-aims/SKILL.md"
@@ -42,7 +42,7 @@ FINAL_TASK = "finish-setup"
 TASK_FILE = re.compile(r"^(SETUP-(\d{2}))-([a-z0-9-]+)\.md$")
 TASK_SECTIONS = ("Purpose", "Questions", "Steps", "Documents tailored", "Completion check")
 TASK_STATUS = ("open", "done")
-PLACEHOLDER = re.compile(r"TO-BE-SET\([a-z_]+\)")
+PLACEHOLDER = re.compile(r"TO-BE-SET\(([a-z_]+)\)")
 REQUIREMENTS_MAP = "iso42001-map.md"
 # Files that point to setup/ during the setup, each in a section of its own.
 FILES_WITH_SETUP_SECTION = ("AGENTS.md", "README.md")
@@ -141,11 +141,9 @@ def files_with_placeholders(aims_dir: Path) -> list[str]:
 def check_no_placeholders(aims_dir: Path) -> list[str]:
     """Return a finding for every kind of placeholder left in a file."""
     return [
-        f"{name}: not filled in: {placeholder}"
+        f"{name}: not filled in: TO-BE-SET({key})"
         for name in files_with_placeholders(aims_dir)
-        for placeholder in sorted(
-            set(PLACEHOLDER.findall((aims_dir / name).read_text(encoding="utf-8")))
-        )
+        for key in sorted(set(PLACEHOLDER.findall((aims_dir / name).read_text(encoding="utf-8"))))
     ]
 
 
@@ -205,6 +203,7 @@ def check(aims_dir: Path) -> tuple[str, list[str]]:
 
 
 def main() -> int:
+    use_utf8()
     state, findings = check(REPO_DIR)
     print(f"State of the AIMS: {state}")
     for finding in findings:

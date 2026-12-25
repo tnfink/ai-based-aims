@@ -4,7 +4,7 @@
 |-------------------|---------------------------------------------------------------|
 | **ID**            | TASK-0017 |
 | **Short description** | Setup task: management of documented information |
-| **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
+| **Status**        | done <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
 | **Dependencies**  | TASK-0016, TASK-0021, TASK-0022, TASK-0029, TASK-0032 |
 
@@ -48,15 +48,16 @@ policy "Control of documented information" of TASK-0016 in place with the answer
   quickly identified (user decision, 2026-12-24), e.g. the Git server, how documents are
   approved, the review interval, the retention period and the copies for people without access,
   each with a link to its section. The table is part of the policy and is changed together with
-  its text; it is no separate table of settings that a script reads or changes. Propose the
-  rows of the table to the user.
+  its text; it is no separate table of settings that a script reads or changes. *Decided by
+  the user:* the rows documents, Git server, meta information, changes, approval, review,
+  people without access and retention of records.
 - **Setup task:** add the setup task in `setup/tasks/`, in the layout of `setup/README.md`,
   directly after `SETUP-02` (source of the ISO/IEC 42001 text), i.e. as `SETUP-03`, and
   renumber the later setup tasks. It contains the questions with their default values; they are
   documented only there. Keep the user's answers as given.
 - **Script:** `setup/scripts/setup_aims.py` fills in the answers, in the text and the table.
-  Propose the form of the command to the user (e.g. a general command that fills in the
-  placeholder of a given key, which later setup tasks can use, too).
+  *Decided by the user:* the general command `set <key> <value>` fills in the placeholder of a
+  given key, which later setup tasks can use, too; it replaces `set-name`.
 - **No unfilled placeholders:** after the setup task, the policy contains no placeholder; a
   missing or invalid answer is reported as an error and changes nothing (as in TASK-0032),
   e.g. an empty answer, a line break, a character that breaks the table (`|`) or an invalid URL.
@@ -74,23 +75,23 @@ policy "Control of documented information" of TASK-0016 in place with the answer
 
 ## Acceptance criteria
 
-- [ ] A setup task in `setup/tasks/`, directly after `SETUP-02`, asks the four questions with
+- [x] A setup task in `setup/tasks/`, directly after `SETUP-02`, asks the four questions with
       their proposed default values; the IDs of the setup tasks are consecutive (checked by
       `setup/scripts/check_state.py`).
-- [ ] The policy "Control of documented information" starts with an overview table of its key
+- [x] The policy "Control of documented information" starts with an overview table of its key
       features with the rows agreed with the user, each linked to its section; the table and
       the text do not contradict each other.
-- [ ] A test runs the script with fixed answers on a temporary copy of the repository and
+- [x] A test runs the script with fixed answers on a temporary copy of the repository and
       checks that the text and the table of the policy contain the answers and no placeholder.
-- [ ] Missing or invalid answers lead to a clear error message without any change, and tests
+- [x] Missing or invalid answers lead to a clear error message without any change, and tests
       check the examples of the task description.
-- [ ] `tests/test_setup_aims.py` completes the new setup task, and `scripts/check.sh` passes
+- [x] `tests/test_setup_aims.py` completes the new setup task, and `scripts/check.sh` passes
       afterwards in the states `in-setup` and `operational`.
-- [ ] `doc/architecture.md` records the user decisions of this task and no longer names
+- [x] `doc/architecture.md` records the user decisions of this task and no longer names
       these three topics as AIMS skills.
-- [ ] The rows of `iso42001-map.md` affected by the changes (at least 7.5) still link the
+- [x] The rows of `iso42001-map.md` affected by the changes (at least 7.5) still link the
       policy and have the correct status.
-- [ ] `scripts/check.sh` passes.
+- [x] `scripts/check.sh` passes.
 
 ## History
 
@@ -99,3 +100,5 @@ policy "Control of documented information" of TASK-0016 in place with the answer
 | Timestamp                | Status | Comment       |
 |--------------------------|--------|---------------|
 | 2026-12-14T10:28+0100 | open   | Task created  |
+| 2026-12-24T17:29+0100 | in-work | Implementation started |
+| 2026-12-24T17:32+0100 | done | All acceptance criteria and the Definition of Done are fulfilled |
