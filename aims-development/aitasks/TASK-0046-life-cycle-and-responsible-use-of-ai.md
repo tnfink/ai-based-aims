@@ -28,8 +28,14 @@ organization develops and for those it only uses.
 - **Control of the operation:** describe how the organization makes sure that the processes are
   followed, how changes of an AI system are controlled, and that a change can lead to a new
   evaluation of its risks.
-- **Connection:** the register of AI systems (TASK-0025) shows the stage of each AI system and
-  links its records.
+- **Stages:** use the eight life cycle stages of ISO/IEC 22989:2022, clause 6.2, as the basis:
+  inception, design and development, verification and validation, deployment, operation and
+  monitoring, continuous validation, re-evaluation, retirement. ISO/IEC 42001 allows an
+  organization to define its own stages (B.6.1.3).
+- **Connection:** the register of AI systems (TASK-0025) shows the life cycle state of each AI
+  system and links its records. It has only four states, each mapped to the stages above (user
+  decision, 2026-12-25: start with a simple approach and check whether it holds). Check with the
+  user whether they are sufficient for the process, and refine them if not.
 - **Decisions of the user:** propose options for the open points above and for the form (document,
   process, register, report, skill), let the user decide, and record the decisions in
   `aims-development/doc/architecture.md`. Also decide what the organization answers during the setup
@@ -45,6 +51,8 @@ Out of scope: data for AI systems, and suppliers and customers (separate tasks).
 
 - [ ] The processes describe every stage and the use, each with responsible role and records.
 - [ ] Templates for the records exist and reference the AI system by its `AIS-` ID.
+- [ ] The user has decided whether the four life cycle states of the register are sufficient; the
+      decision is recorded.
 - [ ] The user has confirmed which parts apply to an organization that only uses AI systems.
 - [ ] The decisions of the user are recorded in `aims-development/doc/architecture.md`; new
       skills and registers are listed in `AGENTS.md`, section "Operating the AIMS", or at the

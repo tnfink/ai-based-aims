@@ -6,7 +6,7 @@
 | **Short description** | Register of AI systems in the AIMS template |
 | **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
-| **Dependencies**  | TASK-0019, TASK-0020, TASK-0022, TASK-0024, TASK-0030, TASK-0032 |
+| **Dependencies**  | TASK-0019, TASK-0020, TASK-0022, TASK-0023, TASK-0024, TASK-0030, TASK-0032 |
 
 ## Motivation
 
@@ -23,142 +23,152 @@ yet.
 ## Task description
 
 Add to the template a register of all AI systems compliant to ISO/IEC 42001 (user's wording).
-Since TASK-0029, the template is a project template whose AIMS content is in the main
-directory of the repository (moved there by TASK-0030); all paths below are relative to it.
+All paths below are relative to the root of the repository. All decisions named here were made
+by the user on 2026-12-25; record them in `aims-development/doc/architecture.md` (topics 2 and 3).
 
-- **Register structure:** a register in `registers/` with one file per AI system, following
-  `aims-development/doc/architecture.md`, topic 3 ("Registers keep one file per entry"), e.g.
-  `registers/ai-systems/AIS-0001.md` with the ID prefix `AIS-`. Every entry has the meta
-  information keys of topic 3 and is managed according to the policy "Control of documented
-  information".
-- **Content of an entry:** derive the information that ISO/IEC 42001 needs about an AI system
-  from the chapters and Annex A controls (consult the configured ISO source, see `AGENTS.md`;
-  reference it only by number, never copy its text), e.g.: name and description, intended
-  purpose and intended use (A.9.4), the organization's roles for the AI system (e.g.
-  provider, producer, customer, user; chapter 4.1), life cycle stage (A.6.2), the responsible
-  role (`owner`, a role of the role catalog `policy/roles.md`), resources
-  (data, tooling, system and computing, human resources; A.4.2 to A.4.6), suppliers and
-  customers (A.10.3, A.10.4), and links to the risk and impact assessments of the AI system
-  (6.1.2, 6.1.4, A.5) once they exist. Decide which information is kept in the front matter
-  (flat values and simple lists only, e.g. for scripts) and which in the body (e.g. sections
-  per topic). Propose the list of fields and their place to the user and let the user decide.
-- **All templates in one place (user's wording):** all templates of the AIMS reside in one
-  place, a subdirectory of the AIMS called e.g. `templates/` or `blueprints/` ("or something
-  else"); propose the name to the user and let the user decide. This changes
+- **Register structure:** `registers/ai-systems/` with one file per AI system, e.g.
+  `registers/ai-systems/AIS-0001.md`, with the ID prefix `AIS-`. Every entry has the meta
+  information keys of `aims-development/doc/architecture.md`, topic 3, and is managed according
+  to the policy "Control of documented information".
+- **Front matter of an entry:** the usual keys and four additional ones:
+
+  | Key | Content | Required |
+  |-----|---------|----------|
+  | `title` | name of the AI system | yes |
+  | `owner` | always `AI system owner`, a new role of the role catalog | yes |
+  | `approval` | `no`, because the entry only records facts; whether an AI system may be used is decided in the process of TASK-0046 | yes |
+  | `purpose` | intended purpose in one sentence (4.1) | yes |
+  | `organization_roles` | list of the roles of the organization for the AI system: `AI provider`, `AI producer`, `AI customer`, `AI partner` (4.1) | yes, at least one |
+  | `life_cycle_state` | `planned`, `development`, `operation` or `retired` (A.6.2) | yes |
+  | `responsible` | who holds the role AI system owner for this AI system: any function or person of the organization, e.g. "Head of HR" | yes |
+
+- **Life cycle states:** `planned` (considered or being prepared, not in use yet), `development`
+  (being built, adapted or tested, also a purchased system that is being configured),
+  `operation` (in use), `retired` (no longer used; the entry stays as evidence). The template
+  maps them to the life cycle stages of ISO/IEC 22989:2022, clause 6.2, to which ISO/IEC 42001
+  refers (B.6.1.3):
+
+  | State | Stages of ISO/IEC 22989 |
+  |-------|-------------------------|
+  | `planned` | inception |
+  | `development` | design and development; verification and validation; deployment, until the system is in use |
+  | `operation` | operation and monitoring; continuous validation; re-evaluation |
+  | `retired` | retirement |
+
+  Reason (user): start with a simple approach and check whether it holds. ISO/IEC 42001 allows an
+  organization to define its own stages. Alternative discussed: the eight stages as values; they
+  are familiar to auditors, but harder to choose from, and a system can be in several of them at
+  once. TASK-0046 checks whether the four states are sufficient.
+- **Body of an entry:** sections for
+  - the description,
+  - the intended use and its limits (A.9.4),
+  - the resources: data, tools and models, system and computing resources, people (A.4.2 to
+    A.4.6),
+  - suppliers and customers (A.10.3, A.10.4),
+  - related documents, e.g. the risk and impact assessments (6.1.2, 6.1.4, A.5) and the technical
+    documentation, once they exist.
+
+  Everything in the body may stay "Not known yet". Keep the sections short: later tasks add
+  details, e.g. data (TASK-0047) and suppliers (TASK-0050). Consult the configured ISO source
+  (see `AGENTS.md`), but reference it only by number and never copy its text.
+- **Role "AI system owner":** add it to the role catalog `policy/roles.md`. It describes what the
+  person responsible for an AI system has to do, e.g. keep the entry up to date and make sure
+  that the system is used as intended. The column of the role holders refers to the key
+  `responsible` of the entries, because everybody in the organization can be responsible for an
+  AI system. As in the catalog, functions are preferred to names. `SETUP-05` tells the AI not to
+  ask for a holder of this role.
+- **All templates in one place (user's wording):** all templates of the AIMS reside in the
+  directory `templates/`, with the same structure as the AIMS, e.g.
+  `templates/registers/ai-system.md`. The file is at the same depth as an entry, so that
+  relative links are valid in both (QA-6 also checks the templates). This changes
   `aims-development/doc/architecture.md`, topic 2, where the templates are placed per process
   (`processes/<process>/`: "procedure, templates, records"): record the decision there and
   update the repository layout in `AGENTS.md` (section "Operating the AIMS"). Later
   templates (e.g. of processes) are placed there as well.
-- **Template for new entries:** this directory contains the template of a new entry of the
-  register of AI systems, with all agreed fields and short instructions per field. The
-  register contains no entries of a real AI system, because the template does not know the
-  organization. Template files are not entries of the register: the overview and the tests
-  of the role catalog must not treat the template as a document with a real `owner` (e.g.
-  the template leaves `owner` to be filled, and the tests skip the templates directory).
-  Add the templates directory to the exclusion list of the report runner (TASK-0024), so that
-  no report, in particular the review report `reports/reviews.md`, lists a template.
+- **Template for new entries:** `templates/registers/ai-system.md` contains all fields with short
+  instructions per field, which name the ISO/IEC 42001 chapters or Annex A controls the field
+  serves. A finished entry contains no instructions of the template. The register contains no
+  entries of a real AI system, because the template does not know the organization. Template
+  files are not entries of the register: add `templates` to `EXCLUDED_DIRS` in
+  `scripts/reports.py`, so that no report lists a template; the tests of the AIMS documents
+  (`aims_documents()`) then skip them, too.
+- **Script:** a new entry is created by an AIMS script in `scripts/` (Python, standard library
+  only), because "skills call scripts for every step that changes the AIMS"
+  (`aims-development/doc/architecture.md`, topic 4). It copies the template to a new entry with
+  the next free `AIS-` ID (the highest existing one plus one, also counting withdrawn entries),
+  fills in the front matter, and refuses missing or invalid values without changing anything.
+  Later registers should be able to use it, too (e.g. the risks of TASK-0041).
 - **Skill to create a new AI system (user's wording):** a new AI system is created by a skill
   that uses the template and queries the information from the user using the context of the
   current AIMS. The skill is an AIMS skill in `skills/` in the format of
   `aims-development/doc/architecture.md`, topic 4 (`skills/<name>/SKILL.md` with `name` and
-  `description`, short and imperative), and is listed in the skills table of the section
-  "Operating the AIMS" of `AGENTS.md`. The skill:
-  - copies the template to a new entry with the next free `AIS-` ID; following topic 4
-    ("skills call scripts for every step that changes the AIMS"), this step is done by an
-    AIMS script in `scripts/` (Python, standard library only, e.g. a new
-    command next to the report runner), which the skill calls;
+  `description`, short and imperative), and is listed in a skills table in the section
+  "Operating the AIMS" of `AGENTS.md`, which replaces "No AIMS skills yet". The skill:
   - asks the user for the information of every field, one topic at a time;
   - uses the context of the current AIMS to propose answers and to keep the entry
-    consistent, e.g. the roles of the role catalog for `owner`, the existing entries of the
-    register (to avoid duplicates), the context of the organization (TASK-0019) and the
-    systems register, as far as they exist;
-  - writes the entry (status `draft`), runs the report runner so that the overview is
-    updated, and follows the policy "Control of documented information" for committing the
-    new entry (approval as described there, if it needs one).
+    consistent, e.g. the existing entries of the register (to avoid duplicates), the role
+    holders of the role catalog and `policy/context-of-the-organization.md`;
+  - calls the script, writes the body (status `draft`), runs the report runner so that the
+    overview is updated, and follows the policy "Control of documented information" for
+    committing the new entry.
+
   Keep the skill within the token budget of the AIMS skills (QA measure M3, TASK-0011), if
   it is defined.
-- **Overview:** the register has an overview of all AI systems (e.g. ID, name, life cycle stage,
-  owner) generated by the report runner of TASK-0024 as an additional report entry
-  (`aims-development/doc/architecture.md`, topic 3: "overview tables are generated by scripts");
-  it is empty in the template.
-- **Context of the organization** (user decision, 2026-12-25): replace the note in the section
-  "AI systems" of the document of TASK-0019 by a link to the generated overview. The overview
-  therefore also shows the intended purpose and the organization's roles for every AI system
-  (chapter 4.1); these roles are roles of the role catalog (TASK-0019).
-- **Setup** (user decision, 2026-12-25, from the trial setup of TASK-0036): the user already lists
-  the AI systems of the organization during the setup, but they could not be recorded without a
-  register. Adapt the setup, so that it already creates the entries of the AI systems in the
-  register:
-  - It takes over the AI systems the user has named in `SETUP-04` (context of the organization),
-    asks whether the list is complete, and asks only for the information that is still missing.
-    An organization without AI systems can answer "none"; the register then stays empty.
-  - The entries are created with the same AIMS script as in the skill. It must work in the state
-    `in-setup`, too. Information that the user does not know yet may stay open, but the entry
-    must not contain a `TO-BE-SET(...)` placeholder, because the setup could not be finished
-    otherwise; propose to the user which fields are required during the setup.
-  - Propose to the user where the setup asks for it, e.g. in a setup task of its own directly
-    after `SETUP-04` (renumber the later ones, `setup/README.md`), or as a further round of
-    `SETUP-04`, and let the user decide.
-  - Adapt the texts of `SETUP-04` that say that the AI systems are recorded later, and the
-    sentence in `README.md` that lists what the setup asks for.
-- **Roles:** every role used in the register (e.g. `owner`) is a role of the role catalog
-  (TASK-0022); if the register needs a new role (e.g. an owner per AI system), propose it to
-  the user and add it to the catalog first.
-- **Documentation:** add the register to the repository layout in `AGENTS.md` (section
-  "Operating the AIMS", with the skill to add an AI system) and update
-  `aims-development/doc/architecture.md`, topic 2 and 3, if the location or the ID prefix differ
-  from what is recorded there.
-- Out of scope: a skill or script that changes or withdraws existing register entries (can be
-  a separate task); moving templates of other parts of the AIMS (there are none yet); the
-  risk and impact assessment processes themselves; the register of interested parties.
+- **Overview:** the report runner `scripts/reports.py` generates an overview of all AI systems that
+  are not withdrawn, as an additional entry of `REPORTS`: ID, name, purpose, roles of the
+  organization, life cycle state and responsible. It is empty in the template.
+- **Context of the organization:** replace the note in the section "AI systems" of
+  `policy/context-of-the-organization.md` by a link to the overview, and adapt the sentence on
+  this note in the completion check of `SETUP-04`.
+- **Automatic check of the entries:** a test in `aims-development/tests/`, which stays in every
+  AIMS, checks that the IDs are unique and match the file names, all required fields are filled
+  in, and `organization_roles` and `life_cycle_state` contain only valid values.
+- **Tests:** the tests in `aims-development/tests/` stay in every AIMS, whose register has entries.
+  Checks that the register is empty therefore belong to `test_template_content.py`, which only
+  the template keeps.
+- **Documentation:** add the register, `templates/` and the skill to the repository layout in
+  `AGENTS.md` (section "Operating the AIMS") or, if TASK-0035 has moved it, in the policy. Adapt
+  `README.md` and `setup/starter/` in the same way where they describe the structure.
+- Out of scope: creating the entries during the setup (TASK-0053); a skill or script that changes
+  or withdraws existing register entries (can be a separate task); moving templates of other
+  parts of the AIMS (there are none yet); the risk and impact assessment processes themselves;
+  the register of interested parties.
 
 ## Acceptance criteria
 
-- [ ] `registers/` contains the register of AI systems at the location and with
-      the ID prefix agreed with the user, and no entry of a real AI system.
-- [ ] All templates of the AIMS are in one directory with the name agreed with the user; it
-      contains the template for a new AI system with all agreed fields and their
-      instructions. `aims-development/doc/architecture.md`, topic 2, and the repository layout in
-      `AGENTS.md` (section "Operating the AIMS") describe the directory, and topic 2 no
-      longer places templates in `processes/<process>/`.
-- [ ] An AIMS skill in `skills/<name>/SKILL.md` (with `name` and
-      `description`) creates a new AI system: it uses the template, assigns the next free ID
-      by calling an AIMS script,
-      asks the user for the information, uses the context of the current AIMS (at least the
-      role catalog and the existing entries of the register) and updates the overview; it is
-      listed in the skills table of the section "Operating the AIMS" of `AGENTS.md`.
-- [ ] A test in `aims-development/tests/` runs the script that creates an entry in a temporary
-      copy of the repository twice and checks that it creates two entries with consecutive IDs
-      from the template.
-- [ ] The setup creates an entry in the register for every AI system the user names, at the
-      place agreed with the user, and `SETUP-04` no longer says that they are recorded later.
-- [ ] `aims-development/tests/test_setup_aims.py` creates two AI systems during the setup and
-      checks that the register and the overview contain both and that
-      `aims-development/scripts/check.sh` passes in the states `in-setup` and `operational`; a
-      further test finishes the setup without an AI system.
-- [ ] The templates directory is in the exclusion list of the report runner; a test checks
-      that the review report of the repository does not list the template.
-- [ ] The overview and the role catalog tests ignore the template; a test checks that the
-      overview of the repository without entries lists no AI system.
-- [ ] The fields of an entry and their place (front matter or body) are agreed with the user;
-      each field names the ISO/IEC 42001 chapters or Annex A controls it serves (by number
-      only), and the front matter follows the subset of `aims-development/doc/architecture.md`,
-      topic 3.
-- [ ] The report runner of TASK-0024 creates an overview of all AI systems of the register;
-      a test creates two entries in a temporary copy of the repository and checks that the
-      overview lists both, and `--check` succeeds on the copy.
-- [ ] The section "AI systems" of the document on the context of the organization links the
-      overview, which shows the intended purpose and the organization's roles for every AI
-      system.
-- [ ] Every role used in the register is a role of the role catalog; the tests of
-      `aims-development/tests/test_role_catalog.py` pass for the new files.
-- [ ] A test in `aims-development/tests/` checks that the repository contains the register with
-      the template and the overview.
-- [ ] `AGENTS.md` (section "Operating the AIMS") lists the register and states that a new AI
-      system is created with the skill; `aims-development/scripts/check.sh` passes.
+- [ ] `registers/ai-systems/` exists and contains no entry of a real AI system; a test in
+      `test_template_content.py` checks this and that the overview lists no AI system.
+- [ ] `templates/registers/ai-system.md` contains all fields of the task description with their
+      instructions; each field names the ISO/IEC 42001 chapters or Annex A controls it serves (by
+      number only), and the life cycle states are mapped to the stages of ISO/IEC 22989.
+- [ ] `aims-development/doc/architecture.md`, topic 2, and the repository layout describe
+      `templates/`, and neither places templates in `processes/<process>/` any more. Topics 2
+      and 3 record the decisions of the user.
+- [ ] `templates` is in `EXCLUDED_DIRS`; a test checks that no report of the repository lists a
+      template.
+- [ ] `policy/roles.md` contains the role "AI system owner", and `SETUP-05` does not ask for its
+      holder.
+- [ ] Tests run the script in a temporary copy of the repository: two calls create two entries
+      with consecutive IDs from the template, also after an entry was withdrawn; a missing
+      required value, an unknown role of the organization and an unknown life cycle state are
+      refused without changes.
+- [ ] A test creates two entries in a temporary copy and checks that the overview lists both with
+      purpose, roles of the organization, life cycle state and responsible, that a withdrawn entry
+      is not listed, and that `python3 scripts/reports.py --check` succeeds on the copy.
+- [ ] The automatic check of the entries finds a duplicate ID, an ID that does not match the file
+      name, an empty required field, and invalid values of `organization_roles` and
+      `life_cycle_state`; a test or a trial with a deliberate error shows each case.
+- [ ] An AIMS skill in `skills/<name>/SKILL.md` creates a new AI system as described above and is
+      listed in the skills table of the section "Operating the AIMS" of `AGENTS.md`, which
+      states that a new AI system is created with this skill.
+- [ ] In a temporary copy of the repository, one AI system is created by following the skill;
+      afterwards `aims-development/scripts/check.sh` passes in the copy.
+- [ ] The section "AI systems" of `policy/context-of-the-organization.md` links the overview.
 - [ ] The requirements map `iso42001-map.md` is updated accordingly: the status
       and the implementation links of every ISO/IEC 42001 requirement or Annex A control the
-      change affects (check at least 4.1, A.4.2 to A.4.6, A.6.2, A.9.4, A.10.3 and A.10.4).
+      change affects (check at least 4.1, A.3.2, A.4.2 to A.4.6, A.6.2, A.9.4, A.10.3 and
+      A.10.4); requirements that are only partly covered are not `implemented`.
+- [ ] `aims-development/scripts/check.sh` passes.
 
 ## History
 
