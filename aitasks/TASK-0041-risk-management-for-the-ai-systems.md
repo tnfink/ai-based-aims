@@ -34,6 +34,9 @@ a register of risks in `registers/`, the ID prefix `RISK-` and the front matter 
   should change its class because of the activities.
 - **AI systems:** the risks should be AI related, thus they reference AI systems, i.e. entries of
   the register of TASK-0025.
+- **AIMS itself:** opportunities, and the risks of the AIMS itself that do not concern an AI
+  system, are covered as well, so that 6.1.1 is covered completely (decision of the user,
+  2026-12-25).
 
 **Parts to create**
 
@@ -52,10 +55,21 @@ a register of risks in `registers/`, the ID prefix `RISK-` and the front matter 
   responsible roles of the role catalog. A risk is also evaluated outside its interval when
   something important changes, e.g. in an AI system. If the activities do not have the
   intended effect, others are chosen.
-- **Register of risks:** one file per risk with a template for new entries, in the way decided
-  in TASK-0025. A risk contains at least its description, the AI systems it concerns (at least
-  one, referenced by their `AIS-` IDs), probability, damage, the handling with its reason, and
-  the history of its evaluations, so that a change of the class can be followed.
+- **Register of risks:** one file per risk with a template for new entries, in the way decided in
+  TASK-0025. A risk contains at least its description, what it concerns (either at least one AI
+  system, referenced by its `AIS-` ID, or explicitly the AIMS itself), probability, damage, the
+  handling with its reason, and the history of its evaluations, so that a change of the class can
+  be followed.
+- **Risks of the AIMS itself:** risks that the AIMS does not achieve its intended results, e.g.
+  missing competences or resources. They use the same register, criteria, classes, activities
+  and evaluations as the risks of the AI systems.
+- **Opportunities:** documented with a description, what they concern (AI systems or the AIMS
+  itself), the decision whether to pursue them with its reason, the activities, and the date
+  and result of their evaluation. The risk matrix does not apply to them. Propose to the user
+  whether they are a register of their own, and how often they are evaluated.
+- **Sources:** the process uses the issues and the interested parties of
+  `policy/context-of-the-organization.md` and the intended use of the AI systems to find risks
+  and opportunities.
 - **Mitigation activities:** documented in the AIMS with description, responsible role, due date,
   status and the related Annex A controls (by number only). Propose to the user whether they are
   a register of their own (one activity can serve several risks) or part of the risk. A
@@ -65,20 +79,21 @@ a register of risks in `registers/`, the ID prefix `RISK-` and the front matter 
   probability and damage. After an evaluation, the script sets `reviewed` and `next_review`
   according to the class, so that due evaluations also appear in `reports/reviews.md`.
 - **Reports** of `scripts/reports.py`: an overview of all risks (e.g. class, AI systems,
-  handling, open activities, next evaluation), highest class first.
-- **Checks:** invalid numbers, references to missing AI systems or activities and a risk
-  without an AI system are found automatically.
-- **AIMS skills:** create a risk, and evaluate a risk including its activities. The AI proposes
-  risks and numbers with reasons and asks the user; the user decides. The skills call scripts
-  for the steps that change the AIMS (`doc/architecture.md`, topic 4).
+  handling, open activities, next evaluation), highest class first, with the risks of the AIMS
+  itself recognizable as such, and an overview of all opportunities.
+- **Checks:** invalid numbers, references to missing AI systems or activities, and a
+  risk or an opportunity that names neither an AI system nor the AIMS itself, are found
+  automatically.
+- **AIMS skills:** create a risk or an opportunity, and evaluate it including its activities. The
+  AI proposes risks, opportunities and numbers with reasons and asks the user; the user decides.
+  The skills call scripts for the steps that change the AIMS (`doc/architecture.md`, topic 4).
 
 Let the user decide the open points above before the implementation, and record the decisions in
-`doc/architecture.md`. The template contains no real risks. Texts of the standard are never
-copied, only referenced by number.
+`doc/architecture.md`. The template contains no real risks or opportunities. Texts of the standard
+are never copied, only referenced by number.
 
 Out of scope, propose a separate task for each: the statement of applicability (part of 6.1.3),
-the AI system impact assessment (6.1.4, A.5), opportunities and risks of the AIMS itself that do
-not concern an AI system (parts of 6.1.1), and asking for risks during the setup.
+the AI system impact assessment (6.1.4, A.5), and asking for risks during the setup.
 
 ## Acceptance criteria
 
@@ -86,21 +101,25 @@ not concern an AI system (parts of 6.1.1), and asking for risks during the setup
       combinations, and for every class the handling, the acceptance and the evaluation
       interval, as decided by the user.
 - [ ] The process describes how risks are identified, classified, handled and evaluated again,
-      and names a role of the role catalog for every step.
-- [ ] The register of risks and the documentation of the activities exist with their templates
-      and without real entries.
+      and how opportunities are identified, decided, pursued and evaluated; it names the sources
+      and a role of the role catalog for every step.
+- [ ] The register of risks and the documentation of the opportunities and activities exist with
+      their templates and without real entries.
 - [ ] A script derives the class; a test checks all nine combinations and that values other than
       1, 2 and 3 are refused.
 - [ ] A test evaluates a risk again after a finished activity with a lower probability: the class
       and `next_review` change, and the former evaluation is still visible in the risk.
-- [ ] Tests check that a risk without an AI system, with an unknown AI system or with an unknown
-      activity is reported as an error.
-- [ ] The overview of the risks is generated, sorted by class, and up to date after every commit;
-      `reports/reviews.md` lists the next evaluation of every risk that is not withdrawn.
-- [ ] The AIMS skills to create and to evaluate a risk are listed in `AGENTS.md`, section
-      "Operating the AIMS".
-- [ ] In a temporary copy of the repository, a risk is created, handled by an activity and
-      evaluated again; afterwards `scripts/check.sh` passes in the copy.
+- [ ] Tests check that a risk or an opportunity that names neither an AI system nor the AIMS
+      itself, or that names an unknown AI system or an unknown activity, is reported as an
+      error, and that a risk of the AIMS itself without an AI system is accepted.
+- [ ] The overviews of the risks (sorted by class) and of the opportunities are generated and up
+      to date after every commit; `reports/reviews.md` lists the next evaluation of every risk
+      and opportunity that is not withdrawn.
+- [ ] The AIMS skills to create and to evaluate a risk or an opportunity are listed in
+      `AGENTS.md`, section "Operating the AIMS".
+- [ ] In a temporary copy of the repository, a risk of an AI system, a risk of the AIMS itself and
+      an opportunity are each created, handled by an activity and evaluated again; afterwards
+      `scripts/check.sh` passes in the copy.
 - [ ] `iso42001-map.md` is updated accordingly: the status and the implementation links of every
       ISO/IEC 42001 requirement or Annex A control the change affects (at least 6.1.1, 6.1.2,
       6.1.3, 8.2 and 8.3); requirements that are only partly covered are not `implemented`.
