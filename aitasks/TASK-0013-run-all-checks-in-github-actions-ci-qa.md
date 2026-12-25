@@ -4,7 +4,7 @@
 |-------------------|---------------------------------------------------------------|
 | **ID**            | TASK-0013 |
 | **Short description** | Run all checks in GitHub Actions CI (QA measure M6) |
-| **Status**        | in-work <!-- One of: open, in-work, waiting, done, aborted -->   |
+| **Status**        | done <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
 | **Dependencies**  | TASK-0007, TASK-0031 |
 
@@ -65,23 +65,23 @@ Implement the QA measure M6 of `doc/qameasures.md` (measurement QA-15):
 
 ## Acceptance criteria
 
-- [ ] The workflow runs `scripts/check.sh` on Linux and macOS with Python 3.12 and the newest
+- [x] The workflow runs `scripts/check.sh` on Linux and macOS with Python 3.12 and the newest
       stable Python, and the unit tests on Windows with the same two versions; a run on GitHub
-      has passed.
-- [ ] `.gitattributes` forces LF line endings: `git check-attr eol -- .githooks/pre-commit`
+      has passed (https://github.com/tnfink/ai-based-aims/actions/runs/51792642197, `22a8a38`).
+- [x] `.gitattributes` forces LF line endings: `git check-attr eol -- .githooks/pre-commit`
       reports `lf`.
-- [ ] The workflow runs on every push and pull request and has only read access to the
+- [x] The workflow runs on every push and pull request and has only read access to the
       repository contents.
-- [ ] The workflow is not in `TEMPLATE_ONLY_FILES` and does not refer to template-only files or
+- [x] The workflow is not in `TEMPLATE_ONLY_FILES` and does not refer to template-only files or
       `setup/`; `doc/architecture.md` records that it stays in every AIMS.
-- [ ] `doc/buildAndTest.md` describes the CI, including that an organization without GitHub can
+- [x] `doc/buildAndTest.md` describes the CI, including that an organization without GitHub can
       delete the workflow.
-- [ ] The row QA-15 in the table of measurements of `skills/perform-qa-measurements/SKILL.md`
+- [x] The row QA-15 in the table of measurements of `skills/perform-qa-measurements/SKILL.md`
       has a command and the status `active`, the skill runs it successfully, and the command
       does not contain the URL or name of the template's GitHub repository.
-- [ ] `doc/developerInfrastructure.md` lists the GitHub Actions the workflow uses, and `gh`
+- [x] `doc/developerInfrastructure.md` lists the GitHub Actions the workflow uses, and `gh`
       as an optional tool.
-- [ ] `scripts/check.sh` passes.
+- [x] `scripts/check.sh` passes.
 
 ## History
 
@@ -91,3 +91,4 @@ Implement the QA measure M6 of `doc/qameasures.md` (measurement QA-15):
 |--------------------------|--------|---------------|
 | 2026-11-25T20:55+0100 | open   | Task created  |
 | 2026-12-24T16:46+0100 | in-work | Implementation started |
+| 2026-12-25T15:26+0100 | done | All acceptance criteria and the Definition of Done are fulfilled |
