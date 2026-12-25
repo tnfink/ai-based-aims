@@ -78,6 +78,8 @@ The questions are documented only in the setup task. During operation, the tailo
 are changed like every other document.
 
 Values the setup fills in are placeholders of the form `TO-BE-SET(<key>)`,
-which `setup_aims.py set` fills in; list new ones in `tests/test_template_content.py`. A setup
-script that is needed only for the setup belongs to `setup/scripts/`; its tests are
-template-only files (`TEMPLATE_ONLY_FILES` in `setup/scripts/init_aims.py`).
+which `setup_aims.py set` fills in. The placeholder for the rows of a table is on a line of its
+own directly below the header of the table. List new ones in
+`tests/test_template_content.py`. A setup script that is needed only for the setup belongs to
+`setup/scripts/`; its tests are template-only files (`TEMPLATE_ONLY_FILES` in
+`setup/scripts/init_aims.py`).

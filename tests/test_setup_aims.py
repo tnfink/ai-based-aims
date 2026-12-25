@@ -23,6 +23,7 @@ POLICY_ANSWERS = {
     "retention_period": "10 years",
     "document_copies": "PDF export on request from the AI Officer",
 }
+CONTEXT = "policy/context-of-the-organization.md"
 SOURCE_SECTION = "\n### ISO/IEC 42001 source\n"
 
 
@@ -55,6 +56,14 @@ class SetupAimsTest(TemplateCopyTest):
     def agents(self):
         return read(self.aims / "AGENTS.md")
 
+    def fill_in_the_context(self):
+        """Fill in the context of the organization, which no setup task does yet (TASK-0020)."""
+        path = self.aims / CONTEXT
+        text = path.read_text(encoding="utf-8")
+        text = re.sub(r"^TO-BE-SET\(interested_parties\)$", "| a | b | c |", text, flags=re.M)
+        text = re.sub(r"^TO-BE-SET\(\w+_issues\)$", "| a | b |", text, flags=re.M)
+        path.write_text(re.sub(r"TO-BE-SET\(\w+\)", "Text", text), encoding="utf-8")
+
     def complete_all_but_the_final_task(self):
         self.succeed("next")
         self.succeed("set", "organization_name", NAME)
@@ -65,6 +74,7 @@ class SetupAimsTest(TemplateCopyTest):
         self.commit("SETUP-02: Source of the ISO/IEC 42001 text")
         for key, value in POLICY_ANSWERS.items():
             self.succeed("set", key, value)
+        self.fill_in_the_context()
         self.succeed("done", "SETUP-03")
         self.commit("SETUP-03: Management of documented information")
 
@@ -130,7 +140,7 @@ class SetupAimsTest(TemplateCopyTest):
         self.succeed("next")
         self.succeed("set", "organization_name", NAME)
         self.assertRefused("no value to fill in for", "set", KEY, "Other")
-        self.assertRefused("open: document_copies, git_server", "set", "unknown", "x")
+        self.assertRefused("document_copies, external_issues, git_server", "set", "unknown", "x")
 
     def test_fills_in_the_policy(self):
         self.succeed("next")

@@ -24,6 +24,16 @@ EXPECTED_PLACEHOLDERS = {
     "AGENTS.md": ["organization_name", "organization_name"],
     # In the overview table and, in the same order, in the text.
     POLICY: POLICY_KEYS + POLICY_KEYS,
+    "policy/context-of-the-organization.md": [
+        "organization_description",
+        "external_issues",
+        "internal_issues",
+        "climate_change",
+        "interested_parties",
+        "scope_statement",
+        "scope_boundaries",
+        "scope_exclusions",
+    ],
 }
 
 

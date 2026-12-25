@@ -60,7 +60,7 @@ organization in this file); they are valid in the front matter and in the body.
 
 | Directory or file      | Content                                                          |
 |------------------------|------------------------------------------------------------------|
-| `policy/`              | AI policy, scope, roles and responsibilities; [control of documented information](policy/control-of-documented-information.md), [role catalog](policy/roles.md) |
+| `policy/`              | AI policy, context, scope, roles and responsibilities; [context of the organization and scope](policy/context-of-the-organization.md), [control of documented information](policy/control-of-documented-information.md), [role catalog](policy/roles.md) |
 | `processes/<process>/` | One directory per AIMS process: procedure, templates, records    |
 | `registers/`           | Registers: AI system inventory, risks, objectives, competences, systems |
 | `skills/`              | Skills for the AI assistant, one subdirectory per skill with a `SKILL.md` (AIMS and development skills side by side) |

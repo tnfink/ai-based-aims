@@ -200,7 +200,7 @@ development tooling (`aitasks/`, `doc/`, `tests/`) and, until the end of the set
 
 ```
 AGENTS.md                 rules for the AI, index of the processes
-policy/                   AI policy, scope, roles and responsibilities
+policy/                   AI policy, context, scope, roles and responsibilities
 processes/<process>/      one directory per AIMS process (e.g. ai-risk-assessment,
                           ai-impact-assessment, internal-audit, management-review,
                           incident-handling): procedure, templates, records
@@ -282,7 +282,15 @@ iso42001-map.md           requirements map: ISO/IEC 42001 chapters and Annex A c
   (`AI Officer` -> `ai-officer`), because Markdown creates link targets only for headings.
   Roles named in the text of a document are linked to their row (e.g.
   `policy/roles.md#ai-officer`); the front matter keeps plain role names. The template
-  contains one role, the AI Officer (AIO).
+  contains the AI Officer (AIO) and the roles the organization itself can have for an AI
+  system (AI provider, AI producer, AI customer, AI partner; ISO/IEC 42001, chapter 4.1).
+  Both kinds are rows of the same table (user decision, 2026-12-25, TASK-0019): there is only
+  one role system, and role names are unique. Discussed: a second table for the roles of the
+  organization; dropped, because it would only add special rules.
+- **Context of the organization** (TASK-0019): `policy/context-of-the-organization.md`
+  contains the issues, the interested parties and the scope (chapter 4). It does not list the
+  AI systems: the list is a report generated from the register of AI systems (user decision,
+  2026-12-25; TASK-0025).
 - **The front matter is the only place of the meta information** (user decision): it is not
   substituted into the text (e.g. by Git filters) and not repeated in a generated header of
   the body, so it is visible in the document itself and versioned with it.

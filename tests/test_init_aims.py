@@ -6,6 +6,7 @@ without calling these tests again.
 """
 
 import os
+import re
 import unittest
 
 import init_aims
@@ -39,7 +40,7 @@ class InitAimsTest(TemplateCopyTest):
     def test_starter_architecture_keeps_the_topic_numbers(self):
         def numbers(path):
             lines = path.read_text(encoding="utf-8").splitlines()
-            return [line.split()[1] for line in lines if line[:4].strip("# ").isdigit()]
+            return [line.split()[1] for line in lines if re.match(r"## \d", line)]
 
         expected = numbers(REPO_DIR / "doc" / "architecture.md")
         self.assertIn("12.", expected)

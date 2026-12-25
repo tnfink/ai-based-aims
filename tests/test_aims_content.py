@@ -22,6 +22,7 @@ REQUIREMENTS_MAP = "iso42001-map.md"
 STATUS_VALUES = {"open", "partial", "implemented", "verified"}
 POLICY = "policy/control-of-documented-information.md"
 ROLE_CATALOG = "policy/roles.md"
+CONTEXT = "policy/context-of-the-organization.md"
 REVIEWS = "reports/reviews.md"
 # Meta information keys of every AIMS document (doc/architecture.md, topic 3).
 META_KEYS = {"id", "type", "title", "iso", "owner", "status", "approval", "reviewed", "next_review"}
@@ -90,6 +91,22 @@ class AimsContentTest(unittest.TestCase):
         self.assertApprovers(data)
         self.assertIn('<a id="ai-officer"></a>AI Officer', body)
         self.assertIn(f"]({ROLE_CATALOG})", (REPO_DIR / "AGENTS.md").read_text(encoding="utf-8"))
+
+    def test_context_of_the_organization(self):
+        data, _ = read(REPO_DIR / CONTEXT)
+        self.assertEqual(data["id"], "POL-0003")
+        self.assertTrue(META_KEYS <= data.keys(), META_KEYS - data.keys())
+        self.assertApprovers(data)
+        self.assertIn(f"]({CONTEXT})", (REPO_DIR / "AGENTS.md").read_text(encoding="utf-8"))
+
+        _, map_body = read(REPO_DIR / REQUIREMENTS_MAP)
+        for chapter in ("4.1", "4.2", "4.3", "4.4"):
+            with self.subTest(chapter=chapter):
+                self.assertIn(chapter, data["iso"])
+                row = next(
+                    line for line in map_body.splitlines() if line.startswith(f"| {chapter} ")
+                )
+                self.assertIn(f"]({CONTEXT})", row)
 
     def test_review_report_is_up_to_date(self):
         data, body = read(REPO_DIR / REVIEWS)

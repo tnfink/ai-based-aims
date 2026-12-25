@@ -4,7 +4,7 @@
 |-------------------|---------------------------------------------------------------|
 | **ID**            | TASK-0019 |
 | **Short description** | Context of the organization in the AIMS template (4) |
-| **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
+| **Status**        | done <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
 | **Dependencies**  | TASK-0022, TASK-0029, TASK-0030 |
 
@@ -92,28 +92,28 @@ specification in chapter 4 (user's wording).
 
 ## Acceptance criteria
 
-- [ ] The main directory contains the document on the context of the organization with a
+- [x] The main directory contains the document on the context of the organization with a
       valid front matter that uses the meta information keys of `doc/architecture.md`,
       topic 3, and `iso` contains `4.1`, `4.2`, `4.3` and `4.4`.
-- [ ] The document covers the content of 4.1 to 4.4 listed in the task description
+- [x] The document covers the content of 4.1 to 4.4 listed in the task description
       (organization, issues, climate change decision, interested parties and their requirements,
       requirements addressed by the AIMS, scope, establishment of the AIMS), in our own words,
       without text of ISO/IEC 42001.
-- [ ] Section 3 contains only the note that the list of AI systems will be generated from the
+- [x] Section 3 contains only the note that the list of AI systems will be generated from the
       register of AI systems, and no `TO-BE-SET(...)` placeholder.
-- [ ] The table of `policy/roles.md` contains the four roles of the organization for AI systems
+- [x] The table of `policy/roles.md` contains the four roles of the organization for AI systems
       next to the AI Officer; `tests/test_role_catalog.py` passes, incl. the check that role
       names are unique.
-- [ ] The organization-specific content is given by placeholders in the format of
+- [x] The organization-specific content is given by placeholders in the format of
       TASK-0030; `EXPECTED_PLACEHOLDERS` in `tests/test_template_content.py` lists them.
-- [ ] A test in `tests/test_aims_content.py` checks the front matter of the document and its
+- [x] A test in `tests/test_aims_content.py` checks the front matter of the document and its
       links in `AGENTS.md` and in the rows 4.1 to 4.4 of `iso42001-map.md`, and does not
       depend on the placeholders.
-- [ ] The rows 4.1 to 4.4 in `iso42001-map.md` link the document. 4.2 and 4.3 have
+- [x] The rows 4.1 to 4.4 in `iso42001-map.md` link the document. 4.2 and 4.3 have
       the status `implemented`; 4.1 is `partial` until TASK-0025 adds the AI systems, and 4.4
       is `partial` because most AIMS processes are still missing. Every other row the
       document implements is updated the same way.
-- [ ] `scripts/check.sh` passes.
+- [x] `scripts/check.sh` passes.
 
 ## History
 
@@ -122,3 +122,5 @@ specification in chapter 4 (user's wording).
 | Timestamp                | Status | Comment       |
 |--------------------------|--------|---------------|
 | 2026-12-14T17:30+0100 | open   | Task created  |
+| 2026-12-25T13:13+0100 | in-work | Implementation started |
+| 2026-12-25T13:14+0100 | done | All acceptance criteria and the Definition of Done are fulfilled |

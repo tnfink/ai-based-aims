@@ -43,10 +43,11 @@ integrated in the AIMS (user's wording, adapted to the project template of TASK-
   propose to the user which changes are made by the script.
 - Keep the user's answers as given; the AI may propose wording (e.g. for the scope), but the
   user confirms it before it is written.
-- **Tests:** a test runs the script with fixed answers on a temporary copy of the
-  repository and checks that the document contains the answers and no placeholder. If the
-  scenario tests of TASK-0010 exist, extend their sample organizations with answers of
-  this setup task.
+- **Tests:** remove the helper `fill_in_the_context` of `tests/test_setup_aims.py`, which
+  fills in the document as long as no setup task does (TASK-0019). A test runs the script with
+  fixed answers on a temporary copy of the repository and checks that the document contains
+  the answers and no placeholder. If the scenario tests of TASK-0010 exist, extend their
+  sample organizations with answers of this setup task.
 - The questions are documented only in the setup task.
 - Out of scope: further setup tasks and changes of the content of the document on the
   context of the organization beyond what the questions need.

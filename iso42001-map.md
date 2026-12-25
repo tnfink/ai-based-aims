@@ -30,10 +30,10 @@ words; read the standard itself for the requirements. Keep the map up to date wi
 
 | Requirement                                            | Status      | Implementation |
 |--------------------------------------------------------|-------------|----------------|
-| 4.1 Internal and external context                      | open        |                |
-| 4.2 Interested parties and their expectations          | open        |                |
-| 4.3 Scope of the AIMS                                  | open        |                |
-| 4.4 Establishing and running the AIMS                  | open        |                |
+| 4.1 Internal and external context                      | partial     | [Context of the organization](policy/context-of-the-organization.md), [role catalog](policy/roles.md) |
+| 4.2 Interested parties and their expectations          | implemented | [Context of the organization](policy/context-of-the-organization.md) |
+| 4.3 Scope of the AIMS                                  | implemented | [Context of the organization](policy/context-of-the-organization.md) |
+| 4.4 Establishing and running the AIMS                  | partial     | [Context of the organization](policy/context-of-the-organization.md) |
 | 5.1 Commitment of top management                       | open        |                |
 | 5.2 AI policy                                          | open        |                |
 | 5.3 Roles, responsibilities and authorities            | partial     | [Role catalog](policy/roles.md) |

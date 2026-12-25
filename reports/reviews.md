@@ -22,5 +22,6 @@ which reviews are due.
 | Next review | Document | Owner | Last review |
 |-------------|----------|-------|-------------|
 | first review due | [ISO/IEC 42001 requirements map](../iso42001-map.md) (MAP-0001) | AI Officer |  |
+| first review due | [Context of the organization and scope of the AIMS](../policy/context-of-the-organization.md) (POL-0003) | AI Officer |  |
 | first review due | [Control of documented information](../policy/control-of-documented-information.md) (POL-0001) | AI Officer |  |
 | first review due | [Role catalog](../policy/roles.md) (POL-0002) | AI Officer |  |
