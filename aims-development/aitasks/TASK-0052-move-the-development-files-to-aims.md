@@ -4,7 +4,7 @@
 |-------------------|---------------------------------------------------------------|
 | **ID**            | TASK-0052 |
 | **Short description** | Move the development files to aims-development/ |
-| **Status**        | waiting <!-- One of: open, in-work, waiting, done, aborted -->   |
+| **Status**        | done <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
 | **Dependencies**  | TASK-0013, TASK-0037, TASK-0039 |
 
@@ -127,8 +127,10 @@ description of the structure in the policy (TASK-0035), and moving AIMS that alr
       alternatives; the starter version describes the new structure.
 - [x] `iso42001-map.md` is updated, if the change affects the implementation links of an
       ISO/IEC 42001 requirement or Annex A control.
-- [ ] The workflow `Checks` passes on GitHub on all systems. This needs a commit and a push: ask the
+- [x] The workflow `Checks` passes on GitHub on all systems. This needs a commit and a push: ask the
       user for them when all other criteria are met.
+      Passed on all six jobs for commit `3be4cec`:
+      https://github.com/tnfink/ai-based-aims/actions/runs/51817387634
 
 ## History
 
@@ -139,3 +141,4 @@ description of the structure in the policy (TASK-0035), and moving AIMS that alr
 | 2026-12-25T17:29+0100 | open   | Task created  |
 | 2026-12-25T17:44+0100 | in-work | Implementation started |
 | 2026-12-25T17:50+0100 | waiting | Waiting for the user's consent to commit and push, for the check on GitHub |
+| 2026-12-25T18:02+0100 | done | All acceptance criteria and the Definition of Done are fulfilled |
