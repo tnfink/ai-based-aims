@@ -24,8 +24,8 @@ setup tasks remain in the Git history. An operational AIMS cannot go back to the
 2. Ask the question. Only after the user agrees, run
    `python3 setup/scripts/setup_aims.py finish`.
 3. If its last check fails, `setup/` is still there; follow the instructions of the message.
-4. Run `scripts/check.sh`, show the user the result, and commit all changes with the message
-   `Finish the setup of the AIMS`.
+4. Run `aims-development/scripts/check.sh`, show the user the result, and commit all changes
+   with the message `Finish the setup of the AIMS`.
 
 ## Documents tailored
 
@@ -34,4 +34,4 @@ setup tasks remain in the Git history. An operational AIMS cannot go back to the
 
 ## Completion check
 
-- `scripts/check.sh` passes, and `setup/` does not exist any more.
+- `aims-development/scripts/check.sh` passes, and `setup/` does not exist any more.

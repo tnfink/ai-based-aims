@@ -59,8 +59,9 @@ organization itself holds them, and they are recorded per AI system later.
 
 ## Completion check
 
-- `python3 -m unittest tests.test_role_catalog` passes: it checks the role names, the anchors,
-  `owner`, `approvers` and the links to the catalog.
+- `python3 -m unittest discover -s aims-development/tests -t aims-development -p test_role_catalog.py`
+  passes: it checks the role names, the anchors, `owner`, `approvers` and the links to the
+  catalog.
 - `policy/roles.md` contains no `TO-BE-SET(...)` any more.
 - Show the user the role catalog and a list of all documents that need approval with their
   approvers.

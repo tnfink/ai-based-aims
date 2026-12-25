@@ -1,18 +1,19 @@
 ---
 name: add-task
-description: Create a new task for the AI coding assistant in aitasks/. Use when the user asks to add, create, record or write down a task, ticket, todo or piece of work for later. Creates the complete task file with scripts/tasks.sh from the information the user gave.
+description: Create a new task for the AI coding assistant in aims-development/aitasks/. Use when the user asks to add, create, record or write down a task, ticket, todo or piece of work for later. Creates the complete task file with aims-development/scripts/tasks.sh from the information the user gave.
 ---
 
 # add-task
 
-Creates a new task in `aitasks/` with all information the user provided. The file is always
-created by `scripts/tasks.sh new`; never create task files by hand and never pick a task ID
-yourself, because other sessions may create tasks at the same time.
+Creates a new task in `aims-development/aitasks/` with all information the user provided. The
+file is always created by `aims-development/scripts/tasks.sh new`; never create task files by
+hand and never pick a task ID yourself, because other sessions may create tasks at the same
+time.
 
 ## 1. Collect the information
 
 Take everything the user said about the task (and any material they referenced, e.g. an issue
-text, a document in `doc/` or code) and sort it into the sections of a task:
+text, a document in `aims-development/doc/` or code) and sort it into the sections of a task:
 
 | Section               | Content                                                              | If not given                          |
 |-----------------------|----------------------------------------------------------------------|---------------------------------------|
@@ -29,9 +30,9 @@ Rules:
   section where it fits best. Keep the user's wording for requirements and constraints.
 - **Do not invent requirements.** When you derive content, stay within what the user asked for.
   Write motivation and acceptance criteria that follow directly from the request.
-- **Dependencies:** run `scripts/tasks.sh list` and check that every referenced task ID exists.
-  If the user names a dependency by description instead of ID, look it up in that list.
-  If a dependency cannot be found, ask the user.
+- **Dependencies:** run `aims-development/scripts/tasks.sh list` and check that every referenced
+  task ID exists. If the user names a dependency by description instead of ID, look it up in
+  that list. If a dependency cannot be found, ask the user.
 - **Ask only when necessary:** if it is unclear what the task is about at all, ask the user
   before creating the file. Otherwise create the task and mention any assumptions you made.
 - If the user describes several independent tasks, create one task per piece of work and
@@ -44,21 +45,22 @@ Rules:
   a header table or a section History; the script adds them.
 - Write acceptance criteria as a checklist (`- [ ] ...`), one verifiable condition per line.
   Prefer criteria that can be checked by a command, a test or an inspection. Do not repeat
-  criteria that apply to every task; they are defined in `doc/aiTaskDefinitionOfDone.md`
-  (e.g. that the documentation is updated) and checked by `implement-task`.
+  criteria that apply to every task; they are defined in
+  `aims-development/doc/aiTaskDefinitionOfDone.md` (e.g. that the documentation is updated) and
+  checked by `implement-task`.
 - If the task changes the AIMS content (the AIMS documents, skills and scripts in the main
   directory, see the section "Operating the AIMS" of `AGENTS.md`), add the acceptance
   criterion that the requirements map `iso42001-map.md` is updated accordingly: the status and
   the implementation links of every ISO/IEC 42001 requirement or Annex A control the change
-  affects (see `doc/architecture.md`, topic 6).
-- The new task must fulfill `doc/aiTaskDefinitionOfReady.md`.
+  affects (see `aims-development/doc/architecture.md`, topic 6).
+- The new task must fulfill `aims-development/doc/aiTaskDefinitionOfReady.md`.
 
 ## 3. Create the task
 
 Create the complete task with one call. Leave out `--deps` or `--link` if there are none:
 
 ```bash
-scripts/tasks.sh new "<short description>" --deps TASK-0002,TASK-0005 --link <URL> --body - <<'EOF'
+aims-development/scripts/tasks.sh new "<short description>" --deps TASK-0002,TASK-0005 --link <URL> --body - <<'EOF'
 ## Motivation
 
 ...
@@ -85,8 +87,9 @@ the repository.
 
 ## 4. Verify and report
 
-1. Run `scripts/check-consistency.sh`, and `scripts/tasks.sh list open` to check that the new
-   task appears with the correct ID and short description.
+1. Run `aims-development/scripts/check-consistency.sh`, and
+   `aims-development/scripts/tasks.sh list open` to check that the new task appears with the
+   correct ID and short description.
 2. Report the task ID and file path to the user, together with a short summary of the task
    and any assumptions you made.
 

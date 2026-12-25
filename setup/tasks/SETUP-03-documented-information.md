@@ -66,7 +66,8 @@ python3 setup/scripts/setup_aims.py set document_copies "<way to get the documen
 - `policy/control-of-documented-information.md`: the overview table and the sections 2, 5, 6
   and 8
 - Without a Git server, also the sections 4 and 7 of the policy, `AGENTS.md`, `README.md`,
-  `doc/architecture.md`, `doc/context.md` and `doc/qualityobjectives.md`
+  `aims-development/doc/architecture.md`, `aims-development/doc/context.md` and
+  `aims-development/doc/qualityobjectives.md`
 
 ## Completion check
 

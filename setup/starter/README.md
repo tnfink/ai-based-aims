@@ -7,7 +7,8 @@ aica-ai-ms.
 
 ## Getting started
 
-1. Clone this repository and install the tools listed in `doc/developerInfrastructure.md`.
+1. Clone this repository and install the tools listed in
+   `aims-development/doc/developerInfrastructure.md`.
 2. Activate the Git hooks once per clone: `git config core.hooksPath .githooks`. They update
    the generated reports with every commit.
 3. Start your AI coding assistant in the repository. It reads its instructions from
@@ -29,12 +30,13 @@ section and the directory `setup/`.
 | `processes/`           | One directory per AIMS process                                   |
 | `registers/`           | Registers, e.g. AI systems and risks                             |
 | `reports/`             | Generated reports, e.g. `reports/reviews.md`: the reviews due    |
-| `doc/`, `aitasks/`     | Documentation and tasks for changing the AIMS                    |
-| `scripts/`, `skills/`, `tests/` | Scripts, AI skills and tests                            |
+| `scripts/`, `skills/`  | Scripts and AI skills                                            |
+| `aims-development/`    | Files used only to change the AIMS: tasks, documentation, scripts and tests; they do not belong to the AIMS itself |
 
 ## Changing the AIMS
 
 Changes of the documents follow the policy `policy/control-of-documented-information.md`.
-Changes of the structure, skills and scripts are specified as tasks in `aitasks/` and follow
-`doc/swDevelopmentProcess.md`; `scripts/check.sh` runs all tests and checks (see
-`doc/buildAndTest.md`).
+Changes of the structure, skills and scripts are specified as tasks in
+`aims-development/aitasks/` and follow `aims-development/doc/swDevelopmentProcess.md`;
+`aims-development/scripts/check.sh` runs all tests and checks (see
+`aims-development/doc/buildAndTest.md`).

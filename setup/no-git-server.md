@@ -6,9 +6,9 @@ AIMS without a Git server.
 
 Format: a heading per file, and below it pairs of code blocks. The first block of a pair is the
 passage, which must occur exactly once in the file, the second one its replacement. The paths
-are those of the initialized AIMS: `README.md` and the files in `doc/` come from
+are those of the initialized AIMS: `README.md` and the files in `aims-development/doc/` come from
 `setup/starter/`. Whoever changes a passage in a document also changes it here; otherwise
-`tests/test_setup_aims.py` fails.
+`aims-development/tests/test_setup_aims.py` fails.
 
 ## policy/control-of-documented-information.md
 
@@ -263,15 +263,17 @@ has read access to the AIMS repository
 ## README.md
 
 ```text
-1. Clone this repository and install the tools listed in `doc/developerInfrastructure.md`.
+1. Clone this repository and install the tools listed in
+   `aims-development/doc/developerInfrastructure.md`.
 ```
 
 ```text
 1. Open this repository at its storage place (`policy/control-of-documented-information.md`,
-   section 2) and install the tools listed in `doc/developerInfrastructure.md`.
+   section 2) and install the tools listed in
+   `aims-development/doc/developerInfrastructure.md`.
 ```
 
-## doc/architecture.md
+## aims-development/doc/architecture.md
 
 ```text
 The AIMS is read through the Markdown rendering of the organization's Git server.
@@ -308,7 +310,7 @@ The workflow
 `.github/workflows/checks.yml` is only needed on GitHub and can be deleted.
 ```
 
-## doc/context.md
+## aims-development/doc/context.md
 
 ```text
 - The AIMS is hosted on the organization's Git server, which provides access control and
@@ -320,7 +322,7 @@ The workflow
   the policy `policy/control-of-documented-information.md`.
 ```
 
-## doc/qualityobjectives.md
+## aims-development/doc/qualityobjectives.md
 
 ```text
 mostly by Git and the Git server.

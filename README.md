@@ -35,14 +35,15 @@ documents in Git and an AI coding assistant (AICA).
 ## Availability
 
 aica-ai-ms is open source and published under the BSD Zero Clause License (0BSD), see
-[`LICENSE`](LICENSE). It is a project template, distributed as a public GitHub repository
-that organizations clone (see [`doc/architecture.md`](doc/architecture.md), topics 1 and 9).
+[`LICENSE`](LICENSE). It is a project template, distributed as a public GitHub repository that
+organizations clone (see
+[`aims-development/doc/architecture.md`](aims-development/doc/architecture.md), topics 1 and 9).
 
 ## Set up an AIMS
 
 aica-ai-ms is a project template: an organization's AIMS is a copy of this repository that is
-set up in place (decided in TASK-0029, see [`doc/architecture.md`](doc/architecture.md),
-topics 1 and 9):
+set up in place (decided in TASK-0029, see
+[`aims-development/doc/architecture.md`](aims-development/doc/architecture.md), topics 1 and 9):
 
 1. Clone this repository.
 2. Run the initialization script `python3 setup/scripts/init_aims.py` (or ask the AI to run
@@ -68,16 +69,19 @@ introduces its development process.
 
 ### Prerequisites
 
-Install the tools listed in [`doc/developerInfrastructure.md`](doc/developerInfrastructure.md)
+Install the tools listed in
+[`aims-development/doc/developerInfrastructure.md`](aims-development/doc/developerInfrastructure.md)
 and an AI coding assistant, then start the assistant in the project directory, e.g. `claude`.
 The commands to run the tests and checks and to update the generated reports are described in
-[`doc/buildAndTest.md`](doc/buildAndTest.md); `scripts/check.sh` runs all tests and checks.
+[`aims-development/doc/buildAndTest.md`](aims-development/doc/buildAndTest.md);
+`aims-development/scripts/check.sh` runs all tests and checks.
 
 ### Working with tasks
 
-All work is specified as tasks in `aitasks/` and follows the process in
-[`doc/swDevelopmentProcess.md`](doc/swDevelopmentProcess.md). In Claude Code, the skills are
-slash commands; in other assistants, ask e.g. "improve TASK-0003".
+All work is specified as tasks in `aims-development/aitasks/` and follows the process in
+[`aims-development/doc/swDevelopmentProcess.md`](aims-development/doc/swDevelopmentProcess.md).
+In Claude Code, the skills are slash commands; in other assistants, ask e.g. "improve
+TASK-0003".
 
 1. **Create** a task from a requirement: `/add-task <what needs to be done>`.
 2. **Improve** it: `/improve-task TASK-<NNNN>` checks the task against the current state of the
@@ -87,15 +91,15 @@ slash commands; in other assistants, ask e.g. "improve TASK-0003".
    Definition of Done before setting the task to `done`.
 4. **Review** the result, and ask the AI to commit it when you are satisfied.
 
-The most important commands of `scripts/tasks.sh`:
+The most important commands of `aims-development/scripts/tasks.sh`:
 
 ```bash
-scripts/tasks.sh list          # all tasks
-scripts/tasks.sh list open     # only open tasks
-scripts/tasks.sh list -deps    # all tasks with their dependencies
-scripts/tasks.sh status TASK-0003 waiting "Waiting for the user's ratings"
-                               # change the status (recorded in the task's history)
-scripts/tasks.sh help          # all commands
+aims-development/scripts/tasks.sh list          # all tasks
+aims-development/scripts/tasks.sh list open     # only open tasks
+aims-development/scripts/tasks.sh list -deps    # all tasks with their dependencies
+aims-development/scripts/tasks.sh status TASK-0003 waiting "Waiting for the user's ratings"
+                                                # change the status (recorded in the task's history)
+aims-development/scripts/tasks.sh help          # all commands
 ```
 
 ### Repository overview
@@ -104,40 +108,42 @@ scripts/tasks.sh help          # all commands
 |--------------|-------------------------------------------------------------------------|
 | `AGENTS.md`  | Instructions for AI coding assistants: operating and changing the AIMS  |
 | `CLAUDE.md`  | Imports `AGENTS.md`, so Claude Code loads the same instructions         |
-| `aitasks/`   | Tasks for the AI, one Markdown file per task                            |
-| `doc/`       | All project documentation                                               |
-| `scripts/`   | All scripts                                                             |
+| `aims-development/` | Everything used to change the AIMS; it does not belong to the AIMS itself: `aitasks/` (tasks for the AI, one Markdown file per task), `doc/` (all project documentation), `scripts/` (development scripts), `tests/` (unit tests of the AIMS scripts and the AIMS documents) |
+| `scripts/`   | AIMS scripts                                                            |
 | `skills/`    | Skills for the AI (`.claude/skills` links here for Claude Code)         |
 | `policy/`, `processes/`, `registers/` | AIMS documents: policies, one directory per AIMS process, registers |
 | `reports/`   | Reports generated from the AIMS documents with every commit             |
 | `iso42001-map.md` | ISO/IEC 42001 requirements map of the AIMS                         |
 | `.githooks/` | Git hooks of the AIMS (activate with `git config core.hooksPath .githooks`) |
 | `.github/workflows/` | GitHub Actions workflow that runs all tests and checks           |
-| `tests/`     | Unit tests of the AIMS scripts and the AIMS documents                   |
 | `setup/`     | Everything used only until the end of the setup: scripts, setup skill, setup tasks |
 
 Key documents:
 
-- [`doc/swDevelopmentProcess.md`](doc/swDevelopmentProcess.md): the AI-based development process
-- [`doc/developerInfrastructure.md`](doc/developerInfrastructure.md): the tools every developer
-  needs, and which the AI may rely on
-- [`doc/aiTaskDefinitionOfReady.md`](doc/aiTaskDefinitionOfReady.md) /
-  [`doc/aiTaskDefinitionOfDone.md`](doc/aiTaskDefinitionOfDone.md): criteria a task must meet
-  before work starts and before it is done
+- [`aims-development/doc/swDevelopmentProcess.md`](aims-development/doc/swDevelopmentProcess.md):
+  the AI-based development process
+- [`aims-development/doc/developerInfrastructure.md`](aims-development/doc/developerInfrastructure.md):
+  the tools every developer needs, and which the AI may rely on
+- [`aims-development/doc/aiTaskDefinitionOfReady.md`](aims-development/doc/aiTaskDefinitionOfReady.md)
+  /
+  [`aims-development/doc/aiTaskDefinitionOfDone.md`](aims-development/doc/aiTaskDefinitionOfDone.md):
+  criteria a task must meet before work starts and before it is done
 
 Skills:
 
 - `add-task`, `improve-task`, `implement-task`: create, review and implement tasks
-- `review-documentation`: checks all documents in `doc/` for consistency and correctness
+- `review-documentation`: checks all documents in `aims-development/doc/` for consistency and
+  correctness
 - `review-ai-specs`: checks `AGENTS.md`, the skills and the other AI docs for speed, efficiency
   and correctness
 - `perform-qa-measurements`: executes all QA measurements and reports the results
 
 Scripts:
 
-- `scripts/tasks.sh`: lists and creates tasks and changes their status
-- `scripts/test.sh`: automated tests for the scripts
-- `scripts/check-consistency.sh`: consistency checks of scripts, tasks, skills and links
-- `scripts/check.sh`: runs all tests and checks with a single command
+- `aims-development/scripts/tasks.sh`: lists and creates tasks and changes their status
+- `aims-development/scripts/test.sh`: automated tests for the scripts
+- `aims-development/scripts/check-consistency.sh`: consistency checks of scripts, tasks, skills
+  and links
+- `aims-development/scripts/check.sh`: runs all tests and checks with a single command
 - `scripts/reports.py`, `scripts/frontmatter.py`: the AIMS scripts; they create the reports
   and read the front matter of the AIMS documents

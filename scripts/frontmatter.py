@@ -1,7 +1,7 @@
 """Reader for the front matter subset used by the AIMS documents of aica-ai-ms.
 
 A document starts with a front matter between two lines containing only ``---``. Inside, only
-these lines are allowed (see doc/architecture.md, topic 3):
+these lines are allowed (see aims-development/doc/architecture.md, topic 3):
 
 - ``key: value``: a flat string value (may be empty),
 - ``key: [a, b]``: a list of strings,

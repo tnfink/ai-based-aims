@@ -17,23 +17,24 @@ This is the project **aica-ai-ms**. It was created from a template for software
 development projects that rely heavily on an AI coding assistant.
 
 aica-ai-ms is the **AIMS template**: a project template for an AI management system (AIMS)
-compliant with ISO/IEC 42001 for any organization (terms: `doc/architecture.md`,
-"Terms"): an organization clones it and sets up its AIMS in place (`doc/architecture.md`,
-topics 1 and 9). The AIMS content is in the main directory of this repository. It
-eases the operation of the AIMS by managing all AIMS documents as Markdown files in Git and by
-providing AI skills, so that an AI coding assistant implements the AIMS processes; the AIMS
-also tracks its conformity with ISO/IEC 42001. aica-ai-ms is open source under the 0BSD
-license. Its context and constraints (e.g. no ISO/IEC 42001 text in the project) are described
-in `doc/context.md`.
+compliant with ISO/IEC 42001 for any organization (terms:
+`aims-development/doc/architecture.md`, "Terms"): an organization clones it and sets up its AIMS
+in place (`aims-development/doc/architecture.md`, topics 1 and 9). The AIMS content is in the
+main directory of this repository. It eases the operation of the AIMS by managing all AIMS
+documents as Markdown files in Git and by providing AI skills, so that an AI coding assistant
+implements the AIMS processes; the AIMS also tracks its conformity with ISO/IEC 42001.
+aica-ai-ms is open source under the 0BSD license. Its context and constraints (e.g. no ISO/IEC
+42001 text in the project) are described in `aims-development/doc/context.md`.
 
 **Tech stack:** Python 3.12 or later with the standard library only (AIMS and setup
 scripts), Markdown with a front matter subset for all AIMS documents, Git; `unittest` for the
 tests and Ruff for the static quality check. There is no build step. The commands to test and
-check are in [`doc/buildAndTest.md`](doc/buildAndTest.md).
+check are in [`aims-development/doc/buildAndTest.md`](aims-development/doc/buildAndTest.md).
 
 The domain, the problems solved and the features of the application are described in
-`README.md`. Keep this section up to date with project-specific information (purpose,
-tech stack, and a reference to `doc/buildAndTest.md` for the build and test commands).
+`README.md`. Keep this section up to date with project-specific information (purpose, tech
+stack, and a reference to `aims-development/doc/buildAndTest.md` for the build and test
+commands).
 
 ## Setup of the AIMS
 
@@ -64,7 +65,7 @@ organization in this file); they are valid in the front matter and in the body.
 | `processes/<process>/` | One directory per AIMS process: procedure, templates, records    |
 | `registers/`           | Registers: AI system inventory, risks, objectives, competences, systems |
 | `skills/`              | Skills for the AI assistant, one subdirectory per skill with a `SKILL.md` (AIMS and development skills side by side) |
-| `scripts/`             | Scripts for consistent access to the AIMS: [`reports.py`](scripts/reports.py) creates the reports, [`frontmatter.py`](scripts/frontmatter.py) reads the front matter; also the development scripts |
+| `scripts/`             | Scripts for consistent access to the AIMS: [`reports.py`](scripts/reports.py) creates the reports, [`frontmatter.py`](scripts/frontmatter.py) reads the front matter |
 | `reports/`             | Generated reports, e.g. `reports/reviews.md` (documents due for review); never edit them by hand |
 | `.githooks/`           | Git hooks of the AIMS: the pre-commit hook updates the reports with every commit |
 | `.github/workflows/`   | GitHub Actions workflow that runs all tests and checks; can be deleted in an AIMS that is not on GitHub |
@@ -113,14 +114,14 @@ organization in this file); they are valid in the front matter and in the body.
 ### ISO/IEC 42001 source
 
 A licensed copy of ISO/IEC 42001 outside this repository (a local path or a URL) can be
-configured with the key `iso_source`: in the front matter above for the whole organization,
-or for a personal copy in the git-ignored file `local-settings.md` (see
-`doc/buildAndTest.md`). If one is configured, consult it when you need what a chapter or
-Annex A control requires (e.g. `6.1.2`, `A.5.2`), e.g. for AIMS documents or conformance
-questions: read its index first if it has one, then only the part you need. If none is
-configured or it cannot be read, continue without it. Never copy its text into this
-repository; reference it by chapter or control number and write derived texts in your own
-words (see `doc/context.md`).
+configured with the key `iso_source`: in the front matter above for the whole organization, or
+for a personal copy in the git-ignored file `local-settings.md` (see
+`aims-development/doc/buildAndTest.md`). If one is configured, consult it when you need what a
+chapter or Annex A control requires (e.g. `6.1.2`, `A.5.2`), e.g. for AIMS documents or
+conformance questions: read its index first if it has one, then only the part you need. If none
+is configured or it cannot be read, continue without it. Never copy its text into this
+repository; reference it by chapter or control number and write derived texts in your own words
+(see `aims-development/doc/context.md`).
 
 ### Skills of the AIMS
 
@@ -130,30 +131,34 @@ No AIMS skills yet.
 
 ### Repository layout for development
 
-Put every file into the directory for its kind:
+The files used only to change the AIMS are in `aims-development/`; they do not belong to the AIMS
+itself. Put every file into the directory for its kind; paths in texts are relative to the root of
+the repository, also inside `aims-development/`:
 
-| Directory   | Content                                                                 |
-|-------------|-------------------------------------------------------------------------|
-| `doc/`      | All documentation; the only exceptions are this file, `CLAUDE.md`, the top-level `README.md` and the AIMS documents above |
-| `scripts/`  | All scripts (AIMS scripts, build, test, setup, utilities)               |
-| `skills/`   | Skills for the AI assistant (AIMS and development skills)               |
-| `aitasks/`  | Tasks for the AI assistant, one file per task                           |
-| `tests/`    | Unit tests (`unittest`) of the AIMS scripts and the AIMS documents      |
+| Directory                   | Content                                                 |
+|-----------------------------|---------------------------------------------------------|
+| `aims-development/doc/`     | All documentation; the only exceptions are this file, `CLAUDE.md`, the top-level `README.md` and the AIMS documents above |
+| `aims-development/scripts/` | Development scripts (build, test, checks, tasks)        |
+| `aims-development/aitasks/` | Tasks for the AI assistant, one file per task           |
+| `aims-development/tests/`   | Unit tests (`unittest`) of the AIMS scripts and the AIMS documents |
+| `scripts/`                  | AIMS scripts only                                       |
+| `skills/`                   | Skills for the AI assistant (AIMS and development skills) |
 
 ### Available tools
 
-Use only the tools listed in [`doc/developerInfrastructure.md`](doc/developerInfrastructure.md);
+Use only the tools listed in
+[`aims-development/doc/developerInfrastructure.md`](aims-development/doc/developerInfrastructure.md);
 add a tool there before you use it in scripts or instructions.
 
 Use stable releases of all tools, libraries and frameworks. Using a pre-release version (e.g. an
 alpha, beta or release candidate) needs the user's explicit decision, recorded in
-`doc/architecture.md`.
+`aims-development/doc/architecture.md`.
 
 ### Architecture
 
 Every implementation must follow the software architecture in
-[`doc/architecture.md`](doc/architecture.md). Read it before working on a task; a deviation
-needs the user's decision, recorded there.
+[`aims-development/doc/architecture.md`](aims-development/doc/architecture.md). Read it before
+working on a task; a deviation needs the user's decision, recorded there.
 
 ### Skills for changing the AIMS
 
@@ -163,30 +168,32 @@ check whether a skill applies and follow it. Assistants without native skill sup
 
 | Skill                  | Use it to                                                                 |
 |------------------------|---------------------------------------------------------------------------|
-| `add-task`             | create a new task in `aitasks/`                                           |
+| `add-task`             | create a new task in `aims-development/aitasks/`                                           |
 | `improve-task`         | review and improve a task before it is implemented                        |
 | `implement-task`       | implement a task (contains the rules for Definition of Ready, dependencies and Definition of Done) |
-| `review-documentation` | check all documents in `doc/` for consistency and correctness             |
+| `review-documentation` | check all documents in `aims-development/doc/` for consistency and correctness             |
 | `review-ai-specs`      | check this file, the skills and the other AI docs for speed, efficiency and correctness |
 | `perform-qa-measurements` | execute all QA measurements (tests, static and consistency checks) and report the results |
 
 `.claude/skills` is a symbolic link to `skills/`, so Claude Code registers the skills natively;
-do not put skills into `.claude/skills` directly (see `doc/developerInfrastructure.md` for
-symbolic links on Windows).
+do not put skills into `.claude/skills` directly (see
+`aims-development/doc/developerInfrastructure.md` for symbolic links on Windows).
 
 ### Conventions for development
 
 - **Scripts:** make shell scripts executable and give each a short header comment explaining
-  what it does and how to call it. The scripts are tested by `scripts/test.sh`: add tests for
-  every new script or command, and run `scripts/test.sh` after every change to a script.
+  what it does and how to call it. The development scripts are tested by
+  `aims-development/scripts/test.sh`, the AIMS scripts by the unit tests: add tests for every
+  new script or command, and run them after every change to a script.
 - **Tasks:** a task file is the specification of the work. Create, review and implement tasks
-  with the skills above. Handle tasks with `scripts/tasks.sh` (`scripts/tasks.sh help` shows
-  all commands): always create a complete task in one call with
-  `scripts/tasks.sh new "Short description" [--deps IDS] [--link URL] --body FILE`; `FILE` (or
-  `-` for standard input) contains the sections. The script assigns the ID and adds the title,
-  the header table and the History; never choose an ID or create a task file yourself. It reads
-  the `ID`, `Status`, `Dependencies` and `Short description` rows of the header table, so keep
-  their format intact (dependencies as a comma-separated list of task IDs, or `none`).
+  with the skills above. Handle tasks with `aims-development/scripts/tasks.sh`
+  (`aims-development/scripts/tasks.sh help` shows all commands): always create a complete task
+  in one call with `aims-development/scripts/tasks.sh new "Short description" [--deps IDS]
+  [--link URL] --body FILE`; `FILE` (or `-` for standard input) contains the sections. The
+  script assigns the ID and adds the title, the header table and the History; never choose an ID
+  or create a task file yourself. It reads the `ID`, `Status`, `Dependencies` and
+  `Short description` rows of the header table, so keep their format intact (dependencies as a
+  comma-separated list of task IDs, or `none`).
 - **Task status** is kept in the task file and is one of:
   - `open`: not started yet
   - `in-work`: currently being worked on
@@ -195,10 +202,10 @@ symbolic links on Windows).
   - `done`: completed, all acceptance criteria and the Definition of Done are met
   - `aborted`: will not be done (note the reason)
 
-  Always change the status with `scripts/tasks.sh status ID STATE [COMMENT]` (e.g.
-  `scripts/tasks.sh status TASK-0003 waiting "Waiting for the user's ratings"`), never by editing
-  the task file: the script records the change with a timestamp in the task's **History** and
-  requires a reason for `waiting` and `aborted`.
+  Always change the status with `aims-development/scripts/tasks.sh status ID STATE [COMMENT]`
+  (e.g. `... status TASK-0003 waiting "Waiting for the user's ratings"`),
+  never by editing the task file: the script records the change with a timestamp in the task's
+  **History** and requires a reason for `waiting` and `aborted`.
 - **Task numbers never change:** a task keeps its ID for its whole life, because commits,
   external links and other tasks refer to it. Only the setup tasks (TASK-0001 to TASK-0007) are
   numbered in the order they are done. For all later tasks, the order is given by their
@@ -209,4 +216,4 @@ symbolic links on Windows).
 ### Development process
 
 The development process of this project is described in
-[`doc/swDevelopmentProcess.md`](doc/swDevelopmentProcess.md).
+[`aims-development/doc/swDevelopmentProcess.md`](aims-development/doc/swDevelopmentProcess.md).

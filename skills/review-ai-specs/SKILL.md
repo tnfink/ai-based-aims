@@ -9,7 +9,7 @@ Reviews the documents that control the AI coding assistant and improves them so 
 works **faster** (fewer steps and round trips), more **efficiently** (less context and fewer
 tokens for the same result) and more **correctly** (no contradictions, no gaps, no outdated
 rules). This is the activity "Optimize the AI docs" of the regular maintenance in
-`doc/swDevelopmentProcess.md`.
+`aims-development/doc/swDevelopmentProcess.md`.
 
 ## 1. Gather the AI specifications
 
@@ -18,16 +18,17 @@ Read these documents completely; together they are the *AI specifications*:
 - `AGENTS.md` and `CLAUDE.md` (and any other instruction files for AI assistants, e.g.
   `.github/copilot-instructions.md` or `.cursor/rules/`, if they exist),
 - every skill: `skills/*/SKILL.md` and the files a skill refers to,
-- the documents the AI must follow by rule: `doc/aiTaskDefinitionOfReady.md`,
-  `doc/aiTaskDefinitionOfDone.md`, `doc/developerInfrastructure.md`, `doc/architecture.md`
-  (if it exists),
-- the task template in `scripts/tasks.sh` (function `print_template`) and the help texts of the
-  scripts the AI is told to use,
+- the documents the AI must follow by rule: `aims-development/doc/aiTaskDefinitionOfReady.md`,
+  `aims-development/doc/aiTaskDefinitionOfDone.md`,
+  `aims-development/doc/developerInfrastructure.md`, `aims-development/doc/architecture.md` (if
+  it exists),
+- the task template in `aims-development/scripts/tasks.sh` (function `print_template`) and the
+  help texts of the scripts the AI is told to use,
 - shared AI assistant settings checked into the repository (e.g. `.claude/settings.json`).
 
 Also collect **evidence from practice**, where available:
 
-- task histories in `aitasks/`: tasks that went to `waiting` or `aborted`, and why,
+- task histories in `aims-development/aitasks/`: tasks that went to `waiting` or `aborted`, and why,
 - `git log`: commits that corrected the AI's work or changed tasks after a review,
 - what the user reports about problems with the AI's behavior.
 
@@ -56,18 +57,19 @@ Also collect **evidence from practice**, where available:
   a short reference, unless the rule is essential in both places.
 - **Always loaded vs. on demand:** `AGENTS.md` (and `CLAUDE.md`) is loaded in every session;
   skills are only loaded when used. Move detailed procedures that are only needed for one kind
-  of work from `AGENTS.md` into a skill or a document in `doc/`, and keep `AGENTS.md` to
-  orientation and rules that apply to all work.
+  of work from `AGENTS.md` into a skill or a document in `aims-development/doc/`, and keep
+  `AGENTS.md` to orientation and rules that apply to all work.
 - **Length and wording:** remove filler, explanations the AI does not need to act, and
   repetitions. Prefer short imperative rules, lists and tables over prose. Do not shorten
   below clarity: an ambiguous rule causes more round trips than it saves.
 - **Round trips with the user:** do skills collect all questions they can ask up front instead
   of one at a time, where the answers do not depend on each other? Do they ask only when the
   answer cannot be derived from the project?
-- **Tool calls:** do skills tell the AI to use the scripts (e.g. `scripts/tasks.sh`) instead of
-  manual steps, to read only the files that are relevant, and to run independent checks
-  together? Are there manual multi-step procedures that a script would do faster and more
-  reliably? Propose such a script as a new task (skill `add-task`).
+- **Tool calls:** do skills tell the AI to use the scripts (e.g.
+  `aims-development/scripts/tasks.sh`) instead of manual steps, to read only the files that are
+  relevant, and to run independent checks together? Are there manual multi-step procedures that
+  a script would do faster and more reliably? Propose such a script as a new task (skill
+  `add-task`).
 - **Order of checks:** do skills run cheap checks that can stop the work (e.g. status,
   dependencies) before expensive ones (e.g. reading the whole project)?
 
@@ -78,9 +80,10 @@ Sort every finding into one of two groups:
 - **Corrections** that do not change the AI's behavior: fixing outdated references, typos and
   formatting, aligning a copy of a rule with its source. Apply these directly.
 - **Changes of behavior or structure**: adding, removing or changing rules, moving content
-  between `AGENTS.md`, skills and `doc/`, changing a skill's steps or description, creating or
-  merging skills, and new scripts. **Propose these to the user** with the reason (speed,
-  efficiency or correctness) and the evidence, and apply only what the user agrees to.
+  between `AGENTS.md`, skills and `aims-development/doc/`, changing a skill's steps or
+  description, creating or merging skills, and new scripts. **Propose these to the user** with
+  the reason (speed, efficiency or correctness) and the evidence, and apply only what the user
+  agrees to.
 
 Never weaken a safety rule (e.g. a required confirmation) for speed without the user's explicit
 decision.
@@ -92,9 +95,9 @@ decision.
 2. Check again that all references in the changed documents point to existing files, sections,
    skills and commands, and that the frontmatter of changed skills is intact (`name` equals the
    directory name, `description` present).
-3. Keep `doc/swDevelopmentProcess.md`, `README.md` and the skill list in `AGENTS.md` in line
-   with the skills that exist.
-4. If a script or its help text changed, run `scripts/test.sh`.
+3. Keep `aims-development/doc/swDevelopmentProcess.md`, `README.md` and the skill list in
+   `AGENTS.md` in line with the skills that exist.
+4. If a script or its help text changed, run `aims-development/scripts/test.sh`.
 
 ## 6. Report
 

@@ -15,9 +15,9 @@ there.
 ## Questions
 
 1. Does the organization have a licensed copy of ISO/IEC 42001 that all users of the AIMS can
-   read, outside of this repository? If yes, what is its path or URL?
-   *Proposal:* a URL or a path on a shared drive. If there is no common copy: none. Everything
-   works without it, and a user can still configure a personal copy (`doc/buildAndTest.md`).
+   read, outside of this repository? If yes, what is its path or URL? *Proposal:* a URL or a
+   path on a shared drive. If there is no common copy: none. Everything works without it, and a
+   user can still configure a personal copy (`aims-development/doc/buildAndTest.md`).
 
 ## Steps
 

@@ -4,7 +4,7 @@
 Usage, from the root of the clone:
     python3 setup/scripts/init_aims.py
 
-The script has no options (see doc/architecture.md, topics 1 and 9). It
+The script has no options (see aims-development/doc/architecture.md, topics 1 and 9). It
 
 1. refuses to run unless the state is "template-development", the working tree has no
    uncommitted changes, and a Git name and email are set outside this repository;
@@ -37,24 +37,24 @@ from frontmatter import FrontMatterError, read  # noqa: E402 (needs the path set
 # Files needed only to develop the AIMS template, as glob patterns relative to the repository.
 # Those that are also in STARTER_FILES are replaced, all others are removed.
 TEMPLATE_ONLY_FILES = (
-    "aitasks/TASK-*.md",
+    "aims-development/aitasks/TASK-*.md",
     "LICENSE",
-    "doc/architecture.md",
-    "doc/context.md",
-    "doc/qualityobjectives.md",
-    "tests/template_copy.py",
-    "tests/test_check_state.py",
-    "tests/test_init_aims.py",
-    "tests/test_setup_aims.py",
-    "tests/test_template_content.py",
+    "aims-development/doc/architecture.md",
+    "aims-development/doc/context.md",
+    "aims-development/doc/qualityobjectives.md",
+    "aims-development/tests/template_copy.py",
+    "aims-development/tests/test_check_state.py",
+    "aims-development/tests/test_init_aims.py",
+    "aims-development/tests/test_setup_aims.py",
+    "aims-development/tests/test_template_content.py",
 )
 STARTER_DIR = "setup/starter"
 # Files the AIMS starts with; the versions in STARTER_DIR replace those of the template.
 STARTER_FILES = (
     "README.md",
-    "doc/architecture.md",
-    "doc/context.md",
-    "doc/qualityobjectives.md",
+    "aims-development/doc/architecture.md",
+    "aims-development/doc/context.md",
+    "aims-development/doc/qualityobjectives.md",
 )
 STATE_BEFORE = "template-development"
 STATE_AFTER = "initialized"
@@ -66,12 +66,12 @@ This repository is the AI management system (AIMS) of the organization named in 
 this file. It was created from the AIMS template aica-ai-ms and evolves on its own. All AIMS
 documents are Markdown files in Git, and the AI coding assistant implements the AIMS processes
 with skills and scripts. The context and constraints of the AIMS are described in
-`doc/context.md`.
+`aims-development/doc/context.md`.
 
 **Tech stack:** Python 3.12 or later with the standard library only (AIMS scripts), Markdown
 with a front matter subset for all AIMS documents, Git; `unittest` for the tests and Ruff for
 the static quality check. There is no build step. The commands to test and check are in
-[`doc/buildAndTest.md`](doc/buildAndTest.md).
+[`aims-development/doc/buildAndTest.md`](aims-development/doc/buildAndTest.md).
 
 Keep this section and `README.md` up to date.
 
@@ -145,7 +145,7 @@ def confirm() -> bool:
     remotes = ", ".join(git("remote").split()) or "none"
     print(f"This turns {REPO_DIR} into the AIMS of your organization:")
     print("  - remove the files needed only to develop the AIMS template (e.g. its tasks)")
-    print("  - replace README.md and documents in doc/ by starter versions")
+    print("  - replace README.md and documents in aims-development/doc/ by starter versions")
     print(f"  - DELETE the complete Git history ({commits} commits) and all remotes ({remotes})")
     print("  - create a new Git repository with one initial commit")
     print("This cannot be undone. Type 'yes' to continue: ", end="", flush=True)

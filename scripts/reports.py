@@ -12,9 +12,8 @@ but writes a report file only if its content changed. The pre-commit hook in .gi
 this script and adds the reports to every commit.
 
 To add a report, write a build function that returns the content of the report and add an
-entry to REPORTS. Directories without AIMS documents (the generated reports and the
-development material: tasks, documentation, setup files, tests) are listed in EXCLUDED_DIRS
-and are never inputs of a report.
+entry to REPORTS. Directories without AIMS documents (the generated reports, the development
+files and the setup files) are listed in EXCLUDED_DIRS and are never inputs of a report.
 """
 
 from __future__ import annotations
@@ -33,7 +32,7 @@ from frontmatter import FrontMatterError, Value, parse
 AIMS_DIR = Path(__file__).resolve().parent.parent
 # Directories (relative to the AIMS) whose files are never inputs of a report: the generated
 # reports, the setup files and the development material, which contain no AIMS documents.
-EXCLUDED_DIRS = ("aitasks", "doc", "reports", "setup", "tests")
+EXCLUDED_DIRS = ("aims-development", "reports", "setup")
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 

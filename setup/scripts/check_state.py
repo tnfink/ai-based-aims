@@ -5,9 +5,9 @@ Usage:
     python3 setup/scripts/check_state.py
 
 The state is the front matter key aims_state of AGENTS.md; the states and their checks are
-described in setup/README.md. scripts/check.sh runs this script as long as it exists: it is
-removed with setup/ at the end of the setup, because an operational AIMS never returns to an
-earlier state. setup_aims.py uses the checks of this module, too.
+described in setup/README.md. aims-development/scripts/check.sh runs this script as long as it
+exists: it is removed with setup/ at the end of the setup, because an operational AIMS never
+returns to an earlier state. setup_aims.py uses the checks of this module, too.
 
 Prints the findings and exits with 1 if there are any. Does not change any file.
 """
@@ -28,6 +28,7 @@ from reports import input_files  # noqa: E402
 
 SKILL = "setup/skills/setup-aims/SKILL.md"
 TASKS_DIR = "setup/tasks"
+DOC_DIR = "aims-development/doc"
 # The files that must exist in setup/ until the end of the setup, besides the setup tasks.
 SETUP_FILES = (
     "setup/README.md",
@@ -128,9 +129,9 @@ def check_setup_skill(aims_dir: Path) -> list[str]:
 
 
 def files_with_placeholders(aims_dir: Path) -> list[str]:
-    """Return the Markdown files of the AIMS, incl. doc/, that contain a placeholder."""
+    """Return the Markdown files of the AIMS, incl. DOC_DIR, that contain a placeholder."""
     files = input_files(aims_dir, "**/*.md")
-    files += [path.relative_to(aims_dir).as_posix() for path in (aims_dir / "doc").rglob("*.md")]
+    files += [path.relative_to(aims_dir).as_posix() for path in (aims_dir / DOC_DIR).rglob("*.md")]
     return sorted(
         name
         for name in files

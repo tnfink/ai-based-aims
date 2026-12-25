@@ -1,18 +1,20 @@
 ---
 name: improve-task
-description: Review and improve an AI task from aitasks/ before it is implemented. Use when the user asks to check, review, improve, refine, update or validate a task (e.g. "improve TASK-0003"). Checks whether the task is still valid for the current state of the project, updates it if not, and looks for other errors and possible improvements.
+description: Review and improve an AI task from aims-development/aitasks/ before it is implemented. Use when the user asks to check, review, improve, refine, update or validate a task (e.g. "improve TASK-0003"). Checks whether the task is still valid for the current state of the project, updates it if not, and looks for other errors and possible improvements.
 ---
 
 # improve-task
 
-Reviews one AI task from `aitasks/` against the current state of the project and improves it,
-so that it is still valid, free of errors and unambiguous to implement. This skill only changes
-the task file; it does not implement the task.
+Reviews one AI task from `aims-development/aitasks/` against the current state of the project
+and improves it, so that it is still valid, free of errors and unambiguous to implement. This
+skill only changes the task file; it does not implement the task.
 
 ## 1. Identify the task
 
-- The user names the task by ID (e.g. `TASK-0003`) or file. Find its file in `aitasks/`.
-- If no task is given, run `scripts/tasks.sh list open` and ask the user which task to review.
+- The user names the task by ID (e.g. `TASK-0003`) or file. Find its file in
+  `aims-development/aitasks/`.
+- If no task is given, run `aims-development/scripts/tasks.sh list open` and ask the user which
+  task to review.
 - Read the whole task file.
 - If the status is `done` or `aborted`, stop and tell the user: completed tasks document past
   decisions and are not changed. If the status is `in-work` or `waiting`, warn the user that
@@ -22,11 +24,13 @@ the task file; it does not implement the task.
 
 Collect what is needed to judge the task, focused on what the task touches:
 
-- `README.md` and the documents in `doc/` relevant to the task (e.g. `doc/architecture.md`,
-  `doc/context.md`, `doc/qualityobjectives.md`, if they exist); `AGENTS.md` is already loaded.
+- `README.md` and the documents in `aims-development/doc/` relevant to the task (e.g.
+  `aims-development/doc/architecture.md`, `aims-development/doc/context.md`,
+  `aims-development/doc/qualityobjectives.md`, if they exist); `AGENTS.md` is already loaded.
 - The files, scripts and code the task refers to or will have to change.
-- All other tasks: `scripts/tasks.sh list` and, where relevant, their files, in particular the
-  dependencies and tasks that were completed after this task was created (see its **History**).
+- All other tasks: `aims-development/scripts/tasks.sh list` and, where relevant, their files, in
+  particular the dependencies and tasks that were completed after this task was created (see its
+  **History**).
 - Changes since the task was created: `git log --since=<creation timestamp>` and the changed
   files, if the repository has history.
 
@@ -47,7 +51,7 @@ Compare the task with the current state of the project:
 ## 4. Check for other errors and possible improvements
 
 - **Definition of Ready:** check the task against every criterion in
-  `doc/aiTaskDefinitionOfReady.md`.
+  `aims-development/doc/aiTaskDefinitionOfReady.md`.
 - **Consistency:** do the short description, motivation, task description and acceptance
   criteria fit together without contradictions? Is every part of the task description covered
   by an acceptance criterion?
@@ -58,8 +62,10 @@ Compare the task with the current state of the project:
 - **Scope:** is the task small enough to implement and review in one go? If not, propose
   splitting it into several tasks.
 - **Project guidelines:** does the task follow the project conventions in `AGENTS.md` (e.g.
-  documentation in `doc/`, scripts in `scripts/`, only the tools from
-  `doc/developerInfrastructure.md`)? Will it fulfill `doc/aiTaskDefinitionOfDone.md`?
+  documentation in `aims-development/doc/`, scripts in `scripts/` or
+  `aims-development/scripts/`, only the tools from
+  `aims-development/doc/developerInfrastructure.md`)? Will it fulfill
+  `aims-development/doc/aiTaskDefinitionOfDone.md`?
 - **Form:** spelling, grammar, formatting, leftover placeholder comments.
 
 ## 5. Decide what to change
@@ -85,11 +91,12 @@ constraints wherever it is still correct.
   - **Short description:** only with the user's consent; keep the row format and update the
     title line to match. The file name stays unchanged.
   - **Abort:** if the user agrees that the task is obsolete, set the status with
-    `scripts/tasks.sh status <ID> aborted "<reason>"`; the script records it in the history.
+    `aims-development/scripts/tasks.sh status <ID> aborted "<reason>"`; the script records it in
+    the history.
 - **Split:** create the new tasks with the skill `add-task`, reduce this task accordingly and
   link the tasks via dependencies. If the new tasks must be done before this one, add them to
   this task's **Dependencies**; never renumber tasks (see `AGENTS.md`).
-- Run `scripts/tasks.sh list` and check that the task is still listed correctly.
+- Run `aims-development/scripts/tasks.sh list` and check that the task is still listed correctly.
 
 ## 7. Report
 

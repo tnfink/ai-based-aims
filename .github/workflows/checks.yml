@@ -1,4 +1,4 @@
-# Runs all tests and checks of this repository (QA-15, see doc/buildAndTest.md).
+# Runs all tests and checks of this repository (QA-15, see aims-development/doc/buildAndTest.md).
 # Repositories that are not on GitHub do not need this file and can delete it.
 name: Checks
 
@@ -17,7 +17,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # The version of doc/developerInfrastructure.md.
+  # The version of aims-development/doc/developerInfrastructure.md.
   RUFF_VERSION: "0.17.6"
 
 jobs:
@@ -42,7 +42,7 @@ jobs:
       - name: Install Ruff
         run: python3 -m pip install "ruff==$RUFF_VERSION"
       - name: Run all tests and checks
-        run: scripts/check.sh
+        run: aims-development/scripts/check.sh
 
   unit-tests-windows:
     name: Unit tests (windows-latest, Python ${{ matrix.python }})
@@ -53,7 +53,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
-      # .claude/skills is a symbolic link (doc/developerInfrastructure.md).
+      # .claude/skills is a symbolic link (aims-development/doc/developerInfrastructure.md).
       - name: Enable symbolic links in Git
         run: git config --global core.symlinks true
       - uses: actions/checkout@v7
@@ -64,4 +64,4 @@ jobs:
           python-version: ${{ matrix.python }}
           check-latest: true
       - name: Run the unit tests
-        run: python3 -m unittest
+        run: python3 -m unittest discover -s aims-development/tests -t aims-development

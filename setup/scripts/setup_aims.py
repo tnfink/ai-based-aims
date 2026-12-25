@@ -321,7 +321,7 @@ def command_finish(args: argparse.Namespace) -> None:
         )
     remove_tree(REPO_DIR / "setup")
     print("The setup is finished: the AIMS is operational, and setup/ is removed.")
-    print("Run scripts/check.sh and commit the result.")
+    print("Run aims-development/scripts/check.sh and commit the result.")
 
 
 def parser() -> argparse.ArgumentParser:

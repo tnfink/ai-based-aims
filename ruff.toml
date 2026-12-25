@@ -1,11 +1,12 @@
-# Configuration of Ruff, the static quality check (see doc/architecture.md, topic 10).
+# Configuration of Ruff, the static quality check (see
+# aims-development/doc/architecture.md, topic 10).
 target-version = "py312"
 line-length = 100
 # The scripts in these directories are imported directly (e.g. `import frontmatter`): own
 # modules.
-src = [".", "scripts", "setup/scripts"]
+src = [".", "aims-development", "scripts", "setup/scripts"]
 
 [lint]
-# S: security rules (QA measure M5, doc/qameasures.md). Suppress a finding only with a
-# comment that gives the reason.
+# S: security rules (QA measure M5, aims-development/doc/qameasures.md). Suppress a finding
+# only with a comment that gives the reason.
 select = ["E", "F", "W", "I", "B", "UP", "S"]
