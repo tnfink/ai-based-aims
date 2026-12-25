@@ -6,7 +6,7 @@
 | **Short description** | Risk management for the AI systems |
 | **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
-| **Dependencies**  | TASK-0025 |
+| **Dependencies**  | TASK-0025, TASK-0042, TASK-0043 |
 
 ## Motivation
 
