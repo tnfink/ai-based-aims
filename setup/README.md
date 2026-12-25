@@ -72,7 +72,7 @@ is inserted at its place, and the later ones are renumbered (file name, title an
   - *Purpose*: why the organization needs this step
   - *Questions*: the questions to ask, with proposed answers; in several rounds only if later
     answers depend on earlier ones
-  - *Steps*: the script to run
+  - *Steps*: the scripts to run, and the changes to make by hand
   - *Documents tailored*: the files that change
   - *Completion check*: how to check the result
 

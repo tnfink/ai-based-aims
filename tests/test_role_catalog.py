@@ -9,6 +9,8 @@ from tests.aims_documents import REPO_DIR, aims_documents
 CATALOG = REPO_DIR / "policy" / "roles.md"
 ROLE_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 -]*$")
 ROW = re.compile(r'^\| <a id="([^"]*)"></a>([^|]*?) \|')
+# Roles of the organization itself for an AI system; they have no role holders.
+ORGANIZATION_ROLES = {"AI provider", "AI producer", "AI customer", "AI partner"}
 LINK = re.compile(r"\]\(([^)\s]+)\)")
 
 
@@ -50,10 +52,11 @@ class RoleCatalogTest(unittest.TestCase):
                 self.assertRegex(name, ROLE_NAME)
                 self.assertEqual(anchor, role_id(name))
 
-    def test_role_holders_are_empty_in_the_template(self):
+    def test_roles_of_the_organization_have_no_role_holders(self):
         _, body = parse(CATALOG.read_text(encoding="utf-8"), str(CATALOG))
         for line in body.splitlines():
-            if ROW.match(line):
+            match = ROW.match(line)
+            if match and match.group(2).strip() in ORGANIZATION_ROLES:
                 self.assertEqual(line.rstrip().split("|")[-2].strip(), "", line)
 
     def test_owner_and_approvers_are_roles_of_the_catalog(self):

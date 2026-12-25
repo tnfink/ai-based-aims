@@ -34,6 +34,7 @@ EXPECTED_PLACEHOLDERS = {
         "scope_boundaries",
         "scope_exclusions",
     ],
+    "policy/roles.md": ["ai_officer_holder", "top_management_holder"],
 }
 
 

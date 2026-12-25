@@ -13,7 +13,7 @@ next_review:
 # Role catalog
 
 This catalog defines the roles of the AI management system (AIMS) with their responsibilities
-and authorities, and the persons who currently hold them (ISO/IEC 42001, chapter 5.3, and
+and authorities, and who currently holds them (ISO/IEC 42001, chapter 5.3, and
 Annex A control A.3.2). It also contains the roles the organization itself can have for an AI
 system (chapter 4.1). It is the only place where AIMS roles are defined.
 
@@ -29,16 +29,22 @@ system (chapter 4.1). It is the only place where AIMS roles are defined.
   replaced by hyphens (e.g. `AI Officer` has the id `ai-officer`).
 - Documents that name a role in their text link it to its row in this catalog, e.g.
   [AI Officer](#ai-officer); from another directory the link contains the path to this file.
-- The column *Current role holders* names the persons who currently hold the role, if they are
-  known. Top management assigns the role holders; a change of a role holder is a change of this
-  document. The column stays empty for a role of the organization for an AI system, because
-  the organization itself holds this role; it can have several of these roles.
+- The role name *AI Officer* is fixed: scripts, tests and other documents may rely on it. If the
+  organization has another role that does this work, e.g. Head of Quality, the column *Current
+  role holders* refers to it.
+- The column *Current role holders* names who currently holds the role: a function of the
+  organization, or persons. Prefer functions, because names are personal data and hard to remove
+  from the Git history. [Top management](#top-management) assigns the role holders; a change of
+  a role holder is a change of this document. The column stays empty for a role of the
+  organization for an AI system, because the organization itself holds this role; it can have
+  several of these roles.
 
 ## Roles
 
 | Role | Description | Current role holders |
 |------|-------------|----------------------|
-| <a id="ai-officer"></a>AI Officer | Short name: AIO. Responsible for the AIMS as a whole: ensures that the AIMS conforms to ISO/IEC 42001 and reports on its performance to top management. Owns and approves the AIMS documents unless a document names other roles, and decides on the complete removal of information from the Git history. | |
+| <a id="ai-officer"></a>AI Officer | Short name: AIO. Responsible for the AIMS as a whole: ensures that the AIMS conforms to ISO/IEC 42001 and reports on its performance to [top management](#top-management). Owns and approves the AIMS documents unless a document names other roles, and decides on the complete removal of information from the Git history. | TO-BE-SET(ai_officer_holder) |
+| <a id="top-management"></a>Top management | The person or group that directs the organization at the highest level, within the scope of the AIMS. Assigns the holders of the roles, provides the resources for the AIMS and receives the reports of the [AI Officer](#ai-officer) on its performance. | TO-BE-SET(top_management_holder) |
 | <a id="ai-provider"></a>AI provider | Role of the organization for an AI system: offers an AI system, or a product, service or platform based on AI, to others. | |
 | <a id="ai-producer"></a>AI producer | Role of the organization for an AI system: designs, develops, tests, deploys or operates the AI system. | |
 | <a id="ai-customer"></a>AI customer | Role of the organization for an AI system: uses an AI system, or a product or service based on AI, that another organization provides. | |

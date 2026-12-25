@@ -71,7 +71,7 @@ class CheckStateTest(unittest.TestCase):
         self.assertIn("not consecutive", "\n".join(self.findings()))
 
     def test_the_final_setup_task_must_be_the_last_one(self):
-        (self.aims / "setup" / "tasks" / "SETUP-05-finish-setup.md").unlink()
+        (self.aims / "setup" / "tasks" / "SETUP-06-finish-setup.md").unlink()
         self.assertIn("the last setup task must be", "\n".join(self.findings()))
 
     def test_setup_task_layout(self):

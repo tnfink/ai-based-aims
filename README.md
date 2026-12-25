@@ -56,8 +56,8 @@ topics 1 and 9):
 
 [`setup/README.md`](setup/README.md) describes the steps and the states of an AIMS. So far, the
 setup asks for the name of the organization, the source of the ISO/IEC 42001 text, the
-management of documented information and the context of the organization; more setup tasks
-follow.
+management of documented information, the context of the organization and its roles; more setup
+tasks follow.
 
 ## Development
 

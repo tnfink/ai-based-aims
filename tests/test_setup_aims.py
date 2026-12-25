@@ -41,6 +41,12 @@ CONTEXT_FROM_FILES = {
     "interested_parties",
     "scope_boundaries",
 }
+ROLES = "policy/roles.md"
+ROLE_ANSWERS = {
+    "ai_officer_holder": "Head of Quality",
+    "top_management_holder": "Managing directors",
+}
+FURTHER_ROLE = '| <a id="data-steward"></a>Data Steward | Checks the data. | Head of IT |'
 SOURCE_SECTION = "\n### ISO/IEC 42001 source\n"
 
 
@@ -86,6 +92,27 @@ class SetupAimsTest(TemplateCopyTest):
             else:
                 self.succeed("set", key, value)
 
+    def replace(self, name, old, new):
+        file = self.aims / name
+        text = file.read_text(encoding="utf-8")
+        self.assertEqual(text.count(old), 1, f"{old} in {name}")
+        file.write_text(text.replace(old, new), encoding="utf-8", newline="\n")
+
+    def tailor_the_role_catalog(self):
+        for key, value in ROLE_ANSWERS.items():
+            self.succeed("set", key, value)
+        # The AI makes these changes by hand.
+        self.replace(ROLES, '| <a id="ai-provider">', f'{FURTHER_ROLE}\n| <a id="ai-provider">')
+        for name, approvers in (
+            (ROLES, "Top management"),
+            (CONTEXT, "Top management"),
+            (POLICY, "AI Officer, Data Steward"),
+        ):
+            self.replace(name, "\napprovers: [AI Officer]\n", f"\napprovers: [{approvers}]\n")
+
+    def check_role_catalog(self):
+        return self.run_command(sys.executable, "-m", "unittest", "tests.test_role_catalog")
+
     def complete_all_but_the_final_task(self):
         self.succeed("next")
         self.succeed("set", "organization_name", NAME)
@@ -101,11 +128,14 @@ class SetupAimsTest(TemplateCopyTest):
         self.fill_in_the_context()
         self.succeed("done", "SETUP-04")
         self.commit("SETUP-04: Context of the organization")
+        self.tailor_the_role_catalog()
+        self.succeed("done", "SETUP-05")
+        self.commit("SETUP-05: Role catalog")
 
     def test_sets_up_the_aims(self):
         output = self.succeed("next")
         self.assertIn("The state is now 'in-setup'.", output)
-        self.assertIn("(0 of 5 done): SETUP-01", output)
+        self.assertIn("(0 of 6 done): SETUP-01", output)
         self.assertIn("## Questions", output)
         self.assertEqual(self.agents()[0]["aims_state"], "in-setup")
         self.assertNotIn("The state is now", self.succeed("next"))
@@ -114,7 +144,7 @@ class SetupAimsTest(TemplateCopyTest):
         data, body = self.agents()
         self.assertEqual(data["organization"], NAME)
         self.assertIn(f"# AGENTS.md: AI management system of {NAME}\n", body)
-        self.assertIn("(4 of 5 done): SETUP-05", self.succeed("next"))
+        self.assertIn("(5 of 6 done): SETUP-06", self.succeed("next"))
         in_setup = self.aims.with_name("in-setup")
         shutil.copytree(self.aims, in_setup, symlinks=True)
 
@@ -127,7 +157,7 @@ class SetupAimsTest(TemplateCopyTest):
         self.assertIn(SOURCE_SECTION, body)
         self.assertIn("\n## Operating the AIMS\n", body)
         self.commit("Finish the setup of the AIMS")
-        self.assertEqual(self.git("rev-list", "--count", "HEAD"), "6")
+        self.assertEqual(self.git("rev-list", "--count", "HEAD"), "7")
 
         for path in self.aims.rglob("*.md"):
             with self.subTest(file=path.relative_to(self.aims).as_posix()):
@@ -207,6 +237,23 @@ class SetupAimsTest(TemplateCopyTest):
         self.assertRegex(text, r"\|-+\|-+\|\n\| EU AI Act ")
         self.assertRegex(text, r"\|-+\|-+\|-+\|\n\| Customers ")
 
+    def test_tailors_the_role_catalog(self):
+        self.succeed("next")
+        self.tailor_the_role_catalog()
+        text = (self.aims / ROLES).read_text(encoding="utf-8")
+        self.assertNotIn("TO-BE-SET", text)
+        self.assertRegex(text, r"</a>AI Officer \|.*\| Head of Quality \|\n")
+        self.assertRegex(text, r"</a>Top management \|.*\| Managing directors \|\n")
+        self.assertIn(f"\n{FURTHER_ROLE}\n", text)
+        result = self.check_role_catalog()
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_the_role_catalog_test_finds_an_unknown_approver(self):
+        self.replace(CONTEXT, "\napprovers: [AI Officer]\n", "\napprovers: [Unknown Role]\n")
+        result = self.check_role_catalog()
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("'Unknown Role' not found", result.stderr)
+
     def test_rejects_invalid_lines(self):
         self.succeed("next")
         for key, text, message in (
@@ -267,7 +314,7 @@ class SetupAimsTest(TemplateCopyTest):
         self.succeed("next")
         self.assertRefused("unknown setup task", "done", "SETUP-99")
         self.assertRefused("still open: SETUP-01", "done", "SETUP-02")
-        self.assertRefused("the final setup task", "done", "SETUP-05")
+        self.assertRefused("the final setup task", "done", "SETUP-06")
         self.succeed("done", "SETUP-01")
         self.assertRefused("already done", "done", "SETUP-01")
 

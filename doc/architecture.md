@@ -69,7 +69,7 @@ added the states' checks and the initialization script, TASK-0032 the setup.
   the later ones in the template (TASK-0032, user decision; discussed: a separate order number
   with gaps). A setup task has a header table with ID, short description and status (`open`
   or `done`), and the sections *Purpose*,
-  *Questions* (with proposed answers), *Steps* (the script to run),
+  *Questions* (with proposed answers), *Steps* (the scripts to run and the changes by hand),
   *Documents tailored* and *Completion check*. The questions are
   documented only in the setup tasks; there is no AIMS skill for asking them again (user
   decision, 2026-12-24, TASK-0017; first planned for the management of documented
@@ -94,6 +94,11 @@ added the states' checks and the initialization script, TASK-0032 the setup.
   all questions of a setup task in one message, unless the setup task defines several rounds
   because later answers depend on earlier ones (TASK-0020). Discussed: one script per step
   (shorter scripts, but shared code in another file).
+- **Role catalog in the setup (TASK-0023, user decisions, 2026-12-25):** a setup task asks who
+  holds the roles AI Officer and top management, who approves the documents and whether further
+  roles are needed. The role holders are placeholders, which `set` fills in. The AI changes
+  `approvers` and adds further roles by hand, and `tests/test_role_catalog.py` checks the
+  result. Discussed: a script for roles; dropped, because the test already finds the errors.
 - **Final setup task:** `finish` requires a working tree without uncommitted changes, so that
   its changes can be undone with Git. It checks that all other setup tasks are done, no
   placeholder is left and the requirements map is consistent, removes the setup sections (see
@@ -276,20 +281,24 @@ iso42001-map.md           requirements map: ISO/IEC 42001 chapters and Annex A c
 
   Author and date of each change are not stored: Git records them. Scripts can create reports
   from these keys (e.g. documents whose review is due).
-- **Role catalog** (user decisions): `policy/roles.md` defines every role of
-  the AIMS in a table with the columns role name, description and current role holders
-  (empty in the template). `owner` and `approvers` contain only role names of the catalog,
-  and a new role is added to the catalog before a document uses it. Role names contain only
-  letters, digits, spaces and hyphens. Every row starts with an HTML anchor
-  `<a id="..."></a>` whose id is the role name in lower case with spaces replaced by hyphens
-  (`AI Officer` -> `ai-officer`), because Markdown creates link targets only for headings.
-  Roles named in the text of a document are linked to their row (e.g.
-  `policy/roles.md#ai-officer`); the front matter keeps plain role names. The template
-  contains the AI Officer (AIO) and the roles the organization itself can have for an AI
-  system (AI provider, AI producer, AI customer, AI partner; ISO/IEC 42001, chapter 4.1).
-  Both kinds are rows of the same table (user decision, 2026-12-25, TASK-0019): there is only
-  one role system, and role names are unique. Discussed: a second table for the roles of the
-  organization; dropped, because it would only add special rules.
+- **Role catalog** (user decisions): `policy/roles.md` defines every role of the AIMS in a table
+  with the columns role name, description and current role holders (placeholders in the
+  template, topic 1). `owner` and `approvers` contain only role names of the catalog, and a new
+  role is added to the catalog before a document uses it. Role names contain only letters,
+  digits, spaces and hyphens. Every row starts with an HTML anchor `<a id="..."></a>` whose id
+  is the role name in lower case with spaces replaced by hyphens (`AI Officer` -> `ai-officer`),
+  because Markdown creates link targets only for headings. Roles named in the text of a document
+  are linked to their row (e.g. `policy/roles.md#ai-officer`); the front matter keeps plain role
+  names. The template contains the AI Officer (AIO), top management and the roles the
+  organization itself can have for an AI system (AI provider, AI producer, AI customer, AI
+  partner; ISO/IEC 42001, chapter 4.1). Both kinds are rows of the same table (user decision,
+  2026-12-25, TASK-0019): there is only one role system, and role names are unique. Discussed: a
+  second table for the roles of the organization; dropped, because it would only add special
+  rules. The role name "AI Officer" is fixed (user decision, 2026-12-25, TASK-0023), because
+  renaming it should happen very rarely; scripts and tests may rely on it. Its role holder can
+  be another role of the organization, e.g. Head of Quality. Functions are preferred to names of
+  persons as role holders, because names are personal data and hard to remove from the Git
+  history. The roles of the organization for an AI system have no role holders.
 - **Context of the organization** (TASK-0019): `policy/context-of-the-organization.md`
   contains the issues, the interested parties and the scope (chapter 4). It does not list the
   AI systems: the list is a report generated from the register of AI systems (user decision,

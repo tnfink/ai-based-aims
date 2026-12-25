@@ -6,8 +6,8 @@ description: Set up the AIMS with the organization, one setup task after the oth
 # setup-aims
 
 Works through the setup tasks in `setup/tasks/` with the user, until the AIMS is operational.
-All changes are made by scripts or AIMS skills, never by editing the files directly. The
-script `setup/scripts/setup_aims.py` is called `setup_aims.py` below.
+Changes are made by scripts or AIMS skills; edit files directly only where a setup task
+describes it. The script `setup/scripts/setup_aims.py` is called `setup_aims.py` below.
 
 ## 1. Check the start
 

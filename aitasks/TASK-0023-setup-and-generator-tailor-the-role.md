@@ -4,7 +4,7 @@
 |-------------------|---------------------------------------------------------------|
 | **ID**            | TASK-0023 |
 | **Short description** | Setup task: tailor the role catalog |
-| **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
+| **Status**        | done <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
 | **Dependencies**  | TASK-0017, TASK-0019, TASK-0020, TASK-0022, TASK-0029, TASK-0032 |
 
@@ -69,20 +69,20 @@ changes the role catalog `policy/roles.md` in place.
 
 ## Acceptance criteria
 
-- [ ] A setup task directly after the context of the organization asks the four questions with
+- [x] A setup task directly after the context of the organization asks the four questions with
       their proposals; the IDs of the setup tasks are consecutive.
-- [ ] The role catalog of the template contains the role "Top management", placeholders for the
+- [x] The role catalog of the template contains the role "Top management", placeholders for the
       role holders of the AI Officer and of top management, and the rule that the name "AI
       Officer" is fixed and can refer to another role of the organization.
-- [ ] `tests/test_setup_aims.py` completes the new setup task with role holders, changed
+- [x] `tests/test_setup_aims.py` completes the new setup task with role holders, changed
       `approvers` and one further role; afterwards the catalog contains them and no placeholder,
       and `scripts/check.sh` passes in the states `in-setup` and `operational`.
-- [ ] A test shows that `tests/test_role_catalog.py` fails in a temporary copy if `approvers`
+- [x] A test shows that `tests/test_role_catalog.py` fails in a temporary copy if `approvers`
       names a role that is not in the catalog.
-- [ ] The setup skill allows changes by hand where a setup task describes them.
-- [ ] `doc/architecture.md` records the user decisions of this task.
-- [ ] The rows 5.3 and A.3.2 of `iso42001-map.md` have the correct status and links.
-- [ ] `scripts/check.sh` passes.
+- [x] The setup skill allows changes by hand where a setup task describes them.
+- [x] `doc/architecture.md` records the user decisions of this task.
+- [x] The rows 5.3 and A.3.2 of `iso42001-map.md` have the correct status and links.
+- [x] `scripts/check.sh` passes.
 
 ## History
 
@@ -91,3 +91,5 @@ changes the role catalog `policy/roles.md` in place.
 | Timestamp                | Status | Comment       |
 |--------------------------|--------|---------------|
 | 2026-12-16T15:14+0100 | open   | Task created  |
+| 2026-12-25T17:17+0100 | in-work | Implementation started |
+| 2026-12-25T17:19+0100 | done | All acceptance criteria and the Definition of Done are fulfilled |
