@@ -4,7 +4,7 @@
 |-------------------|---------------------------------------------------------------|
 | **ID**            | TASK-0020 |
 | **Short description** | Setup task: context of the organization |
-| **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
+| **Status**        | done <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
 | **Dependencies**  | TASK-0017, TASK-0019, TASK-0029, TASK-0032 |
 
@@ -74,22 +74,22 @@ project template of TASK-0029 and the order of the setup tasks).
 
 ## Acceptance criteria
 
-- [ ] The setup task `SETUP-04`, directly after the setup task of TASK-0017, asks for the
+- [x] The setup task `SETUP-04`, directly after the setup task of TASK-0017, asks for the
       context of the organization with the questions and rounds of the task description, the
       setup skill allows several rounds, and the
       document on the context of the organization is filled in place; the IDs of the setup
       tasks are consecutive.
-- [ ] A test runs the script with fixed answers on a temporary copy of the
+- [x] A test runs the script with fixed answers on a temporary copy of the
       repository and checks that the document contains the answers and no placeholder.
-- [ ] Tests check that `setup_aims.py set` inserts several lines from a file, and that invalid
+- [x] Tests check that `setup_aims.py set` inserts several lines from a file, and that invalid
       content leads to a clear error without any change: an empty file, a placeholder, a simple
       text or a wrong number of cells for a table, and several lines for a placeholder within a
       sentence or in the front matter.
-- [ ] `tests/test_setup_aims.py` completes the new setup task without the helper
+- [x] `tests/test_setup_aims.py` completes the new setup task without the helper
       `fill_in_the_context`, and `scripts/check.sh` passes afterwards in the states
       `in-setup` and `operational`.
-- [ ] The rows 4.1 to 4.4 of `iso42001-map.md` still have the correct status and links.
-- [ ] `scripts/check.sh` passes.
+- [x] The rows 4.1 to 4.4 of `iso42001-map.md` still have the correct status and links.
+- [x] `scripts/check.sh` passes.
 
 ## History
 
@@ -98,3 +98,5 @@ project template of TASK-0029 and the order of the setup tasks).
 | Timestamp                | Status | Comment       |
 |--------------------------|--------|---------------|
 | 2026-12-14T17:35+0100 | open   | Task created  |
+| 2026-12-25T13:19+0100 | in-work | Implementation started |
+| 2026-12-25T13:20+0100 | done | All acceptance criteria and the Definition of Done are fulfilled |

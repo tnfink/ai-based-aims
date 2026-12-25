@@ -53,6 +53,7 @@ time. The skill uses this script:
 | `next`                                   | shows the next open setup task; the first call sets the state `in-setup` |
 | `done SETUP-01`                          | marks a setup task as done                |
 | `set organization_name "Example Ltd"`   | fills in the placeholder with this key in all files; a value of a key ending in `_url` must be an http(s) URL |
+| `set external_issues --file <file>`      | the same with the lines of a UTF-8 text file: for table rows (as many cells as the header has) and for texts whose placeholder is on a line of its own |
 | `set-iso-source <path or URL>`, `--none` | sets or leaves out the source of the ISO/IEC 42001 text |
 | `finish --check`                         | checks whether the setup can be finished  |
 | `finish`                                 | checks again, sets the state `operational`, and removes this directory and the sections "Setup of the AIMS" in `AGENTS.md` and `README.md` |
@@ -69,7 +70,8 @@ is inserted at its place, and the later ones are renumbered (file name, title an
   `done`; changed only by `setup_aims.py done`; always `open` in the template)
 - **Sections**, exactly these and in this order:
   - *Purpose*: why the organization needs this step
-  - *Questions*: the questions to ask, with proposed answers
+  - *Questions*: the questions to ask, with proposed answers; in several rounds only if later
+    answers depend on earlier ones
   - *Steps*: the script to run
   - *Documents tailored*: the files that change
   - *Completion check*: how to check the result

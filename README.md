@@ -55,8 +55,9 @@ topics 1 and 9):
    result. The final setup task removes `setup/` and sets the AIMS to "operational".
 
 [`setup/README.md`](setup/README.md) describes the steps and the states of an AIMS. So far, the
-setup asks for the name of the organization, the source of the ISO/IEC 42001 text and the
-management of documented information; more setup tasks follow.
+setup asks for the name of the organization, the source of the ISO/IEC 42001 text, the
+management of documented information and the context of the organization; more setup tasks
+follow.
 
 ## Development
 

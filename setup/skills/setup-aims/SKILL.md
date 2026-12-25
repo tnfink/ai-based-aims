@@ -22,9 +22,9 @@ script `setup/scripts/setup_aims.py` is called `setup_aims.py` below.
 1. Run `python3 setup/scripts/setup_aims.py next`. It shows the next open setup task; the
    first call also switches the state to `in-setup`. If the setup was interrupted, it
    continues at the right place.
-2. Explain the purpose briefly and ask the questions of the task, all in one message. Propose
-   answers where the task gives them. Never invent an answer, and keep the user's answers as
-   given.
+2. Explain the purpose briefly and ask the questions of the task, all in one message unless
+   the setup task defines several rounds. Propose answers where the task gives them. Never
+   invent an answer, and keep the user's answers as given.
 3. Follow the steps of the task. If a script reports an error, nothing was changed: explain
    the error and ask for a corrected answer.
 4. Do the completion check of the task and show the user the result (e.g. with `git diff`).

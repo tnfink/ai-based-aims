@@ -8,6 +8,9 @@ the repository:
     python3 setup/scripts/setup_aims.py done SETUP-01     mark this setup task as done
     python3 setup/scripts/setup_aims.py set KEY VALUE     fill in the placeholder
                                                           TO-BE-SET(KEY) in all files
+    python3 setup/scripts/setup_aims.py set KEY --file FILE
+                                                          the same with the lines of FILE, e.g.
+                                                          the rows of a table
     python3 setup/scripts/setup_aims.py set-iso-source SOURCE | --none
                                                           set or leave out the path or URL of
                                                           the ISO/IEC 42001 text
@@ -38,6 +41,8 @@ from init_aims import InitError, git, remove_tree, use_utf8
 
 REPO_DIR = Path(__file__).resolve().parent.parent.parent
 AGENTS_MD = REPO_DIR / "AGENTS.md"
+TABLE_SEPARATOR = re.compile(r"^\|[ :|-]+\|$")
+CELL_BORDER = re.compile(r"(?<!\\)\|")
 SETUP_SECTION = re.compile(r"^## Setup of the AIMS\n.*?(?=^## |\Z)", re.M | re.S)
 
 
@@ -99,6 +104,54 @@ def check_url(url: str) -> str:
     return url
 
 
+def read_lines(key: str, file: Path) -> list[str]:
+    """Return the lines of FILE without empty lines at the start and the end."""
+    try:
+        text = file.read_text(encoding="utf-8-sig")
+    except UnicodeDecodeError as error:
+        raise SetupError(f"{file} is not a UTF-8 text file") from error
+    lines = [line.rstrip() for line in text.strip().split("\n")]
+    if lines == [""]:
+        raise SetupError(f"the value of '{key}' is empty: {file}")
+    for line in lines:
+        if not line.isprintable():
+            raise SetupError(f"the value of '{key}' contains a control character: {line!r}")
+        if check_state.PLACEHOLDER.search(line):
+            raise SetupError(f"the value of '{key}' contains a placeholder: {line}")
+    return lines
+
+
+def check_row(key: str, row: str, columns: int) -> None:
+    """Check that ROW is a table row with COLUMNS cells."""
+    cells = CELL_BORDER.split(row)
+    if len(cells) < 3 or cells[0].strip() or cells[-1].strip():
+        raise SetupError(
+            f"'{key}' is a table and needs --file with rows like '| a | b |', not: {row}"
+        )
+    if len(cells) - 2 != columns:
+        raise SetupError(f"'{key}' needs rows with {columns} cells, not {len(cells) - 2}: {row}")
+
+
+def fill_in(text: str, key: str, lines: list[str]) -> str:
+    """Return TEXT with LINES in place of the placeholder of KEY, if they fit there."""
+    placeholder = f"TO-BE-SET({key})"
+    result: list[str] = []
+    for line in text.split("\n"):
+        if placeholder not in line:
+            result.append(line)
+        elif line != placeholder:  # within a sentence, a table cell or the front matter
+            if len(lines) > 1:
+                raise SetupError(f"'{key}' can only be filled in with one line: {line}")
+            result.append(line.replace(placeholder, check_value(key, lines[0])))
+        else:
+            if result and TABLE_SEPARATOR.match(result[-1]):
+                columns = len(CELL_BORDER.split(result[-1])) - 2
+                for row in lines:
+                    check_row(key, row, columns)
+            result += lines
+    return "\n".join(result)
+
+
 def command_next(_args: argparse.Namespace) -> None:
     state = current_state()
     if state == "initialized":
@@ -151,13 +204,20 @@ def command_set(args: argparse.Namespace) -> None:
             "; to correct a value before the commit, restore the changed files with "
             "'git checkout -- <file>' and fill in all their values again"
         )
-    value = check_value(args.key, args.value)
+    if args.file is None:
+        lines = [check_value(args.key, args.value)]
+    else:
+        lines = read_lines(args.key, args.file)
     if args.key.endswith("_url"):
-        check_url(value)
+        check_url(lines[0])
     placeholder = f"TO-BE-SET({args.key})"
-    changed = [name for name, text in texts.items() if placeholder in text]
-    for name in changed:
-        write(REPO_DIR / name, texts[name].replace(placeholder, value))
+    # Fill in all texts before the first one is written: an error must change nothing.
+    changed = {
+        name: fill_in(text, args.key, lines) for name, text in texts.items() if placeholder in text
+    }
+    for name, text in changed.items():
+        write(REPO_DIR / name, text)
+    value = lines[0] if len(lines) == 1 else f"{len(lines)} lines"
     print(f"Filled in {args.key} = {value} in: {', '.join(changed)}")
 
 
@@ -239,7 +299,9 @@ def parser() -> argparse.ArgumentParser:
     done.set_defaults(run=command_done)
     set_value = commands.add_parser("set")
     set_value.add_argument("key", metavar="KEY")
-    set_value.add_argument("value", metavar="VALUE")
+    content = set_value.add_mutually_exclusive_group(required=True)
+    content.add_argument("value", metavar="VALUE", nargs="?")
+    content.add_argument("--file", metavar="FILE", type=Path)
     set_value.set_defaults(run=command_set)
     set_source = commands.add_parser("set-iso-source")
     choice = set_source.add_mutually_exclusive_group(required=True)

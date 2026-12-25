@@ -24,6 +24,23 @@ POLICY_ANSWERS = {
     "document_copies": "PDF export on request from the AI Officer",
 }
 CONTEXT = "policy/context-of-the-organization.md"
+CONTEXT_ANSWERS = {
+    "organization_description": "Müller & Söhne sells tools.\n\nIt uses AI for its support.",
+    "external_issues": "| EU AI Act | Defines duties |\n| Prices \\| costs | Limit the budget |",
+    "internal_issues": "| Few AI skills | Training is needed |",
+    "climate_change": "not relevant, because the AI systems need little energy.",
+    "interested_parties": "| Customers | Correct answers | yes |\n| Owners | Profit | no: not AI |",
+    "scope_statement": "All AI systems of the organization.",
+    "scope_boundaries": "- All locations\n- All departments",
+    "scope_exclusions": "none",
+}
+CONTEXT_FROM_FILES = {
+    "organization_description",
+    "external_issues",
+    "internal_issues",
+    "interested_parties",
+    "scope_boundaries",
+}
 SOURCE_SECTION = "\n### ISO/IEC 42001 source\n"
 
 
@@ -56,13 +73,18 @@ class SetupAimsTest(TemplateCopyTest):
     def agents(self):
         return read(self.aims / "AGENTS.md")
 
+    def set_lines(self, key, text):
+        """Return the arguments of the command that fills in KEY with TEXT from a file."""
+        file = self.aims.with_name("answer.md")
+        file.write_text(text, encoding="utf-8")
+        return "set", key, "--file", str(file)
+
     def fill_in_the_context(self):
-        """Fill in the context of the organization, which no setup task does yet (TASK-0020)."""
-        path = self.aims / CONTEXT
-        text = path.read_text(encoding="utf-8")
-        text = re.sub(r"^TO-BE-SET\(interested_parties\)$", "| a | b | c |", text, flags=re.M)
-        text = re.sub(r"^TO-BE-SET\(\w+_issues\)$", "| a | b |", text, flags=re.M)
-        path.write_text(re.sub(r"TO-BE-SET\(\w+\)", "Text", text), encoding="utf-8")
+        for key, value in CONTEXT_ANSWERS.items():
+            if key in CONTEXT_FROM_FILES:
+                self.succeed(*self.set_lines(key, f"{value}\n"))
+            else:
+                self.succeed("set", key, value)
 
     def complete_all_but_the_final_task(self):
         self.succeed("next")
@@ -74,14 +96,16 @@ class SetupAimsTest(TemplateCopyTest):
         self.commit("SETUP-02: Source of the ISO/IEC 42001 text")
         for key, value in POLICY_ANSWERS.items():
             self.succeed("set", key, value)
-        self.fill_in_the_context()
         self.succeed("done", "SETUP-03")
         self.commit("SETUP-03: Management of documented information")
+        self.fill_in_the_context()
+        self.succeed("done", "SETUP-04")
+        self.commit("SETUP-04: Context of the organization")
 
     def test_sets_up_the_aims(self):
         output = self.succeed("next")
         self.assertIn("The state is now 'in-setup'.", output)
-        self.assertIn("(0 of 4 done): SETUP-01", output)
+        self.assertIn("(0 of 5 done): SETUP-01", output)
         self.assertIn("## Questions", output)
         self.assertEqual(self.agents()[0]["aims_state"], "in-setup")
         self.assertNotIn("The state is now", self.succeed("next"))
@@ -90,7 +114,7 @@ class SetupAimsTest(TemplateCopyTest):
         data, body = self.agents()
         self.assertEqual(data["organization"], NAME)
         self.assertIn(f"# AGENTS.md: AI management system of {NAME}\n", body)
-        self.assertIn("(3 of 4 done): SETUP-04", self.succeed("next"))
+        self.assertIn("(4 of 5 done): SETUP-05", self.succeed("next"))
         in_setup = self.aims.with_name("in-setup")
         shutil.copytree(self.aims, in_setup, symlinks=True)
 
@@ -103,7 +127,7 @@ class SetupAimsTest(TemplateCopyTest):
         self.assertIn(SOURCE_SECTION, body)
         self.assertIn("\n## Operating the AIMS\n", body)
         self.commit("Finish the setup of the AIMS")
-        self.assertEqual(self.git("rev-list", "--count", "HEAD"), "5")
+        self.assertEqual(self.git("rev-list", "--count", "HEAD"), "6")
 
         for path in self.aims.rglob("*.md"):
             with self.subTest(file=path.relative_to(self.aims).as_posix()):
@@ -171,6 +195,41 @@ class SetupAimsTest(TemplateCopyTest):
             with self.subTest(url=url):
                 self.assertRefused("not a valid http(s) URL", "set", "git_server_url", url)
 
+    def test_fills_in_the_context_of_the_organization(self):
+        self.succeed("next")
+        self.fill_in_the_context()
+        text = (self.aims / CONTEXT).read_text(encoding="utf-8")
+        self.assertNotIn("TO-BE-SET", text)
+        for key, value in CONTEXT_ANSWERS.items():
+            with self.subTest(key=key):
+                self.assertIn(value, text)
+        # The rows directly follow the header, so that they belong to the table.
+        self.assertRegex(text, r"\|-+\|-+\|\n\| EU AI Act ")
+        self.assertRegex(text, r"\|-+\|-+\|-+\|\n\| Customers ")
+
+    def test_rejects_invalid_lines(self):
+        self.succeed("next")
+        for key, text, message in (
+            ("external_issues", "\n \n", "is empty"),
+            ("external_issues", "| a | TO-BE-SET(b) |", "contains a placeholder"),
+            ("external_issues", "| a | b\a |", "contains a control character"),
+            ("external_issues", "Text", "needs --file with rows"),
+            ("external_issues", "| a | b |\n\n| c | d |", "needs --file with rows"),
+            ("external_issues", "| a | b |\n| a | b | c |", "rows with 2 cells, not 3"),
+            ("interested_parties", "| a | b \\| c |", "rows with 3 cells, not 2"),
+            ("climate_change", "a\nb", "only be filled in with one line"),
+            ("review_interval", "a\nb", "only be filled in with one line"),
+            (KEY, "a\nb", "only be filled in with one line"),
+            (KEY, "[a, b]", "the value of 'organization_name'"),
+        ):
+            with self.subTest(key=key, text=text):
+                self.assertRefused(message, *self.set_lines(key, text))
+        self.assertRefused("needs --file with rows", "set", "external_issues", "Text")
+        file = self.aims.with_name("latin-1.md")
+        file.write_bytes("Müller".encode("latin-1"))
+        self.assertRefused("not a UTF-8", "set", "scope_boundaries", "--file", str(file))
+        self.assertRefused("missing.md", "set", "scope_boundaries", "--file", "missing.md")
+
     def test_prints_utf8_on_every_system(self):
         self.env["PYTHONIOENCODING"] = "cp1252"  # as on Windows
         self.succeed("next")
@@ -208,7 +267,7 @@ class SetupAimsTest(TemplateCopyTest):
         self.succeed("next")
         self.assertRefused("unknown setup task", "done", "SETUP-99")
         self.assertRefused("still open: SETUP-01", "done", "SETUP-02")
-        self.assertRefused("the final setup task", "done", "SETUP-04")
+        self.assertRefused("the final setup task", "done", "SETUP-05")
         self.succeed("done", "SETUP-01")
         self.assertRefused("already done", "done", "SETUP-01")
 

@@ -85,12 +85,15 @@ added the states' checks and the initialization script, TASK-0032 the setup.
   (`scripts/tasks.sh`, `add-task`, `improve-task`, `implement-task`) do not change.
 - **Script of the setup (TASK-0032, user decisions):** `setup/scripts/setup_aims.py` leads
   through the setup: `next` shows the next open setup task (the first call switches the state
-  from `initialized` to `in-setup`), `done` marks a setup task as done, `set`
-  fills in the placeholder of a key in all files (TASK-0017; discussed: one command per
-  setup task), `set-iso-source` configures the source of topic 11, and `finish` completes
-  the final one. Invalid answers lead to an error and change nothing. The setup skill makes one
-  commit per setup task after the user has confirmed its result. Discussed: one script per
-  step (shorter scripts, but shared code in another file).
+  from `initialized` to `in-setup`), `done` marks a setup task as done, `set` fills in the
+  placeholder of a key in all files (TASK-0017; discussed: one command per setup task), with
+  `--file` also several lines such as table rows (TASK-0020; a file works the same way on
+  every system, incl. Windows), `set-iso-source` configures the source of topic 11, and
+  `finish` completes the final one. Invalid answers lead to an error and change nothing. The
+  setup skill makes one commit per setup task after the user has confirmed its result. It asks
+  all questions of a setup task in one message, unless the setup task defines several rounds
+  because later answers depend on earlier ones (TASK-0020). Discussed: one script per step
+  (shorter scripts, but shared code in another file).
 - **Final setup task:** `finish` requires a working tree without uncommitted changes, so that
   its changes can be undone with Git. It checks that all other setup tasks are done, no
   placeholder is left and the requirements map is consistent, removes the setup sections (see
