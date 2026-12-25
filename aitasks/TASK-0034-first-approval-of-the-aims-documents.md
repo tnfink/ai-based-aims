@@ -6,14 +6,15 @@
 | **Short description** | First approval of the AIMS documents after the setup |
 | **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
-| **Dependencies**  | TASK-0017, TASK-0023, TASK-0032 |
+| **Dependencies**  | TASK-0017, TASK-0023, TASK-0032, TASK-0039 |
 
 ## Motivation
 
 After the setup, the AIMS is `operational`, but its documents still have the status `draft`:
 according to the policy "Control of documented information" (sections 4 and 5), a document with
-`approval: yes` takes effect only when a pull request that contains it has been approved by a
-person in one of the roles in `approvers`. Without guidance, the organization has to find out
+`approval: yes` takes effect only when a person in one of the roles in `approvers` has approved
+it: by pull request, or, in an AIMS without a Git server (TASK-0039), before the merge of its
+branch, recorded in the merge commit. Without guidance, the organization has to find out
 by itself how to put its new AIMS into effect.
 
 ## Task description
@@ -29,6 +30,9 @@ pull request (user decision, 2026-12-24, from the review of TASK-0017).
   a pull request is created on the organization's Git server; a person in one of the roles in
   `approvers` (role holders: TASK-0023) approves it, and it is merged. The approval itself is
   always given by a person, never by the AI. The steps must work with every Git server.
+- **Without a Git server** (TASK-0039): instead of the pull request, a person in one of the roles in
+  `approvers` approves the branch, and it is merged with `git merge --no-ff`; the merge commit names
+  the approver, their role and the date (policy section 5 of such an AIMS).
 - **Form of the guidance:** propose options to the user and let the user decide, e.g. a
   development task that the final setup task creates in `aitasks/` of the new AIMS, or an AIMS
   skill that also covers later approvals and reviews. The setup files cannot be used, because
@@ -44,7 +48,8 @@ pull request (user decision, 2026-12-24, from the review of TASK-0017).
 
 - [ ] The form of the guidance is decided by the user and recorded in `doc/architecture.md`.
 - [ ] The guidance exists in this form and covers all steps of the task description, from the
-      review to the merged pull request, without depending on a specific Git server.
+      review to the merged pull request, without depending on a specific Git server, and the
+      approval in the merge commit for an AIMS without a Git server.
 - [ ] At the end of the setup, the user is told that the documents are drafts and how to start
       the first approval; a test checks the message of `finish`.
 - [ ] A test applies the changes of the front matter to a temporary copy of the repository

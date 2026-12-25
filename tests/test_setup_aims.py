@@ -23,6 +23,20 @@ POLICY_ANSWERS = {
     "retention_period": "10 years",
     "document_copies": "PDF export on request from the AI Officer",
 }
+NO_GIT_SERVER_ANSWERS = {
+    "storage_place": "the notebook of the AI Officer",
+    "repository_access": "only the AI Officer, with a password and disk encryption",
+    "repository_backup": "every week to an encrypted external drive",
+}
+# The files whose texts depend on whether there is a Git server.
+GIT_SERVER_FILES = (
+    POLICY,
+    "AGENTS.md",
+    "README.md",
+    "doc/architecture.md",
+    "doc/context.md",
+    "doc/qualityobjectives.md",
+)
 CONTEXT = "policy/context-of-the-organization.md"
 CONTEXT_ANSWERS = {
     "organization_description": "Müller & Söhne sells tools.\n\nIt uses AI for its support.",
@@ -113,7 +127,23 @@ class SetupAimsTest(TemplateCopyTest):
     def check_role_catalog(self):
         return self.run_command(sys.executable, "-m", "unittest", "tests.test_role_catalog")
 
-    def complete_all_but_the_final_task(self):
+    def fill_in_the_policy(self, git_server=True):
+        answers = POLICY_ANSWERS
+        if not git_server:
+            self.succeed("no-git-server")
+            answers = {k: v for k, v in answers.items() if not k.startswith("git_server")}
+            answers |= NO_GIT_SERVER_ANSWERS
+        for key, value in answers.items():
+            self.succeed("set", key, value)
+
+    def git_server_texts(self):
+        """Return the texts of GIT_SERVER_FILES with single spaces instead of line breaks."""
+        return {
+            name: " ".join((self.aims / name).read_text(encoding="utf-8").split())
+            for name in GIT_SERVER_FILES
+        }
+
+    def complete_all_but_the_final_task(self, git_server=True):
         self.succeed("next")
         self.succeed("set", "organization_name", NAME)
         self.succeed("done", "SETUP-01")
@@ -121,8 +151,7 @@ class SetupAimsTest(TemplateCopyTest):
         self.succeed("set-iso-source", "--none")
         self.succeed("done", "SETUP-02")
         self.commit("SETUP-02: Source of the ISO/IEC 42001 text")
-        for key, value in POLICY_ANSWERS.items():
-            self.succeed("set", key, value)
+        self.fill_in_the_policy(git_server)
         self.succeed("done", "SETUP-03")
         self.commit("SETUP-03: Management of documented information")
         self.fill_in_the_context()
@@ -164,6 +193,10 @@ class SetupAimsTest(TemplateCopyTest):
                 text = path.read_text(encoding="utf-8")
                 self.assertNotRegex(text, r"setup/|check_state|Setup of the AIMS|TO-BE-SET\(")
 
+        for name, text in self.git_server_texts().items():
+            with self.subTest(file=name):
+                self.assertNotRegex(text, r"(?i)(no|without a) git server|storage place|--no-ff")
+
         if HAS_CHECK_TOOLS:
             with ThreadPoolExecutor() as pool:
                 checks = pool.map(
@@ -174,11 +207,40 @@ class SetupAimsTest(TemplateCopyTest):
                 with self.subTest(state=state):
                     self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
+    def test_sets_up_an_aims_without_a_git_server(self):
+        self.complete_all_but_the_final_task(git_server=False)
+        self.succeed("finish")
+        self.commit("Finish the setup of the AIMS")
+        self.assertEqual(self.agents()[0]["aims_state"], "operational")
+        texts = self.git_server_texts()
+        for name, text in texts.items():
+            with self.subTest(file=name):
+                self.assertNotRegex(text, r"(?i)(?<!no )(?<!without a )git server")
+                self.assertNotRegex(text, r"(?i)(?<!no )(pull|merge) request|TO-BE-SET")
+        for value in NO_GIT_SERVER_ANSWERS.values():
+            with self.subTest(answer=value):
+                self.assertEqual(texts[POLICY].count(value), 2)  # in the table and in the text
+        for name in (POLICY, "AGENTS.md"):
+            self.assertIn("`git merge --no-ff`", texts[name])
+        if HAS_CHECK_TOOLS:
+            result = self.run_command("bash", "scripts/check.sh")
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_no_git_server_changes_everything_or_nothing(self):
+        self.succeed("next")
+        self.replace("doc/qualityobjectives.md", "mostly by Git and the Git server", "by Git")
+        self.assertRefused("doc/qualityobjectives.md does not contain", "no-git-server")
+        self.git("checkout", "--", "doc/qualityobjectives.md")
+        self.succeed("no-git-server")
+        self.assertRefused("already replaced", "no-git-server")
+        self.assertRefused("no value to fill in for 'git_server'", "set", "git_server", "GitLab")
+
     def test_commands_need_the_state_in_setup(self):
         for args in (
             ("done", "SETUP-01"),
             ("set", "organization_name", NAME),
             ("set-iso-source", "--none"),
+            ("no-git-server",),
             ("finish",),
         ):
             with self.subTest(command=args[0]):

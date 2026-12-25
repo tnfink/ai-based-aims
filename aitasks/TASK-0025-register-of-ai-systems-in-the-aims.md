@@ -74,7 +74,7 @@ directory of the repository (moved there by TASK-0030); all paths below are rela
     systems register, as far as they exist;
   - writes the entry (status `draft`), runs the report runner so that the overview is
     updated, and follows the policy "Control of documented information" for committing the
-    new entry (pull request if it needs approval).
+    new entry (approval as described there, if it needs one).
   Keep the skill within the token budget of the AIMS skills (QA measure M3, TASK-0011), if
   it is defined.
 - **Overview:** the register has an overview of all AI systems (e.g. ID, name, life cycle

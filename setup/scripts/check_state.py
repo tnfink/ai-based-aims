@@ -31,6 +31,7 @@ TASKS_DIR = "setup/tasks"
 # The files that must exist in setup/ until the end of the setup, besides the setup tasks.
 SETUP_FILES = (
     "setup/README.md",
+    "setup/no-git-server.md",
     "setup/scripts/check_state.py",
     "setup/scripts/init_aims.py",
     "setup/scripts/setup_aims.py",

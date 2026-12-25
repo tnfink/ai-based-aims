@@ -15,24 +15,47 @@ organization, like every other document.
 
 ## Questions
 
-1. Which Git server hosts the AIMS, and what is its URL?
+1. Which Git server hosts the AIMS, and what is its URL? "No Git server" is a regular answer.
    *Proposal:* none, this must be answered, e.g. "GitLab of Example Ltd" and
    `https://git.example.com`.
+
+   Without a Git server, answer these questions instead:
+   - Where is the repository stored? *Example:* the notebook of the AI Officer
+   - Who has access, and how is it protected? *Example:* only the AI Officer, with a personal
+     password and full disk encryption
+   - How and how often is it backed up? *Example:* every week to an encrypted external drive that
+     is kept separately from the notebook
 2. How often are the documents reviewed?
    *Proposal:* every 12 months
 3. How long are records kept if nothing else is defined?
    *Proposal:* 3 years
-4. How do people without access to the Git server get the documents they need?
+4. How do people without access to the repository get the documents they need?
    *Proposal:* PDF export on request from the AI Officer
 
 ## Steps
 
 Fill in every answer as the user gave it. The answers are parts of sentences, so leave out a
-period at the end:
+period at the end.
+
+With a Git server:
 
 ```bash
 python3 setup/scripts/setup_aims.py set git_server "<name of the Git server>"
 python3 setup/scripts/setup_aims.py set git_server_url "<URL>"
+```
+
+Without a Git server; the first command replaces all texts on the Git server and pull requests:
+
+```bash
+python3 setup/scripts/setup_aims.py no-git-server
+python3 setup/scripts/setup_aims.py set storage_place "<where the repository is stored>"
+python3 setup/scripts/setup_aims.py set repository_access "<who has access, and protection>"
+python3 setup/scripts/setup_aims.py set repository_backup "<how and how often>"
+```
+
+In both cases:
+
+```bash
 python3 setup/scripts/setup_aims.py set review_interval "<review interval>"
 python3 setup/scripts/setup_aims.py set retention_period "<retention period>"
 python3 setup/scripts/setup_aims.py set document_copies "<way to get the documents>"
@@ -42,10 +65,14 @@ python3 setup/scripts/setup_aims.py set document_copies "<way to get the documen
 
 - `policy/control-of-documented-information.md`: the overview table and the sections 2, 5, 6
   and 8
+- Without a Git server, also the sections 4 and 7 of the policy, `AGENTS.md`, `README.md`,
+  `doc/architecture.md`, `doc/context.md` and `doc/qualityobjectives.md`
 
 ## Completion check
 
 - The policy contains no `TO-BE-SET(...)` any more.
 - Show the user the overview table of the policy and ask whether the other rules in it, e.g.
-  changes and approval by pull request, fit the organization. Collect requested changes of
+  how changes are made and approved, fit the organization. Collect requested changes of
   the rules and make them, in the text and in the table, before the confirmation.
+- Without a Git server, explain how an approval is recorded: the message of the merge commit names
+  the approver, their role and the date, and stays in the Git history permanently.

@@ -7,6 +7,7 @@ organization. The final setup task removes it.
 |-------------------|------------------------------------------------------------------------|
 | `scripts/`        | `init_aims.py` (initialization), `setup_aims.py` (steps of the setup), `check_state.py` (state check) |
 | `skills/`         | the setup skill `setup-aims`                                           |
+| `no-git-server.md` | texts for an AIMS without a Git server                                |
 | `starter/`        | documents a new AIMS starts with, at the paths of their targets        |
 | `tasks/`          | the setup tasks                                                        |
 
@@ -55,6 +56,7 @@ time. The skill uses this script:
 | `set organization_name "Example Ltd"`   | fills in the placeholder with this key in all files; a value of a key ending in `_url` must be an http(s) URL |
 | `set external_issues --file <file>`      | the same with the lines of a UTF-8 text file: for table rows (as many cells as the header has) and for texts whose placeholder is on a line of its own |
 | `set-iso-source <path or URL>`, `--none` | sets or leaves out the source of the ISO/IEC 42001 text |
+| `no-git-server`                          | replaces all texts on the Git server and pull requests by those of `no-git-server.md`; run it before the storage place, access and backup are filled in |
 | `finish --check`                         | checks whether the setup can be finished  |
 | `finish`                                 | checks again, sets the state `operational`, and removes this directory and the sections "Setup of the AIMS" in `AGENTS.md` and `README.md` |
 

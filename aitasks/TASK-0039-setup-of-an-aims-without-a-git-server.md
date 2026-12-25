@@ -4,7 +4,7 @@
 |-------------------|---------------------------------------------------------------|
 | **ID**            | TASK-0039 |
 | **Short description** | Setup of an AIMS without a Git server |
-| **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
+| **Status**        | done <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
 | **Dependencies**  | TASK-0017, TASK-0032 |
 
@@ -43,17 +43,17 @@ covers it.
 
 ## Acceptance criteria
 
-- [ ] `SETUP-03` offers the answer "no Git server" with the questions it needs; the form of the
+- [x] `SETUP-03` offers the answer "no Git server" with the questions it needs; the form of the
       prepared texts is agreed with the user and recorded in `doc/architecture.md`.
-- [ ] A test sets up an AIMS without a Git server up to the state `operational`: the policy,
+- [x] A test sets up an AIMS without a Git server up to the state `operational`: the policy,
       `AGENTS.md`, `README.md` and the starter documents contain the prepared texts and no rule
       that needs a Git server or pull requests, and `scripts/check.sh` passes.
-- [ ] The test of the setup with a Git server still passes, and its result contains no text for an
+- [x] The test of the setup with a Git server still passes, and its result contains no text for an
       AIMS without a Git server.
-- [ ] Open tasks that require a Git server are adapted.
-- [ ] `iso42001-map.md` is updated accordingly: the status and the implementation links of every
+- [x] Open tasks that require a Git server are adapted.
+- [x] `iso42001-map.md` is updated accordingly: the status and the implementation links of every
       ISO/IEC 42001 requirement or Annex A control the change affects (at least 7.5).
-- [ ] `scripts/check.sh` passes.
+- [x] `scripts/check.sh` passes.
 
 ## Texts of the trial AIMS
 
@@ -139,3 +139,7 @@ approved".
 | Timestamp                | Status | Comment       |
 |--------------------------|--------|---------------|
 | 2026-12-25T14:08+0100 | open   | Task created  |
+| 2026-12-25T17:23+0100 | in-work | Implementation started |
+| 2026-12-25T17:23+0100 | waiting | Waiting for the user's decisions on the form of the prepared texts and on the approval without a Git server |
+| 2026-12-25T17:25+0100 | in-work | User decisions, 2026-12-25: replacement passages in setup/, approval in the merge commit |
+| 2026-12-25T17:29+0100 | done | All acceptance criteria and the Definition of Done are fulfilled |

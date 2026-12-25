@@ -244,7 +244,7 @@ def main() -> int:
             )
         return 1
     print("The AIMS is initialized. Next steps:")
-    print("  1. Add the repository of your organization's Git server and push:")
+    print("  1. If your organization uses a Git server, add its repository and push:")
     print("       git remote add origin <URL>")
     print("       git push -u origin main")
     print('  2. Start your AI coding assistant here and ask it to "start the setup".')

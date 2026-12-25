@@ -14,6 +14,8 @@ the repository:
     python3 setup/scripts/setup_aims.py set-iso-source SOURCE | --none
                                                           set or leave out the path or URL of
                                                           the ISO/IEC 42001 text
+    python3 setup/scripts/setup_aims.py no-git-server     replace the texts on the Git server by
+                                                          those of setup/no-git-server.md
     python3 setup/scripts/setup_aims.py finish [--check]  finish the setup, or only check
                                                           whether it can be finished
 
@@ -41,6 +43,8 @@ from init_aims import InitError, git, remove_tree, use_utf8
 
 REPO_DIR = Path(__file__).resolve().parent.parent.parent
 AGENTS_MD = REPO_DIR / "AGENTS.md"
+NO_GIT_SERVER = REPO_DIR / "setup" / "no-git-server.md"
+TEXT_BLOCK = re.compile(r"^```text\n(.*?)\n```$", re.M | re.S)
 TABLE_SEPARATOR = re.compile(r"^\|[ :|-]+\|$")
 CELL_BORDER = re.compile(r"(?<!\\)\|")
 SETUP_SECTION = re.compile(r"^## Setup of the AIMS\n.*?(?=^## |\Z)", re.M | re.S)
@@ -247,6 +251,38 @@ def command_set_iso_source(args: argparse.Namespace) -> None:
     print(f"iso_source: {source}" if source else "No common source of ISO/IEC 42001 configured.")
 
 
+def replacements() -> dict[str, list[tuple[str, str]]]:
+    """Return the pairs of passage and replacement of setup/no-git-server.md, per file."""
+    _, *sections = re.split(r"^## ", NO_GIT_SERVER.read_text(encoding="utf-8"), flags=re.M)
+    result = {}
+    for section in sections:
+        name, _, text = section.partition("\n")
+        blocks = TEXT_BLOCK.findall(text)
+        if not blocks or len(blocks) % 2:
+            raise SetupError(f"setup/no-git-server.md: {name} needs pairs of text blocks")
+        result[name] = list(zip(blocks[::2], blocks[1::2], strict=True))
+    return result
+
+
+def command_no_git_server(_args: argparse.Namespace) -> None:
+    require_in_setup()
+    # Replace all passages before the first file is written: an error must change nothing.
+    changed = {}
+    for name, pairs in replacements().items():
+        text = (REPO_DIR / name).read_text(encoding="utf-8")
+        for passage, replacement in pairs:
+            if text.count(passage) != 1:
+                raise SetupError(
+                    f"{name} does not contain this passage of setup/no-git-server.md exactly "
+                    f"once; it was changed, or the texts were already replaced:\n{passage}"
+                )
+            text = text.replace(passage, replacement)
+        changed[name] = text
+    for name, text in changed.items():
+        write(REPO_DIR / name, text)
+    print(f"Replaced the texts on the Git server in: {', '.join(changed)}")
+
+
 def finish_findings() -> list[str]:
     """Return everything that prevents finishing the setup."""
     findings = []
@@ -308,6 +344,7 @@ def parser() -> argparse.ArgumentParser:
     choice.add_argument("source", metavar="SOURCE", nargs="?")
     choice.add_argument("--none", action="store_true")
     set_source.set_defaults(run=command_set_iso_source)
+    commands.add_parser("no-git-server").set_defaults(run=command_no_git_server)
     finish = commands.add_parser("finish")
     finish.add_argument("--check", action="store_true")
     finish.set_defaults(run=command_finish)

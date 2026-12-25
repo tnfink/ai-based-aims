@@ -27,7 +27,7 @@ planned, too, so that they do not weaken it.
 - **Monitoring:** objectives are reviewed regularly; an overview shows all objectives with their
   status.
 - **Planned changes:** describe how larger changes of the AIMS are planned (purpose, consequences,
-  resources, responsibilities), based on the existing workflow with tasks and pull requests.
+  resources, responsibilities), based on the existing workflow with tasks and approvals.
 - **Decisions of the user:** propose options for the open points above and for the form (document,
   process, register, report, skill), let the user decide, and record the decisions in
   `doc/architecture.md`. Also decide what the organization answers during the setup

@@ -57,12 +57,12 @@ distributed (e.g. Bash, Git) are not restricted.
 - **Distribution:** aica-ai-ms is a project template, distributed like the original template
   for software development: a public GitHub repository that organizations clone. Right after
   the clone, an initialization script wipes the complete Git history and the link to the
-  origin; the organization then pushes the new repository to its own Git server (see
+  origin; the organization then pushes the new repository to its own Git server, if it has one (see
   `doc/architecture.md`, topic 9).
 - **Updates:** an AIMS is not updated automatically, because it differs from the template
   immediately after its setup. Usually there is only one AIMS per organization; an AIMS skill
   looks at the central template for improvements that may be ported to the AIMS
   (TASK-0033).
-- **Hosting:** the only constraint is a Git server that the organization must provide. This can
-  change: if the AIMS includes HTML or PDF exports or Mermaid diagrams, these should be
-  supported by the Git server (e.g. GitLab).
+- **Hosting:** the organization provides a Git server, or stores the repository without one,
+  e.g. on a notebook (TASK-0039). This can change: if the AIMS includes HTML or PDF exports or
+  Mermaid diagrams, these should be supported by the Git server (e.g. GitLab).

@@ -48,7 +48,7 @@ topics 1 and 9):
 2. Run the initialization script `python3 setup/scripts/init_aims.py` (or ask the AI to run
    it) and confirm with `yes`. It removes the files needed only to develop the template,
    deletes the Git history and the link to the origin, and makes a new initial commit. Then
-   add the remote of your Git server: `git remote add origin <URL>`.
+   add the remote of your Git server, if you have one: `git remote add origin <URL>`.
 3. Start your AI coding assistant in the repository and ask it to "start the setup". The setup
    skill works through the setup tasks in `setup/tasks/`: it asks the questions of each task,
    tailors the AIMS in place and makes one commit per task after you have confirmed the
