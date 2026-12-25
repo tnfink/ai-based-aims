@@ -35,8 +35,8 @@ covers it.
 - **Form:** propose to the user how the texts are provided (e.g. alternative texts in `setup/`
   that `setup_aims.py` inserts) and let the user decide. The changes are made by a script
   (`doc/architecture.md`, topic 4), and no texts for the other case are left in the AIMS.
-- **Reference:** the adapted documents of the trial AIMS, commit "SETUP-03: Management of
-  documented information", if the user still has it.
+- **Reference:** the section "Texts of the trial AIMS" below contains the most important texts the
+  AI wrote in the trial. They are a starting point, not a decision.
 - **Other tasks:** check whether open tasks require a Git server (e.g. TASK-0034, first approval
   by pull request) and adapt them.
 - Out of scope: moving an operational AIMS to or from a Git server.
@@ -54,6 +54,83 @@ covers it.
 - [ ] `iso42001-map.md` is updated accordingly: the status and the implementation links of every
       ISO/IEC 42001 requirement or Annex A control the change affects (at least 7.5).
 - [ ] `scripts/check.sh` passes.
+
+## Texts of the trial AIMS
+
+From the commit "SETUP-03: Management of documented information" of the trial AIMS (TASK-0036),
+which does not exist any more. The storage place, the backup and the access are answers of the
+user and differ per organization. In the documents, "AI Officer" is linked to the role catalog.
+
+**Policy "Control of documented information", rows of the overview table**
+
+```markdown
+| Storage | Local Git repository on the notebook of the AI Officer, without a Git server | [2](#2-documents-are-markdown-files-in-git) |
+| Changes | In a branch that is merged after the approval; minor changes and changes of documents that need no approval directly on the main branch | [4](#4-creating-and-changing-documents) |
+| Approval | By a person in one of the roles in `approvers`, recorded in the merge commit | [5](#5-review-and-approval) |
+| People without access to the repository | PDF export on request from the AI Officer | [6](#6-availability-and-distribution) |
+| Backup | Weekly, to an encrypted external drive or company storage, kept separately from the notebook | [7](#7-protection) |
+```
+
+**Policy, sections 2 and 4 to 8**
+
+```markdown
+- The repository is stored only on the notebook of the AI Officer; the
+  organization uses no Git server for it. The main branch of this repository is the only valid
+  version of the AIMS; copies (e.g. exports or printouts) are for information only.
+
+- **Documents that need approval** (`approval: yes`): new documents and changes of their
+  meaning are made in a separate branch and merged into the main branch after their approval
+  (section 5). The commit messages explain the reason for the change.
+
+- Documents with `approval: yes` take effect only after a person in one of the roles listed in
+  `approvers` has approved the changes in the branch and the AI Officer has merged the branch
+  into the main branch. The merge is always a separate merge commit (`git merge --no-ff`), and
+  its message names the approver, their role and the date of the approval; it is the record of
+  the approval.
+- An approver without access to the repository gets the proposed changes from the AI Officer,
+  e.g. as a PDF export.
+- Minor changes and changes of documents with `approval: no` are committed directly to the main
+  branch. Git does not enforce the approval and cannot tell a minor change from other changes;
+  the authors are responsible for following this policy, and the Git history makes every direct
+  change traceable.
+
+- Only the AI Officer has access to the AIMS repository and finds every document there, also
+  through the requirements map and the index `AGENTS.md`.
+
+- The access control of the notebook protects the confidentiality of the documents: a personal
+  user account with a password, to which only the AI Officer has access, and full disk
+  encryption.
+- Backups protect the documents against loss: the AI Officer backs up the complete repository,
+  including its Git history, every week to an encrypted external drive or company storage. The
+  backup is kept separately from the notebook.
+```
+
+Section 8: withdrawal and deletion of a document with `approval: yes` "are made in a branch and
+approved".
+
+**`AGENTS.md`, conventions of the AIMS documents**
+
+```markdown
+- Documents that need approval (`approval: yes`): make new documents, changes of their meaning
+  and reviews in a branch. There is no Git server and there are no pull requests: after a
+  person in one of the roles in `approvers` has approved the changes, merge the branch into the
+  main branch with `git merge --no-ff` and name the approver, their role and the date of the
+  approval in the message of the merge commit. Never merge without this approval, and never
+  invent it: ask the user who approved the changes and when.
+```
+
+**Documents in `doc/`**
+
+- `architecture.md`, topic 8: "The AIMS is read as Markdown files in the local repository on the
+  notebook of the AI Officer; other people get PDF exports. There is no Git server."
+- `architecture.md`, topic 9: "Every change is a commit; changes that need approval are made in a
+  branch and merged after the approval, which the merge commit records."
+- `context.md`: "The AIMS is stored only on the notebook of the AI Officer, without a Git server.
+  Access control, backups and approvals follow the policy Control of documented information."
+- `qualityobjectives.md`, Security: "Every access is authorized and every change recorded, by Git
+  and the access control of the notebook."
+
+**Not adapted in the trial:** `README.md` still told the user to clone the repository.
 
 ## History
 
