@@ -29,7 +29,8 @@ section and the directory `setup/`.
 | `policy/`              | AI policy, scope, roles and responsibilities                     |
 | `processes/`           | One directory per AIMS process                                   |
 | `registers/`           | Registers, e.g. AI systems and risks                             |
-| `reports/`             | Generated reports, e.g. `reports/reviews.md`: the reviews due    |
+| `templates/`           | Templates, e.g. of the register entries                          |
+| `reports/`             | Generated reports, e.g. `reports/reviews.md`: the reviews due, and `reports/ai-systems.md`: the AI systems |
 | `scripts/`, `skills/`  | Scripts and AI skills                                            |
 | `aims-development/`    | Files used only to change the AIMS: tasks, documentation, scripts and tests; they do not belong to the AIMS itself |
 

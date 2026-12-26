@@ -38,6 +38,9 @@ system (chapter 4.1). It is the only place where AIMS roles are defined.
   a role holder is a change of this document. The column stays empty for a role of the
   organization for an AI system, because the organization itself holds this role; it can have
   several of these roles.
+- Everybody in the organization can be [AI system owner](#ai-system-owner). Who holds this role is
+  named for each AI system in the key `responsible` of its entry in the register of AI systems,
+  not in this catalog.
 
 ## Roles
 
@@ -45,6 +48,7 @@ system (chapter 4.1). It is the only place where AIMS roles are defined.
 |------|-------------|----------------------|
 | <a id="ai-officer"></a>AI Officer | Short name: AIO. Responsible for the AIMS as a whole: ensures that the AIMS conforms to ISO/IEC 42001 and reports on its performance to [top management](#top-management). Owns and approves the AIMS documents unless a document names other roles, and decides on the complete removal of information from the Git history. | TO-BE-SET(ai_officer_holder) |
 | <a id="top-management"></a>Top management | The person or group that directs the organization at the highest level, within the scope of the AIMS. Assigns the holders of the roles, provides the resources for the AIMS and receives the reports of the [AI Officer](#ai-officer) on its performance. | TO-BE-SET(top_management_holder) |
+| <a id="ai-system-owner"></a>AI system owner | Responsible for one AI system of the organization during its whole life cycle: keeps its entry in the register of AI systems up to date and reviews it, makes sure that the AI system is used as intended, and reports problems with it to the [AI Officer](#ai-officer). | See the column *Responsible* of the report [AI systems](../reports/ai-systems.md) |
 | <a id="ai-provider"></a>AI provider | Role of the organization for an AI system: offers an AI system, or a product, service or platform based on AI, to others. | |
 | <a id="ai-producer"></a>AI producer | Role of the organization for an AI system: designs, develops, tests, deploys or operates the AI system. | |
 | <a id="ai-customer"></a>AI customer | Role of the organization for an AI system: uses an AI system, or a product or service based on AI, that another organization provides. | |

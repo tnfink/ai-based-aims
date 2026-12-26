@@ -88,5 +88,5 @@ Delete the temporary files afterwards.
 - The document contains no `TO-BE-SET(...)` any more.
 - Show the user the whole document. The scope must not contradict the issues and the
   requirements of the interested parties.
-- Tell the user that the AI systems are not part of this document: section 3 says that their
-  list will be generated from the register of AI systems.
+- Tell the user that the AI systems are not part of this document: section 3 links to their
+  list, which is generated from the register of AI systems. They are recorded there later.

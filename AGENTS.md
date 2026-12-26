@@ -62,11 +62,12 @@ organization in this file); they are valid in the front matter and in the body.
 | Directory or file      | Content                                                          |
 |------------------------|------------------------------------------------------------------|
 | `policy/`              | AI policy, context, scope, roles and responsibilities; [context of the organization and scope](policy/context-of-the-organization.md), [control of documented information](policy/control-of-documented-information.md), [role catalog](policy/roles.md) |
-| `processes/<process>/` | One directory per AIMS process: procedure, templates, records    |
-| `registers/`           | Registers: AI system inventory, risks, objectives, competences, systems |
+| `processes/<process>/` | One directory per AIMS process: procedure and records            |
+| `registers/`           | Registers: AI system inventory, risks, objectives, competences, systems; [`ai-systems/`](registers/ai-systems/): one entry per AI system, created with the skill `add-ai-system` |
+| `templates/`           | All templates of the AIMS, in the same structure as the AIMS, e.g. [`registers/ai-system.md`](templates/registers/ai-system.md) |
 | `skills/`              | Skills for the AI assistant, one subdirectory per skill with a `SKILL.md` (AIMS and development skills side by side) |
-| `scripts/`             | Scripts for consistent access to the AIMS: [`reports.py`](scripts/reports.py) creates the reports, [`frontmatter.py`](scripts/frontmatter.py) reads the front matter |
-| `reports/`             | Generated reports, e.g. `reports/reviews.md` (documents due for review); never edit them by hand |
+| `scripts/`             | Scripts for consistent access to the AIMS: [`reports.py`](scripts/reports.py) creates the reports, [`registers.py`](scripts/registers.py) creates and checks register entries, [`frontmatter.py`](scripts/frontmatter.py) reads the front matter |
+| `reports/`             | Generated reports, e.g. `reports/reviews.md` (documents due for review) and [`reports/ai-systems.md`](reports/ai-systems.md) (overview of the AI systems); never edit them by hand |
 | `.githooks/`           | Git hooks of the AIMS: the pre-commit hook updates the reports with every commit |
 | `.github/workflows/`   | GitHub Actions workflow that runs all tests and checks; can be deleted in an AIMS that is not on GitHub |
 | [`iso42001-map.md`](iso42001-map.md) | ISO/IEC 42001 requirements map: status and implementing parts of every chapter and Annex A control; update it with every change of the AIMS |
@@ -90,7 +91,7 @@ organization in this file); they are valid in the front matter and in the body.
 - Commit directly to the main branch: minor changes that do not change the meaning of a
   document (e.g. typos, wording, formatting, broken links) and every change, including
   reviews, of documents with `approval: no`. Explain the reason in the commit message.
-- Registers keep one file per entry.
+- Registers keep one file per entry. `python3 scripts/registers.py check` checks all entries.
 - Reference ISO/IEC 42001 only by chapter or control number (e.g. `6.1.2`, `A.5.2`). Never
   copy text of the standard into the AIMS.
 - Change the AIMS through its scripts wherever a script exists.
@@ -125,7 +126,9 @@ repository; reference it by chapter or control number and write derived texts in
 
 ### Skills of the AIMS
 
-No AIMS skills yet.
+| Skill           | Use it to                                                                  |
+|-----------------|----------------------------------------------------------------------------|
+| `add-ai-system` | add a new AI system to the register of AI systems; always use this skill for it |
 
 ## Changing the AIMS
 

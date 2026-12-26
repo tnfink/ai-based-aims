@@ -7,9 +7,9 @@ Keep the numbers of the topics: scripts, tests and documents refer to them.
 
 ## 1. Structure and states
 
-The AIMS content (`policy/`, `processes/`, `registers/`, `reports/`, `iso42001-map.md`, the AIMS
-scripts in `scripts/` and the skills in `skills/`) and the files used only to change it are in one
-repository. The latter are in `aims-development/`: the tasks (`aitasks/`), the documentation
+The AIMS content (`policy/`, `processes/`, `registers/`, `templates/`, `reports/`,
+`iso42001-map.md`, the AIMS scripts in `scripts/` and the skills in `skills/`) and the files used
+only to change it are in one repository. The latter are in `aims-development/`: the tasks (`aitasks/`), the documentation
 (`doc/`), the tests (`tests/`) and the development scripts (`scripts/`). They do not belong to the
 AIMS itself. The front matter key `aims_state` of `AGENTS.md` records the state of the AIMS:
 `operational` once it is set up; it never returns to an earlier state.
@@ -17,14 +17,20 @@ AIMS itself. The front matter key `aims_state` of `AGENTS.md` records the state 
 ## 2. Structure of the AIMS repository
 
 The AIMS is structured by AIMS process: one directory per process in `processes/`, and
-cross-cutting registers in `registers/`. The layout is described in `AGENTS.md`.
+cross-cutting registers in `registers/`. All templates are in `templates/`, in the same structure
+as the AIMS. The layout is described in `AGENTS.md`.
 
 ## 3. Document format and conventions
 
 AIMS documents are Markdown with a front matter of flat `key: value` pairs and lists in the
 form `[a, b]`. The policy `policy/control-of-documented-information.md` defines the keys and
 how documents are changed and approved; `policy/roles.md` defines the roles. Registers keep
-one file per entry.
+one file per entry; `scripts/registers.py` creates and checks the entries.
+
+The register of AI systems is in `registers/ai-systems/`. The template
+`templates/registers/ai-system.md` describes the keys and sections of an entry. An entry needs no
+approval, because it only records facts. Its owner is always the role AI system owner, and the
+key `responsible` names who holds this role for the AI system.
 
 ## 4. AI skills
 

@@ -77,6 +77,9 @@ repeated in a header of the body.
 `owner` and `approvers` contain only role names of the [role catalog](roles.md); a new role is
 added to the catalog before a document uses it.
 
+The entries of a register can have further keys. The templates of the AIMS are in the directory
+`templates/`; they describe these keys and are not documents of their own.
+
 Author and date of every change are not kept in the front matter: Git records them for each
 commit. Because the meta information is machine-readable, scripts can use it to create
 reports. The script [`reports.py`](../scripts/reports.py) creates the reports in `reports/`

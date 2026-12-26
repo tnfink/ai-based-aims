@@ -76,6 +76,14 @@ commit. Activate it once after cloning the repository:
 git config core.hooksPath .githooks
 ```
 
+The entries of the registers are created and checked by another AIMS script; the unit tests
+check them, too:
+
+```bash
+python3 scripts/registers.py new ai-system --help    # create an entry (skill add-ai-system)
+python3 scripts/registers.py check                   # check all entries
+```
+
 The hook needs Python 3.12 or later as `python3`, `python` or `py`. The reports are built from
 the working tree: commit changed documents together.
 

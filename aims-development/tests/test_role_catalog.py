@@ -4,13 +4,12 @@ import re
 import unittest
 
 from frontmatter import parse
+from registers import ORGANIZATION_ROLES
 from tests.aims_documents import REPO_DIR, aims_documents
 
 CATALOG = REPO_DIR / "policy" / "roles.md"
 ROLE_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 -]*$")
 ROW = re.compile(r'^\| <a id="([^"]*)"></a>([^|]*?) \|')
-# Roles of the organization itself for an AI system; they have no role holders.
-ORGANIZATION_ROLES = {"AI provider", "AI producer", "AI customer", "AI partner"}
 LINK = re.compile(r"\]\(([^)\s]+)\)")
 
 
@@ -53,13 +52,14 @@ class RoleCatalogTest(unittest.TestCase):
                 self.assertEqual(anchor, role_id(name))
 
     def test_roles_of_the_organization_have_no_role_holders(self):
+        self.assertLessEqual(set(ORGANIZATION_ROLES), self.names)
         _, body = parse(CATALOG.read_text(encoding="utf-8"), str(CATALOG))
         for line in body.splitlines():
             match = ROW.match(line)
             if match and match.group(2).strip() in ORGANIZATION_ROLES:
                 self.assertEqual(line.rstrip().split("|")[-2].strip(), "", line)
 
-    def test_owner_and_approvers_are_roles_of_the_catalog(self):
+    def test_owner_approvers_and_organization_roles_are_roles_of_the_catalog(self):
         checked = 0
         for path in aims_documents():
             text = path.read_text(encoding="utf-8")
@@ -69,8 +69,9 @@ class RoleCatalogTest(unittest.TestCase):
             roles = []
             if "owner" in data:
                 roles.append(data["owner"])
-            approvers = data.get("approvers", [])
-            roles.extend(approvers if isinstance(approvers, list) else [approvers])
+            for key in ("approvers", "organization_roles"):
+                value = data.get(key, [])
+                roles.extend(value if isinstance(value, list) else [value])
             for role in roles:
                 with self.subTest(document=path.name, role=role):
                     self.assertIn(role, self.names)

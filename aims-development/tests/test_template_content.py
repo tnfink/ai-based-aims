@@ -59,6 +59,12 @@ class TemplateContentTest(unittest.TestCase):
             with self.subTest(section=number):
                 self.assertEqual(anchor, headings[number])
 
+    def test_the_register_of_ai_systems_is_empty(self):
+        self.assertEqual(list((REPO_DIR / "registers" / "ai-systems").glob("*.md")), [])
+        overview = (REPO_DIR / "reports" / "ai-systems.md").read_text(encoding="utf-8")
+        self.assertIn("| No AI system is registered. |", overview)
+        self.assertNotIn("AIS-", overview)
+
     def test_all_setup_tasks_are_open(self):
         tasks = check_state.setup_tasks(REPO_DIR)
         self.assertGreaterEqual(len(tasks), 3)

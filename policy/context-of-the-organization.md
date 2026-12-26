@@ -46,10 +46,10 @@ and reason: TO-BE-SET(climate_change)
 
 ## 3. AI systems
 
-The list of the AI systems that the organization develops, provides or uses, with their
-intended purpose and the roles of the organization for each of them (e.g.
-[AI customer](roles.md#ai-customer)), will be generated from the register of AI systems. This
-AIMS does not contain the register yet.
+The report [AI systems](../reports/ai-systems.md) lists the AI systems that the organization
+develops, provides or uses, with their intended purpose and the roles of the organization for
+each of them (e.g. [AI customer](roles.md#ai-customer)). It is generated from the register of AI
+systems in `registers/ai-systems/`, which contains one entry per AI system.
 
 ## 4. Interested parties
 

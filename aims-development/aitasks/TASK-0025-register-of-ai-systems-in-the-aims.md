@@ -4,7 +4,7 @@
 |-------------------|---------------------------------------------------------------|
 | **ID**            | TASK-0025 |
 | **Short description** | Register of AI systems in the AIMS template |
-| **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
+| **Status**        | done <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
 | **Dependencies**  | TASK-0019, TASK-0020, TASK-0022, TASK-0023, TASK-0024, TASK-0030, TASK-0032 |
 
@@ -136,39 +136,39 @@ by the user on 2026-12-25; record them in `aims-development/doc/architecture.md`
 
 ## Acceptance criteria
 
-- [ ] `registers/ai-systems/` exists and contains no entry of a real AI system; a test in
+- [x] `registers/ai-systems/` exists and contains no entry of a real AI system; a test in
       `test_template_content.py` checks this and that the overview lists no AI system.
-- [ ] `templates/registers/ai-system.md` contains all fields of the task description with their
+- [x] `templates/registers/ai-system.md` contains all fields of the task description with their
       instructions; each field names the ISO/IEC 42001 chapters or Annex A controls it serves (by
       number only), and the life cycle states are mapped to the stages of ISO/IEC 22989.
-- [ ] `aims-development/doc/architecture.md`, topic 2, and the repository layout describe
+- [x] `aims-development/doc/architecture.md`, topic 2, and the repository layout describe
       `templates/`, and neither places templates in `processes/<process>/` any more. Topics 2
       and 3 record the decisions of the user.
-- [ ] `templates` is in `EXCLUDED_DIRS`; a test checks that no report of the repository lists a
+- [x] `templates` is in `EXCLUDED_DIRS`; a test checks that no report of the repository lists a
       template.
-- [ ] `policy/roles.md` contains the role "AI system owner", and `SETUP-05` does not ask for its
+- [x] `policy/roles.md` contains the role "AI system owner", and `SETUP-05` does not ask for its
       holder.
-- [ ] Tests run the script in a temporary copy of the repository: two calls create two entries
+- [x] Tests run the script in a temporary copy of the repository: two calls create two entries
       with consecutive IDs from the template, also after an entry was withdrawn; a missing
       required value, an unknown role of the organization and an unknown life cycle state are
       refused without changes.
-- [ ] A test creates two entries in a temporary copy and checks that the overview lists both with
+- [x] A test creates two entries in a temporary copy and checks that the overview lists both with
       purpose, roles of the organization, life cycle state and responsible, that a withdrawn entry
       is not listed, and that `python3 scripts/reports.py --check` succeeds on the copy.
-- [ ] The automatic check of the entries finds a duplicate ID, an ID that does not match the file
+- [x] The automatic check of the entries finds a duplicate ID, an ID that does not match the file
       name, an empty required field, and invalid values of `organization_roles` and
       `life_cycle_state`; a test or a trial with a deliberate error shows each case.
-- [ ] An AIMS skill in `skills/<name>/SKILL.md` creates a new AI system as described above and is
+- [x] An AIMS skill in `skills/<name>/SKILL.md` creates a new AI system as described above and is
       listed in the skills table of the section "Operating the AIMS" of `AGENTS.md`, which
       states that a new AI system is created with this skill.
-- [ ] In a temporary copy of the repository, one AI system is created by following the skill;
+- [x] In a temporary copy of the repository, one AI system is created by following the skill;
       afterwards `aims-development/scripts/check.sh` passes in the copy.
-- [ ] The section "AI systems" of `policy/context-of-the-organization.md` links the overview.
-- [ ] The requirements map `iso42001-map.md` is updated accordingly: the status
+- [x] The section "AI systems" of `policy/context-of-the-organization.md` links the overview.
+- [x] The requirements map `iso42001-map.md` is updated accordingly: the status
       and the implementation links of every ISO/IEC 42001 requirement or Annex A control the
       change affects (check at least 4.1, A.3.2, A.4.2 to A.4.6, A.6.2, A.9.4, A.10.3 and
       A.10.4); requirements that are only partly covered are not `implemented`.
-- [ ] `aims-development/scripts/check.sh` passes.
+- [x] `aims-development/scripts/check.sh` passes.
 
 ## History
 
@@ -177,3 +177,5 @@ by the user on 2026-12-25; record them in `aims-development/doc/architecture.md`
 | Timestamp                | Status | Comment       |
 |--------------------------|--------|---------------|
 | 2026-12-16T17:06+0100 | open   | Task created  |
+| 2026-12-25T22:28+0100 | in-work | Implementation started |
+| 2026-12-25T22:32+0100 | done | All acceptance criteria and the Definition of Done are fulfilled |

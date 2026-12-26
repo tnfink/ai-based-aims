@@ -16,16 +16,27 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+import registers
 from frontmatter import read
 from tests.aims_documents import REPO_DIR, aims_documents
 
-SKELETON = ["policy", "processes", "registers", "skills", "scripts", "reports", ".githooks"]
+SKELETON = [
+    "policy",
+    "processes",
+    "registers",
+    "templates",
+    "skills",
+    "scripts",
+    "reports",
+    ".githooks",
+]
 REQUIREMENTS_MAP = "iso42001-map.md"
 STATUS_VALUES = {"open", "partial", "implemented", "verified"}
 POLICY = "policy/control-of-documented-information.md"
 ROLE_CATALOG = "policy/roles.md"
 CONTEXT = "policy/context-of-the-organization.md"
 REVIEWS = "reports/reviews.md"
+AI_SYSTEMS = "reports/ai-systems.md"
 # Meta information keys of every AIMS document (aims-development/doc/architecture.md, topic 3).
 META_KEYS = {"id", "type", "title", "iso", "owner", "status", "approval", "reviewed", "next_review"}
 AIMS_STATES = {"template-development", "initialized", "in-setup", "operational"}
@@ -110,12 +121,20 @@ class AimsContentTest(unittest.TestCase):
                 )
                 self.assertIn(f"]({CONTEXT})", row)
 
+    def test_register_of_ai_systems(self):
+        for name in ("registers/ai-systems", "templates/registers/ai-system.md", AI_SYSTEMS):
+            self.assertTrue((REPO_DIR / name).exists(), name)
+        self.assertIn(f"](../{AI_SYSTEMS})", (REPO_DIR / CONTEXT).read_text(encoding="utf-8"))
+        self.assertEqual(registers.check_entries(REPO_DIR), [])
+
     def test_review_report_is_up_to_date(self):
         data, body = read(REPO_DIR / REVIEWS)
         self.assertEqual(data["id"], "REP-0001")
         self.assertIn(f"](../{POLICY})", body)
-        for directory in ("aims-development/", "setup/"):
-            self.assertNotIn(f"](../{directory}", body)
+        for report in sorted((REPO_DIR / "reports").glob("*.md")):
+            for directory in ("aims-development/", "setup/", "templates/"):
+                with self.subTest(report=report.name, directory=directory):
+                    self.assertNotIn(f"](../{directory}", report.read_text(encoding="utf-8"))
         # S603: the test runs the report runner with fixed arguments.
         result = subprocess.run(  # noqa: S603
             [sys.executable, "scripts/reports.py", "--check"],

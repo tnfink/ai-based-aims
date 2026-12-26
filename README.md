@@ -27,6 +27,8 @@ documents in Git and an AI coding assistant (AICA).
 - **AI skills for the AIMS processes:** the AIMS that is set up provides AI skills, so that an
   AI coding assistant implements the processes of the AIMS and supports its operation.
 - **Conformity tracking:** the AIMS tracks its level of conformity with ISO/IEC 42001.
+- **Register of AI systems:** an AI skill records the AI systems of the organization with their
+  purpose, life cycle state and responsible function, and an overview is generated.
 - **Generated reports:** the AIMS creates reports from the meta information of its documents
   with every commit, e.g. the list of the documents due for review.
 - **Optional ISO/IEC 42001 source:** the text of the standard is not included, but a
@@ -112,6 +114,7 @@ aims-development/scripts/tasks.sh help          # all commands
 | `scripts/`   | AIMS scripts                                                            |
 | `skills/`    | Skills for the AI (`.claude/skills` links here for Claude Code)         |
 | `policy/`, `processes/`, `registers/` | AIMS documents: policies, one directory per AIMS process, registers |
+| `templates/` | Templates of the AIMS documents, e.g. of the entries of the registers    |
 | `reports/`   | Reports generated from the AIMS documents with every commit             |
 | `iso42001-map.md` | ISO/IEC 42001 requirements map of the AIMS                         |
 | `.githooks/` | Git hooks of the AIMS (activate with `git config core.hooksPath .githooks`) |
@@ -131,6 +134,7 @@ Key documents:
 
 Skills:
 
+- `add-ai-system`: adds an AI system to the register of an AIMS
 - `add-task`, `improve-task`, `implement-task`: create, review and implement tasks
 - `review-documentation`: checks all documents in `aims-development/doc/` for consistency and
   correctness
@@ -145,5 +149,6 @@ Scripts:
 - `aims-development/scripts/check-consistency.sh`: consistency checks of scripts, tasks, skills
   and links
 - `aims-development/scripts/check.sh`: runs all tests and checks with a single command
-- `scripts/reports.py`, `scripts/frontmatter.py`: the AIMS scripts; they create the reports
-  and read the front matter of the AIMS documents
+- `scripts/reports.py`, `scripts/registers.py`, `scripts/frontmatter.py`: the AIMS scripts; they
+  create the reports, create and check the entries of the registers, and read the front matter
+  of the AIMS documents

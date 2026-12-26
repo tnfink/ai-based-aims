@@ -30,7 +30,7 @@ words; read the standard itself for the requirements. Keep the map up to date wi
 
 | Requirement                                            | Status      | Implementation |
 |--------------------------------------------------------|-------------|----------------|
-| 4.1 Internal and external context                      | partial     | [Context of the organization](policy/context-of-the-organization.md), [role catalog](policy/roles.md) |
+| 4.1 Internal and external context                      | implemented | [Context of the organization](policy/context-of-the-organization.md), [role catalog](policy/roles.md), [overview of the AI systems](reports/ai-systems.md) |
 | 4.2 Interested parties and their expectations          | implemented | [Context of the organization](policy/context-of-the-organization.md) |
 | 4.3 Scope of the AIMS                                  | implemented | [Context of the organization](policy/context-of-the-organization.md) |
 | 4.4 Establishing and running the AIMS                  | partial     | [Context of the organization](policy/context-of-the-organization.md) |
@@ -65,13 +65,13 @@ words; read the standard itself for the requirements. Keep the map up to date wi
 | A.2.2 Documented AI policy                             | open        |                |
 | A.2.3 Consistency with other policies                  | open        |                |
 | A.2.4 Regular review of the AI policy                  | open        |                |
-| A.3.2 Assigned AI roles                                | partial     | [Role catalog](policy/roles.md) |
+| A.3.2 Assigned AI roles                                | partial     | [Role catalog](policy/roles.md), [overview of the AI systems](reports/ai-systems.md) (responsible for each AI system) |
 | A.3.3 Raising concerns about AI                        | open        |                |
-| A.4.2 Documenting the resources of AI systems          | open        |                |
-| A.4.3 Data used by AI systems                          | open        |                |
-| A.4.4 Tools used for AI systems                        | open        |                |
-| A.4.5 Computing and system resources                   | open        |                |
-| A.4.6 People and their skills                          | open        |                |
+| A.4.2 Documenting the resources of AI systems          | partial     | [Register of AI systems](registers/ai-systems/), [overview of the AI systems](reports/ai-systems.md), [template of an entry](templates/registers/ai-system.md), [skill to add an AI system](skills/add-ai-system/SKILL.md) |
+| A.4.3 Data used by AI systems                          | partial     | [Register of AI systems](registers/ai-systems/) (section "Data" of every entry) |
+| A.4.4 Tools used for AI systems                        | partial     | [Register of AI systems](registers/ai-systems/) (section "Tools and models" of every entry) |
+| A.4.5 Computing and system resources                   | partial     | [Register of AI systems](registers/ai-systems/) (section "System and computing resources" of every entry) |
+| A.4.6 People and their skills                          | partial     | [Register of AI systems](registers/ai-systems/) (section "People" of every entry) |
 | A.5.2 Process for impact assessments                   | open        |                |
 | A.5.3 Records of impact assessments                    | open        |                |
 | A.5.4 Impact on individuals and groups                 | open        |                |
@@ -96,7 +96,7 @@ words; read the standard itself for the requirements. Keep the map up to date wi
 | A.8.5 Information for other interested parties         | open        |                |
 | A.9.2 Processes for responsible use                    | open        |                |
 | A.9.3 Goals for responsible use                        | open        |                |
-| A.9.4 Use as intended                                  | open        |                |
+| A.9.4 Use as intended                                  | partial     | [Register of AI systems](registers/ai-systems/) (section "Intended use and limits" of every entry) |
 | A.10.2 Sharing responsibilities with third parties     | open        |                |
-| A.10.3 Suppliers                                       | open        |                |
-| A.10.4 Customers                                       | open        |                |
+| A.10.3 Suppliers                                       | partial     | [Register of AI systems](registers/ai-systems/) (section "Suppliers and customers" of every entry) |
+| A.10.4 Customers                                       | partial     | [Register of AI systems](registers/ai-systems/) (section "Suppliers and customers" of every entry) |
