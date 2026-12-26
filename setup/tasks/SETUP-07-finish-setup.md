@@ -26,6 +26,9 @@ setup tasks remain in the Git history. An operational AIMS cannot go back to the
 3. If its last check fails, `setup/` is still there; follow the instructions of the message.
 4. Run `aims-development/scripts/check.sh`, show the user the result, and commit all changes
    with the message `Finish the setup of the AIMS`.
+5. Tell the user that the documents are still drafts: they take effect with the first approval. To
+   start it, the user asks the AI to "start the first approval of the AIMS documents" (skill
+   `review-documents`). Offer to start it now.
 
 ## Documents tailored
 

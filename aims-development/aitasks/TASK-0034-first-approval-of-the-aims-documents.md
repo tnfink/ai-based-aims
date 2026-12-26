@@ -4,7 +4,7 @@
 |-------------------|---------------------------------------------------------------|
 | **ID**            | TASK-0034 |
 | **Short description** | First approval of the AIMS documents after the setup |
-| **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
+| **Status**        | done <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
 | **Dependencies**  | TASK-0017, TASK-0023, TASK-0032, TASK-0039, TASK-0053 |
 
@@ -36,8 +36,8 @@ pull request (user decision, 2026-12-24, from the review of TASK-0017).
 - **Without a Git server** (TASK-0039): instead of the pull request, a person in one of the roles in
   `approvers` approves the branch, and it is merged with `git merge --no-ff`; the merge commit names
   the approver, their role and the date (policy section 5 of such an AIMS).
-- **Form of the guidance** (user decision, 2026-12-26): an AIMS skill `review-documents`. It covers the
-  first approval, the later regular reviews and the entries of the register of AI systems. The
+- **Form of the guidance** (user decision, 2026-12-26): an AIMS skill `review-documents`. It covers
+  the first approval, the later regular reviews and the entries of the register of AI systems. The
   setup files cannot be used, because `finish` has removed them.
 - **One pull request for all documents** (user decision, 2026-12-26), even if their approvers
   differ, because several would conflict in `reports/reviews.md`. Its description lists which role
@@ -65,27 +65,28 @@ pull request (user decision, 2026-12-24, from the review of TASK-0017).
 
 ## Acceptance criteria
 
-- [ ] The skill `skills/review-documents/SKILL.md` covers all steps of the task description, from
+- [x] The skill `skills/review-documents/SKILL.md` covers all steps of the task description, from
       the review to the merged pull request, without depending on a specific Git server, and the
-      approval in the merge commit for an AIMS without a Git server. It is registered in `AGENTS.md`.
-- [ ] The skill describes how the first review by the AI system owner sets the entries of the
+      approval in the merge commit for an AIMS without a Git server. It is registered in
+      `AGENTS.md`.
+- [x] The skill describes how the first review by the AI system owner sets the entries of the
       register of AI systems to `active`.
-- [ ] `scripts/review.py` calculates `next_review` from the review interval of the policy; tests
+- [x] `scripts/review.py` calculates `next_review` from the review interval of the policy; tests
       cover the end of a month, an earlier date chosen by the owner, and refused input (invalid
       dates, withdrawn documents), which changes nothing.
-- [ ] The setup accepts only a whole number of months as the review interval; a test checks this.
-- [ ] The policy "Control of documented information" allows the approval by a comment if the
+- [x] The setup accepts only a whole number of months as the review interval; a test checks this.
+- [x] The policy "Control of documented information" allows the approval by a comment if the
       approver created the pull request, and `setup/no-git-server.md` still fits.
-- [ ] The decisions are recorded in `aims-development/doc/architecture.md`.
-- [ ] At the end of the setup, the user is told that the documents are drafts and how to start
+- [x] The decisions are recorded in `aims-development/doc/architecture.md`.
+- [x] At the end of the setup, the user is told that the documents are drafts and how to start
       the first approval; a test checks the message of `finish`.
-- [ ] A test applies the changes of the front matter to a temporary copy of the repository
+- [x] A test applies the changes of the front matter to a temporary copy of the repository
       after the setup, in which the documents have different `approvers`: every document
       with `approval: yes` has `status: active` and valid dates in `reviewed` and `next_review`,
       an entry of the register of AI systems is `active` after its first review,
       `reports/reviews.md` is up to date, and
       `aims-development/scripts/check.sh` passes.
-- [ ] The rows of `iso42001-map.md` affected by the changes (at least 7.5) are updated (status
+- [x] The rows of `iso42001-map.md` affected by the changes (at least 7.5) are updated (status
       and links).
 
 ## History
@@ -95,3 +96,5 @@ pull request (user decision, 2026-12-24, from the review of TASK-0017).
 | Timestamp                | Status | Comment       |
 |--------------------------|--------|---------------|
 | 2026-12-24T17:26+0100 | open   | Task created  |
+| 2026-12-26T20:28+0100 | in-work | Implementation started |
+| 2026-12-26T20:32+0100 | done | All acceptance criteria and the Definition of Done are fulfilled |

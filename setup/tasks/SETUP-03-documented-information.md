@@ -25,8 +25,9 @@ organization, like every other document.
      password and full disk encryption
    - How and how often is it backed up? *Example:* every week to an encrypted external drive that
      is kept separately from the notebook
-2. How often are the documents reviewed?
-   *Proposal:* every 12 months
+2. After how many months at the latest is a document reviewed again?
+   *Proposal:* 12. A script calculates the review dates from it, so the answer is a whole number of
+   months, e.g. 24 for two years.
 3. How long are records kept if nothing else is defined?
    *Proposal:* 3 years
 4. How do people without access to the repository get the documents they need?
@@ -56,15 +57,15 @@ python3 setup/scripts/setup_aims.py set repository_backup "<how and how often>"
 In both cases:
 
 ```bash
-python3 setup/scripts/setup_aims.py set review_interval "<review interval>"
+python3 setup/scripts/setup_aims.py set review_interval_months "<number of months>"
 python3 setup/scripts/setup_aims.py set retention_period "<retention period>"
 python3 setup/scripts/setup_aims.py set document_copies "<way to get the documents>"
 ```
 
 ## Documents tailored
 
-- `policy/control-of-documented-information.md`: the overview table and the sections 2, 5, 6
-  and 8
+- `policy/control-of-documented-information.md`: the overview table, the sections 2, 6 and 8, and
+  the key `review_interval_months` in the front matter
 - Without a Git server, also the sections 4 and 7 of the policy, `AGENTS.md`, `README.md`,
   `aims-development/doc/architecture.md`, `aims-development/doc/context.md` and
   `aims-development/doc/qualityobjectives.md`

@@ -84,6 +84,13 @@ python3 scripts/registers.py new ai-system --help    # create an entry (skill ad
 python3 scripts/registers.py check                   # check all entries
 ```
 
+A third script records the reviews of documents and calculates the date of the next review:
+
+```bash
+python3 scripts/review.py due                  # list the documents due for review
+python3 scripts/review.py done <file>          # record a review (skill review-documents)
+```
+
 The hook needs Python 3.12 or later as `python3`, `python` or `py`. The reports are built from
 the working tree: commit changed documents together.
 

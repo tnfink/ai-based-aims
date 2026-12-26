@@ -16,14 +16,13 @@ POLICY = "policy/control-of-documented-information.md"
 POLICY_KEYS = [
     "git_server",
     "git_server_url",
-    "review_interval",
     "document_copies",
     "retention_period",
 ]
 EXPECTED_PLACEHOLDERS = {
     "AGENTS.md": ["organization_name", "organization_name"],
-    # In the overview table and, in the same order, in the text.
-    POLICY: POLICY_KEYS + POLICY_KEYS,
+    # In the front matter, in the overview table and, in the same order, in the text.
+    POLICY: ["review_interval_months"] + POLICY_KEYS + POLICY_KEYS,
     "policy/context-of-the-organization.md": [
         "organization_description",
         "external_issues",

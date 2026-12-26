@@ -209,15 +209,21 @@ class PreCommitHookTest(unittest.TestCase):
     def test_the_hook_updates_the_review_report_with_every_commit(self):
         self.assertIn(REVIEWS, self.git("ls-files").splitlines())
         policy = self.aims / POLICY
-        text = policy.read_text(encoding="utf-8").replace(
-            "next_review:\n", "next_review: 2027-03-31\n", 1
+        # In an AIMS in operation, the policy already has a date.
+        text, count = re.subn(
+            r"^next_review:.*$",
+            "next_review: 2099-03-31",
+            policy.read_text(encoding="utf-8"),
+            count=1,
+            flags=re.M,
         )
+        self.assertEqual(count, 1)
         policy.write_text(text, encoding="utf-8")
         self.git("add", POLICY)
         self.git("commit", "-q", "-m", "Plan the next review")
 
         committed = self.git("show", f"HEAD:{REVIEWS}")
-        self.assertIn("| 2027-03-31 | [Control of documented information]", committed)
+        self.assertIn("| 2099-03-31 | [Control of documented information]", committed)
         self.assertEqual(self.git("status", "--porcelain"), "")
 
 

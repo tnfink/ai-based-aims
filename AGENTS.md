@@ -66,7 +66,7 @@ organization in this file); they are valid in the front matter and in the body.
 | `registers/`           | Registers: AI system inventory, risks, objectives, competences, systems; [`ai-systems/`](registers/ai-systems/): one entry per AI system, created with the skill `add-ai-system` |
 | `templates/`           | All templates of the AIMS, in the same structure as the AIMS, e.g. [`registers/ai-system.md`](templates/registers/ai-system.md) |
 | `skills/`              | Skills for the AI assistant, one subdirectory per skill with a `SKILL.md` (AIMS and development skills side by side) |
-| `scripts/`             | Scripts for consistent access to the AIMS: [`reports.py`](scripts/reports.py) creates the reports, [`registers.py`](scripts/registers.py) creates and checks register entries, [`frontmatter.py`](scripts/frontmatter.py) reads the front matter |
+| `scripts/`             | Scripts for consistent access to the AIMS: [`reports.py`](scripts/reports.py) creates the reports, [`registers.py`](scripts/registers.py) creates and checks register entries, [`review.py`](scripts/review.py) lists the documents due for review and records reviews, [`frontmatter.py`](scripts/frontmatter.py) reads the front matter |
 | `reports/`             | Generated reports, e.g. `reports/reviews.md` (documents due for review) and [`reports/ai-systems.md`](reports/ai-systems.md) (overview of the AI systems); never edit them by hand |
 | `.githooks/`           | Git hooks of the AIMS: the pre-commit hook updates the reports with every commit |
 | `.github/workflows/`   | GitHub Actions workflow that runs all tests and checks; can be deleted in an AIMS that is not on GitHub |
@@ -129,6 +129,7 @@ repository; reference it by chapter or control number and write derived texts in
 | Skill           | Use it to                                                                  |
 |-----------------|----------------------------------------------------------------------------|
 | `add-ai-system` | add a new AI system to the register of AI systems; always use this skill for it |
+| `review-documents` | review documents and have them approved: the first approval after the setup, regular reviews, entries of registers |
 
 ## Changing the AIMS
 

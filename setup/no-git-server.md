@@ -123,7 +123,9 @@ A branch can still be used,
 take effect only after a pull request that contains them has
   been approved on the Git server by a person in one of the roles listed in `approvers` and
   has been merged. The approval of the pull request is the approval of the document; the Git
-  server records who approved it and when.
+  server records who approved it and when. If the Git server does not let the approver approve a
+  pull request they created themselves, the approver writes a comment in it that names their role
+  and the documents they approve; this comment is the approval.
 ```
 
 ```text

@@ -49,5 +49,5 @@ Without AI systems, there is nothing to do. Otherwise:
 - `python3 scripts/registers.py check` and `python3 scripts/reports.py --check` pass.
 - Show the user `reports/ai-systems.md`. It contains exactly the confirmed AI systems. Compare it
   with the scope in `policy/context-of-the-organization.md`; tell the user about contradictions.
-- Tell the user that the entries stay drafts for now, that missing information is added during
-  operation, and that the skill `add-ai-system` records further AI systems.
+- Tell the user that the entries stay drafts until their first review after the setup, that missing
+  information is added during operation, and that the skill `add-ai-system` records further AI systems.

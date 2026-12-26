@@ -56,6 +56,8 @@ set up in place (decided in TASK-0029, see
    skill works through the setup tasks in `setup/tasks/`: it asks the questions of each task,
    tailors the AIMS in place and makes one commit per task after you have confirmed the
    result. The final setup task removes `setup/` and sets the AIMS to "operational".
+4. The documents are still drafts. Ask the AI to "start the first approval of the AIMS documents";
+   the skill `review-documents` guides you through it.
 
 [`setup/README.md`](setup/README.md) describes the steps and the states of an AIMS. So far, the
 setup asks for the name of the organization, the source of the ISO/IEC 42001 text, the
@@ -135,6 +137,7 @@ Key documents:
 Skills:
 
 - `add-ai-system`: adds an AI system to the register of an AIMS
+- `review-documents`: guides through the first approval and the regular reviews of the documents
 - `add-task`, `improve-task`, `implement-task`: create, review and implement tasks
 - `review-documentation`: checks all documents in `aims-development/doc/` for consistency and
   correctness
@@ -149,6 +152,6 @@ Scripts:
 - `aims-development/scripts/check-consistency.sh`: consistency checks of scripts, tasks, skills
   and links
 - `aims-development/scripts/check.sh`: runs all tests and checks with a single command
-- `scripts/reports.py`, `scripts/registers.py`, `scripts/frontmatter.py`: the AIMS scripts; they
-  create the reports, create and check the entries of the registers, and read the front matter
-  of the AIMS documents
+- `scripts/reports.py`, `scripts/registers.py`, `scripts/review.py`, `scripts/frontmatter.py`: the
+  AIMS scripts; they create the reports, create and check the entries of the registers, record
+  reviews with the date of the next one, and read the front matter of the AIMS documents

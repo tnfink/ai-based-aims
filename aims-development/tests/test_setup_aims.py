@@ -8,6 +8,7 @@ import shutil
 import sys
 import unittest
 from concurrent.futures import ThreadPoolExecutor
+from datetime import date
 
 from frontmatter import read
 from tests.template_copy import HAS_CHECK_TOOLS, INIT_SCRIPT, TemplateCopyTest, run
@@ -20,7 +21,7 @@ POLICY = "policy/control-of-documented-information.md"
 POLICY_ANSWERS = {
     "git_server": "GitLab of Müller & Söhne",
     "git_server_url": "https://git.example.com/aims?a=1&b=2",
-    "review_interval": "every 6 months",
+    "review_interval_months": "6",
     "retention_period": "10 years",
     "document_copies": "PDF export on request from the AI Officer",
 }
@@ -160,6 +161,34 @@ class SetupAimsTest(TemplateCopyTest):
         for title in titles:
             self.assertIn(title, report)
 
+    def approve_all_documents(self):
+        """Follow the skill review-documents: entries on the main branch, the rest in a branch."""
+        aims_documents = [
+            path for d in ("policy", REGISTER) for path in (self.aims / d).glob("*.md")
+        ]
+        aims_documents.append(self.aims / "iso42001-map.md")
+        for approval, count in (("no", len(AI_SYSTEMS)), ("yes", 4)):
+            files = [path for path in aims_documents if read(path)[0]["approval"] == approval]
+            self.assertEqual(len(files), count)
+            if approval == "yes":
+                self.git("switch", "-q", "-c", "review")
+            for command in (("review.py", "done", *map(str, files)), ("reports.py",)):
+                result = self.run_command(sys.executable, f"scripts/{command[0]}", *command[1:])
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.commit("Review")
+        self.git("switch", "-q", "-")
+        self.git("merge", "-q", "--no-ff", "-m", "Approved", "review")
+        for path in aims_documents:
+            with self.subTest(document=path.name):
+                data = read(path)[0]
+                self.assertEqual(data["status"], "active")
+                reviewed, following = (
+                    date.fromisoformat(data[key]) for key in ("reviewed", "next_review")
+                )
+                self.assertIn((following - reviewed).days, range(181, 185))  # 6 months
+        due = self.run_command(sys.executable, "scripts/review.py", "due")
+        self.assertEqual(due.stdout, "No document is due for review.\n")
+
     def fill_in_the_policy(self, git_server=True):
         answers = POLICY_ANSWERS
         if not git_server:
@@ -216,7 +245,7 @@ class SetupAimsTest(TemplateCopyTest):
 
         self.assertIn("All checks passed", self.succeed("finish", "--check"))
         self.assertEqual(self.git("status", "--porcelain"), "")
-        self.succeed("finish")
+        self.assertIn("documents are still drafts", self.succeed("finish"))
         self.assertFalse((self.aims / "setup").exists())
         data, body = self.agents()
         self.assertEqual(data["aims_state"], "operational")
@@ -225,6 +254,7 @@ class SetupAimsTest(TemplateCopyTest):
         self.commit("Finish the setup of the AIMS")
         self.assertEqual(self.git("rev-list", "--count", "HEAD"), "8")
         self.check_ai_systems(AI_SYSTEMS)
+        self.approve_all_documents()
 
         for path in self.aims.rglob("*.md"):
             with self.subTest(file=path.relative_to(self.aims).as_posix()):
@@ -312,7 +342,9 @@ class SetupAimsTest(TemplateCopyTest):
         text = (self.aims / POLICY).read_text(encoding="utf-8")
         self.assertNotIn("TO-BE-SET", text)
         table, body = text.split("\n## 1. ", 1)
-        for key, value in POLICY_ANSWERS.items():
+        texts = dict(POLICY_ANSWERS)
+        self.assertIn(f"\nreview_interval_months: {texts.pop('review_interval_months')}\n", table)
+        for key, value in texts.items():
             with self.subTest(key=key):
                 self.assertIn(value, "".join(re.findall(r"^\|.*$", table, re.M)))
                 self.assertIn(value, body)
@@ -322,7 +354,12 @@ class SetupAimsTest(TemplateCopyTest):
         for value in ("", "a\nb", "a | b"):
             with self.subTest(value=value):
                 self.assertRefused(
-                    "the value of 'review_interval'", "set", "review_interval", value
+                    "the value of 'document_copies'", "set", "document_copies", value
+                )
+        for value in ("every 6 months", "0", "1.5", "six", "1000"):
+            with self.subTest(months=value):
+                self.assertRefused(
+                    "not a whole number of months", "set", "review_interval_months", value
                 )
         for url in (
             "git.example.com",
@@ -374,7 +411,7 @@ class SetupAimsTest(TemplateCopyTest):
             ("external_issues", "| a | b |\n| a | b | c |", "rows with 2 cells, not 3"),
             ("interested_parties", "| a | b \\| c |", "rows with 3 cells, not 2"),
             ("climate_change", "a\nb", "only be filled in with one line"),
-            ("review_interval", "a\nb", "only be filled in with one line"),
+            ("review_interval_months", "6\n7", "only be filled in with one line"),
             (KEY, "a\nb", "only be filled in with one line"),
             (KEY, "[a, b]", "the value of 'organization_name'"),
         ):

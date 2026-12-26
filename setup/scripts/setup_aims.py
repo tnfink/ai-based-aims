@@ -214,6 +214,8 @@ def command_set(args: argparse.Namespace) -> None:
         lines = read_lines(args.key, args.file)
     if args.key.endswith("_url"):
         check_url(lines[0])
+    if args.key.endswith("_months") and not re.fullmatch(r"[1-9]\d{0,2}", lines[0]):
+        raise SetupError(f"not a whole number of months from 1 to 999: {lines[0]}")
     placeholder = f"TO-BE-SET({args.key})"
     # Fill in all texts before the first one is written: an error must change nothing.
     changed = {
@@ -322,6 +324,10 @@ def command_finish(args: argparse.Namespace) -> None:
     remove_tree(REPO_DIR / "setup")
     print("The setup is finished: the AIMS is operational, and setup/ is removed.")
     print("Run aims-development/scripts/check.sh and commit the result.")
+    print(
+        "The AIMS documents are still drafts. To put them into effect, ask your AI coding "
+        'assistant to "start the first approval of the AIMS documents" (skill review-documents).'
+    )
 
 
 def parser() -> argparse.ArgumentParser:

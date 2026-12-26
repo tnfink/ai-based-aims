@@ -9,6 +9,7 @@ approval: yes
 approvers: [AI Officer]
 reviewed:
 next_review:
+review_interval_months: TO-BE-SET(review_interval_months)
 ---
 # Control of documented information
 
@@ -27,7 +28,7 @@ changes its row in this table.
 | Meta information | In the front matter of every document | [3](#3-identification-and-meta-information) |
 | Changes | By pull request; minor changes and changes of documents that need no approval directly on the main branch | [4](#4-creating-and-changing-documents) |
 | Approval | By a person in one of the roles in `approvers`, on the Git server | [5](#5-review-and-approval) |
-| Review | Interval: TO-BE-SET(review_interval), at the latest on the date in `next_review` | [5](#5-review-and-approval) |
+| Review | At the latest on the date in `next_review`; interval in months: key `review_interval_months` in the front matter of this policy | [5](#5-review-and-approval) |
 | People without access to the Git server | TO-BE-SET(document_copies) | [6](#6-availability-and-distribution) |
 | Retention of records | TO-BE-SET(retention_period), if nothing else is defined | [8](#8-retention-and-disposal) |
 
@@ -77,7 +78,8 @@ repeated in a header of the body.
 `owner` and `approvers` contain only role names of the [role catalog](roles.md); a new role is
 added to the catalog before a document uses it.
 
-The entries of a register can have further keys. The templates of the AIMS are in the directory
+This policy has the further key `review_interval_months` (section 5), and the entries of a register
+can have further keys, too. The templates of the AIMS are in the directory
 `templates/`; they describe these keys and are not documents of their own.
 
 Author and date of every change are not kept in the front matter: Git records them for each
@@ -115,21 +117,26 @@ change of a report alone is not a change of the meaning of a document.
 - Documents with `approval: yes` take effect only after a pull request that contains them has
   been approved on the Git server by a person in one of the roles listed in `approvers` and
   has been merged. The approval of the pull request is the approval of the document; the Git
-  server records who approved it and when. This applies to new documents and to every change
-  of their meaning; minor changes (section 4) need no new approval, because they do not change
-  what was approved.
+  server records who approved it and when. If the Git server does not let the approver approve a
+  pull request they created themselves, the approver writes a comment in it that names their role
+  and the documents they approve; this comment is the approval. This applies to new documents and
+  to every change of their meaning; minor changes (section 4) need no new approval, because they
+  do not change what was approved.
 - The roles with write access to the AIMS repository may commit directly to the main branch,
   so that minor changes and changes of documents with `approval: no` need no pull request.
   The Git server cannot tell a minor change from other changes; the authors are responsible
   for following this policy, and the Git history makes every direct change traceable.
 - Every reviewer checks that a document is suitable and adequate: it is correct, complete,
   understandable and consistent with the other documents of the AIMS.
-- Review interval: TO-BE-SET(review_interval). At every review, `next_review` is set
-  accordingly; the owner may choose an earlier date.
+- Review interval: the key `review_interval_months` in the front matter of this policy contains
+  the number of months until the next review. At every review, the script
+  [`review.py`](../scripts/review.py) calculates `next_review` from it; the owner may choose an
+  earlier date.
 - The owner reviews every document by the date in `next_review` at the latest; the report
   `reports/reviews.md` shows which reviews are due next (section 3). A review that
-  leads to no change of the content updates `reviewed` and `next_review`, and sets
-  `status: active` when a draft is approved for the first time. For a document with
+  leads to no change of the content updates `reviewed` and `next_review`. The
+  first review of a draft also sets `status: active`; if the document needs an approval, it takes
+  effect with this approval. For a document with
   `approval: yes` it is made by pull request; for a document with `approval: no` it can be
   committed directly to the main branch.
 

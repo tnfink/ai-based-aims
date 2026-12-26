@@ -53,7 +53,7 @@ time. The skill uses this script:
 |------------------------------------------|-------------------------------------------|
 | `next`                                   | shows the next open setup task; the first call sets the state `in-setup` |
 | `done SETUP-01`                          | marks a setup task as done                |
-| `set organization_name "Example Ltd"`   | fills in the placeholder with this key in all files; a value of a key ending in `_url` must be an http(s) URL |
+| `set organization_name "Example Ltd"`   | fills in the placeholder with this key in all files; a value of a key ending in `_url` must be an http(s) URL, one ending in `_months` a whole number |
 | `set external_issues --file <file>`      | the same with the lines of a UTF-8 text file: for table rows (as many cells as the header has) and for texts whose placeholder is on a line of its own |
 | `set-iso-source <path or URL>`, `--none` | sets or leaves out the source of the ISO/IEC 42001 text |
 | `no-git-server`                          | replaces all texts on the Git server and pull requests by those of `no-git-server.md`; run it before the storage place, access and backup are filled in |
