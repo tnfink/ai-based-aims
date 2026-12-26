@@ -121,6 +121,19 @@ class AimsContentTest(unittest.TestCase):
                 )
                 self.assertIn(f"]({CONTEXT})", row)
 
+    def test_the_policy_describes_the_structure(self):
+        _, body = read(REPO_DIR / CONTEXT)
+        structure = body.split("\n### Structure of the AIMS\n", 1)[1]
+        described = set(re.findall(r"^\| \[?`([^`]+)`", structure, re.M))
+        expected = {f"{name}/" for name in SKELETON} | {".github/workflows/", REQUIREMENTS_MAP}
+        # An organization may add its own directories.
+        self.assertEqual(expected - described, set())
+        self.assertIn("`aims-development/` does not belong to the AIMS itself", structure)
+        self.assertNotIn("setup/", structure)
+        # A new script needs no change of the policy.
+        self.assertNotIn(".py", structure)
+        self.assertNotIn("](../AGENTS.md)", body)
+
     def test_register_of_ai_systems(self):
         for name in ("registers/ai-systems", "templates/registers/ai-system.md", AI_SYSTEMS):
             self.assertTrue((REPO_DIR / name).exists(), name)

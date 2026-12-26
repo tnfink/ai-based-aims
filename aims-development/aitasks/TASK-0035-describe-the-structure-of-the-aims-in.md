@@ -4,7 +4,7 @@
 |-------------------|---------------------------------------------------------------|
 | **ID**            | TASK-0035 |
 | **Short description** | Describe the structure of the AIMS in the policy |
-| **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
+| **Status**        | done <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
 | **Dependencies**  | TASK-0019, TASK-0020, TASK-0052 |
 
@@ -24,14 +24,14 @@ there is only one.
   table "Repository layout of the AIMS" in the section "Operating the AIMS" of `AGENTS.md`.
   Replace the statement that `AGENTS.md` describes the structure. Links are relative to
   `policy/`.
-- **Level of detail** (user decision, 2026-12-26): one row per directory with its purpose and at most
-  a few stable examples, such as the role catalog. Single scripts are not listed, so that a new
+- **Level of detail** (user decision, 2026-12-26): one row per directory with its purpose and at
+  most a few stable examples, such as the role catalog. Single scripts are not listed, so that a new
   script or register usually needs no change of the policy and no new approval. The AI finds the
   scripts through the skills and the other sections of `AGENTS.md`.
 - **Only what exists** (user decision, 2026-12-26): the policy describes what e.g. a register or a
   process directory is for, but gives only examples that exist in the AIMS.
-- **`README.md` of a new AIMS** (user decision, 2026-12-26): in `setup/starter/README.md`, replace the
-  table "Where to find what" by a link to the section of the policy and one line each on `AGENTS.md`
+- **`README.md` of a new AIMS** (user decision, 2026-12-26): in `setup/starter/README.md`, replace
+  the table "Where to find what" by a link to the section of the policy and one line each on `AGENTS.md`
   and `aims-development/`. The main `README.md` of the template keeps its overview, because the
   initialization replaces it.
 - **Development files:** add one short entry on `aims-development/` (TASK-0052): it contains the
@@ -68,28 +68,28 @@ structure itself.
 
 ## Acceptance criteria
 
-- [ ] The section "The AIMS" of `policy/context-of-the-organization.md` describes every directory
+- [x] The section "The AIMS" of `policy/context-of-the-organization.md` describes every directory
       and file listed in the first column of the former table "Repository layout of the AIMS" of
       `AGENTS.md`, lists no single scripts and nothing that does not exist, does not refer to
       `AGENTS.md` for the structure, and does not mention `setup/`.
-- [ ] `setup/starter/README.md` links to this section instead of containing a table of the
+- [x] `setup/starter/README.md` links to this section instead of containing a table of the
       directories.
-- [ ] The section says that `aims-development/` contains the files used to change the AIMS and does
+- [x] The section says that `aims-development/` contains the files used to change the AIMS and does
       not belong to the AIMS itself.
-- [ ] `AGENTS.md` does not contain the table any more; its section "Operating the AIMS" links to
+- [x] `AGENTS.md` does not contain the table any more; its section "Operating the AIMS" links to
       the policy, names its section "The AIMS" and tells the AI to read it for the structure of
       the AIMS.
-- [ ] `AGENTS.md` still says never to edit the reports in `reports/` by hand and to update
+- [x] `AGENTS.md` still says never to edit the reports in `reports/` by hand and to update
       `iso42001-map.md` with every change of the AIMS; no other instruction for the AI from the
       former table is lost (checked by comparing with the table in the Git history).
-- [ ] No document and no task that is not completed names `AGENTS.md` as the description or the
+- [x] No document and no task that is not completed names `AGENTS.md` as the description or the
       index of the structure of the AIMS (checked by reading the results of
       `grep -rniE "layout|structure|index" --include='*.md' .`; completed tasks are not
       changed).
-- [ ] `iso42001-map.md` is updated accordingly: the status and the implementation links of every
+- [x] `iso42001-map.md` is updated accordingly: the status and the implementation links of every
       ISO/IEC 42001 requirement or Annex A control the change affects (e.g. 4.4, which already
       links to the policy).
-- [ ] `aims-development/scripts/check.sh` passes.
+- [x] `aims-development/scripts/check.sh` passes.
 
 ## History
 
@@ -98,3 +98,5 @@ structure itself.
 | Timestamp                | Status | Comment       |
 |--------------------------|--------|---------------|
 | 2026-12-25T13:22+0100 | open   | Task created  |
+| 2026-12-26T20:44+0100 | in-work | Implementation started |
+| 2026-12-26T20:45+0100 | done | All acceptance criteria and the Definition of Done are fulfilled |

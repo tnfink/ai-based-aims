@@ -18,7 +18,8 @@ AIMS itself. The front matter key `aims_state` of `AGENTS.md` records the state 
 
 The AIMS is structured by AIMS process: one directory per process in `processes/`, and
 cross-cutting registers in `registers/`. All templates are in `templates/`, in the same structure
-as the AIMS. The layout is described in `AGENTS.md`.
+as the AIMS. The section "The AIMS" of
+`policy/context-of-the-organization.md` describes the directories and files.
 
 ## 3. Document format and conventions
 

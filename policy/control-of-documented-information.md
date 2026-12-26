@@ -143,8 +143,9 @@ change of a report alone is not a change of the meaning of a document.
 ## 6. Availability and distribution
 
 - Everybody who works in the AIMS has read access to the AIMS repository on the Git server
-  and finds every document there, also through the requirements map and the index
-  [`AGENTS.md`](../AGENTS.md).
+  and finds every document there, also through the
+  [requirements map](../iso42001-map.md) and the description of the structure of the AIMS in
+  [Context of the organization](context-of-the-organization.md#structure-of-the-aims).
 - People without access to the Git server receive the documents they need in this way:
   TO-BE-SET(document_copies). These copies are not controlled.
 

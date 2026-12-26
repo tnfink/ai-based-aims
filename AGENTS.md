@@ -57,20 +57,13 @@ organization in this file); they are valid in the front matter and in the body.
 
 ## Operating the AIMS
 
-### Repository layout of the AIMS
+### Structure of the AIMS
 
-| Directory or file      | Content                                                          |
-|------------------------|------------------------------------------------------------------|
-| `policy/`              | AI policy, context, scope, roles and responsibilities; [context of the organization and scope](policy/context-of-the-organization.md), [control of documented information](policy/control-of-documented-information.md), [role catalog](policy/roles.md) |
-| `processes/<process>/` | One directory per AIMS process: procedure and records            |
-| `registers/`           | Registers: AI system inventory, risks, objectives, competences, systems; [`ai-systems/`](registers/ai-systems/): one entry per AI system, created with the skill `add-ai-system` |
-| `templates/`           | All templates of the AIMS, in the same structure as the AIMS, e.g. [`registers/ai-system.md`](templates/registers/ai-system.md) |
-| `skills/`              | Skills for the AI assistant, one subdirectory per skill with a `SKILL.md` (AIMS and development skills side by side) |
-| `scripts/`             | Scripts for consistent access to the AIMS: [`reports.py`](scripts/reports.py) creates the reports, [`registers.py`](scripts/registers.py) creates and checks register entries, [`review.py`](scripts/review.py) lists the documents due for review and records reviews, [`frontmatter.py`](scripts/frontmatter.py) reads the front matter |
-| `reports/`             | Generated reports, e.g. `reports/reviews.md` (documents due for review) and [`reports/ai-systems.md`](reports/ai-systems.md) (overview of the AI systems); never edit them by hand |
-| `.githooks/`           | Git hooks of the AIMS: the pre-commit hook updates the reports with every commit |
-| `.github/workflows/`   | GitHub Actions workflow that runs all tests and checks; can be deleted in an AIMS that is not on GitHub |
-| [`iso42001-map.md`](iso42001-map.md) | ISO/IEC 42001 requirements map: status and implementing parts of every chapter and Annex A control; update it with every change of the AIMS |
+The section "The AIMS" of the policy
+[Context of the organization](policy/context-of-the-organization.md) describes the directories and
+files of the AIMS, for humans and for you. Read it when you need to know where something is or
+belongs, e.g. before you add a document. The policies are in `policy/`, the registers in
+`registers/`.
 
 ### Conventions of the AIMS documents
 
@@ -94,14 +87,15 @@ organization in this file); they are valid in the front matter and in the body.
 - Registers keep one file per entry. `python3 scripts/registers.py check` checks all entries.
 - Reference ISO/IEC 42001 only by chapter or control number (e.g. `6.1.2`, `A.5.2`). Never
   copy text of the standard into the AIMS.
-- Change the AIMS through its scripts wherever a script exists.
+- Change the AIMS through its scripts in `scripts/` wherever a script exists.
+- Update the requirements map [`iso42001-map.md`](iso42001-map.md) with every change of the AIMS.
 
 ### Generated reports
 
 - `scripts/reports.py` creates all reports in `reports/` from the front matter of the
   documents, e.g. `reports/reviews.md`: all documents that need a review, sorted by the date
   of their next review. `python3 scripts/reports.py --check` only checks whether the reports
-  are up to date.
+  are up to date. Never edit the reports by hand.
 - The pre-commit hook in `.githooks/` runs the script and adds the reports to every commit.
   After cloning this repository, activate the hook once with
   `git config core.hooksPath .githooks`.

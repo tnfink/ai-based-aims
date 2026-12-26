@@ -176,8 +176,8 @@ added the states' checks and the initialization script, TASK-0032 the setup.
   `TO-BE-SET\(([a-z_]+)\)` (test `aims-development/tests/test_template_content.py`). Alternative
   discussed: a plain `TO-BE-SET`, shorter but without the name of the value.
 - **One `AGENTS.md` for both audiences (TASK-0030, user decision):** the sections "About this
-  project", "Operating the AIMS" (layout of the AIMS, conventions of the documents, reports,
-  ISO/IEC 42001 source, AIMS skills) and "Changing the AIMS" (development layout, tools,
+  project", "Operating the AIMS" (reference to the structure of the AIMS, conventions
+  of the documents, reports, ISO/IEC 42001 source, AIMS skills) and "Changing the AIMS" (development layout, tools,
   architecture, development skills, conventions, process). The ISO/IEC 42001 source is
   described once, for both ways to configure it (topic 11). Alternative discussed: two
   separate sections on the source, one per way.
@@ -239,7 +239,7 @@ the template (topic 1, moved there from `aims-template/` by TASK-0030), next to 
 files in `aims-development/` (topic 1, TASK-0052) and, until the end of the setup, `setup/`:
 
 ```
-AGENTS.md                 rules for the AI, index of the processes
+AGENTS.md                 rules for the AI
 policy/                   AI policy, context, scope, roles and responsibilities
 processes/<process>/      one directory per AIMS process (e.g. ai-risk-assessment,
                           ai-impact-assessment, internal-audit, management-review,
@@ -270,6 +270,14 @@ iso42001-map.md           requirements map: ISO/IEC 42001 chapters and Annex A c
   directories.
 
 **Rationale (user):** it keeps the AI context small and is easier to understand.
+
+**Description of the structure (TASK-0035, user decisions, 2026-12-25 and 2026-12-26):** the section
+"The AIMS" of `policy/context-of-the-organization.md` describes the directories and files of the
+AIMS. It is the only description in an AIMS, for humans and for the AI: `AGENTS.md` and the
+`README.md` of the AIMS refer to it. Before, it was a table in `AGENTS.md`, a file for the AI. The
+policy names the purpose of every directory with a few stable examples, but no single scripts and
+nothing that does not exist, so that a new script or register usually needs no new approval of the
+policy.
 
 **Templates (TASK-0025, user decision, 2026-12-25):** all templates of the AIMS are in one place,
 the directory `templates/`, with the same structure as the AIMS. Before, they were planned in the

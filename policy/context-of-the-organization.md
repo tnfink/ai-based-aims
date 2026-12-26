@@ -78,9 +78,9 @@ TO-BE-SET(scope_boundaries)
 ## 6. The AIMS
 
 - **Established and documented:** the AIMS consists of the documents, registers, skills and
-  scripts in this repository; the index [`AGENTS.md`](../AGENTS.md) describes its structure.
-  The policy [Control of documented information](control-of-documented-information.md) defines
-  how they are managed, and the [role catalog](roles.md) who is responsible.
+  scripts in this repository; the table below describes its structure. The policy
+  [Control of documented information](control-of-documented-information.md) defines how they are
+  managed, and the [role catalog](roles.md) who is responsible.
 - **Implemented:** the processes of the AIMS are in the directory `processes/`, one
   subdirectory per process. Each process description names the processes it receives results
   from and passes results to.
@@ -89,3 +89,25 @@ TO-BE-SET(scope_boundaries)
 - **Maintained and improved:** every document is reviewed regularly; the report
   [Documents due for review](../reports/reviews.md) shows the next reviews. Every change of
   the AIMS updates the requirements map, so that open requirements remain visible.
+
+### Structure of the AIMS
+
+The AIMS is structured by its processes: what belongs to one process is in one directory. Documents
+used by several processes, e.g. policies and registers, have directories of their own.
+
+| Directory or file | Content |
+|-------------------|---------|
+| [`policy/`](../policy/) | Policies that apply to the whole AIMS: this document, [Control of documented information](control-of-documented-information.md) and the [role catalog](roles.md) |
+| [`processes/`](../processes/) | One subdirectory per AIMS process with its description and its records |
+| [`registers/`](../registers/) | Registers: lists that the organization keeps up to date, one subdirectory per register and one file per entry, e.g. the [AI systems](../registers/ai-systems/) |
+| [`templates/`](../templates/) | Templates for new documents and register entries, in the same structure as the AIMS |
+| [`reports/`](../reports/) | Overviews that a script generates from the documents, e.g. the [documents due for review](../reports/reviews.md) and the [AI systems](../reports/ai-systems.md) |
+| [`iso42001-map.md`](../iso42001-map.md) | Requirements map: the status of every requirement of ISO/IEC 42001 and the parts of the AIMS that implement it |
+| [`skills/`](../skills/) | Instructions with which an AI assistant helps to carry out the processes, one subdirectory per skill |
+| [`scripts/`](../scripts/) | Programs that change and evaluate the documents in a uniform way, e.g. to generate the reports |
+| `.githooks/` | Automatic steps when a change is saved in Git: the reports are updated |
+| `.github/workflows/` | Automatic checks of every change; only needed on GitHub |
+
+The directory `aims-development/` does not belong to the AIMS itself. It contains the files used to
+change the AIMS: development tasks, technical documentation, tests and development scripts. The
+directory `skills/` also contains the skills for this work.
