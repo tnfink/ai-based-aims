@@ -113,6 +113,12 @@ added the states' checks and the initialization script, TASK-0032 the setup.
   `approvers` and adds further roles by hand, and `aims-development/tests/test_role_catalog.py`
   checks the result. Discussed: a script for roles; dropped, because the test already finds the
   errors.
+- **AI systems in the setup (TASK-0053, user decisions, 2026-12-25 and 2026-12-26):** a setup task
+  after the role catalog records the AI systems with the skill `add-ai-system`, so that the
+  questions exist only once. It asks only for the required information, for all AI systems
+  together in one table, because the skill asks one topic at a time, which takes too long for
+  several AI systems. The list comes from the conversation and the context of the organization;
+  no notes are stored for it. An organization can have no AI systems.
 - **AIMS without a Git server (TASK-0039, user decisions, 2026-12-25):** "no Git server" is a
   regular answer in the setup. The documents contain the texts for a Git server.
   `setup/no-git-server.md` lists every passage on the Git server and pull requests with its

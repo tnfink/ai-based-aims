@@ -30,9 +30,8 @@ are personal data and hard to remove from the Git history. The user may still gi
    name, its responsibilities and who holds it.
 
 Do not ask about the roles AI provider, AI producer, AI customer and AI partner: the
-organization itself holds them, and they are recorded per AI system later. Do not ask for the
-holder of the role AI system owner either: it is named for each AI system in the register of AI
-systems.
+organization itself holds them. Do not ask for the holder of the role AI system owner either. The
+setup task for the AI systems asks for both, separately for each AI system.
 
 ## Steps
 

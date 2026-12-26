@@ -23,7 +23,7 @@ confirms it before it is written.
 
 1. What does the organization do, what is its purpose, and what does it use AI for?
    *Proposal:* none, this must be answered. A few sentences are enough; the single AI systems
-   are not listed here but recorded later.
+   are not listed here but recorded in the setup task for the AI systems.
 
 **Round 2**
 
@@ -89,4 +89,5 @@ Delete the temporary files afterwards.
 - Show the user the whole document. The scope must not contradict the issues and the
   requirements of the interested parties.
 - Tell the user that the AI systems are not part of this document: section 3 links to their
-  list, which is generated from the register of AI systems. They are recorded there later.
+  list, which is generated from the register of AI systems. The setup task for the
+  AI systems records them there.

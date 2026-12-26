@@ -6,7 +6,7 @@
 | **Short description** | First approval of the AIMS documents after the setup |
 | **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
-| **Dependencies**  | TASK-0017, TASK-0023, TASK-0032, TASK-0039 |
+| **Dependencies**  | TASK-0017, TASK-0023, TASK-0032, TASK-0039, TASK-0053 |
 
 ## Motivation
 

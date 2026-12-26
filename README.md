@@ -59,8 +59,8 @@ set up in place (decided in TASK-0029, see
 
 [`setup/README.md`](setup/README.md) describes the steps and the states of an AIMS. So far, the
 setup asks for the name of the organization, the source of the ISO/IEC 42001 text, the
-management of documented information, the context of the organization and its roles; more setup
-tasks follow.
+management of documented information, the context of the organization, its roles and its AI
+systems; more setup tasks follow.
 
 ## Development
 

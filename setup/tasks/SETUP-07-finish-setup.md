@@ -1,8 +1,8 @@
-# SETUP-06: Finish the setup
+# SETUP-07: Finish the setup
 
 | Field                 | Value |
 |-----------------------|-------|
-| **ID**                | SETUP-06 |
+| **ID**                | SETUP-07 |
 | **Short description** | Finish the setup |
 | **Status**            | open |
 

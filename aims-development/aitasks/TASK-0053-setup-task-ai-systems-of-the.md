@@ -4,7 +4,7 @@
 |-------------------|---------------------------------------------------------------|
 | **ID**            | TASK-0053 |
 | **Short description** | Setup task: AI systems of the organization |
-| **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
+| **Status**        | done <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
 | **Dependencies**  | TASK-0023, TASK-0025 |
 
@@ -58,23 +58,23 @@ Out of scope: changes of the register, its fields or its skill beyond what the s
 
 ## Acceptance criteria
 
-- [ ] `setup/tasks/` contains the new setup task as `SETUP-06` and the final setup task as
+- [x] `setup/tasks/` contains the new setup task as `SETUP-06` and the final setup task as
       `SETUP-07`; `python3 setup/scripts/check_state.py` passes.
-- [ ] The new setup task takes over the AI systems named in `SETUP-04`, asks whether the list is
+- [x] The new setup task takes over the AI systems named in `SETUP-04`, asks whether the list is
       complete, allows the answer "none", refers to the skill `add-ai-system` instead of
       repeating its questions, asks for the required information of all AI systems in one table,
       and says that the entries stay `draft` and belong to the one commit of the setup task.
-- [ ] `SETUP-04` and `SETUP-05` refer to the setup task for the AI systems instead of "later", and
+- [x] `SETUP-04` and `SETUP-05` refer to the setup task for the AI systems instead of "later", and
       the main `README.md` names the AI systems in the list of what the setup asks for.
-- [ ] `aims-development/tests/test_setup_aims.py` creates two AI systems with
+- [x] `aims-development/tests/test_setup_aims.py` creates two AI systems with
       `scripts/registers.py` during the setup with a Git server and checks that the register and
       `reports/ai-systems.md` contain both and that `aims-development/scripts/check.sh` passes in
       the states `in-setup` and `operational`. The setup without a Git server is finished without
       an AI system, and `check.sh` passes there, too.
-- [ ] The rows of `iso42001-map.md` for the AI systems (4.1, A.4.2 to A.4.6, A.9.4, A.10.3, A.10.4)
+- [x] The rows of `iso42001-map.md` for the AI systems (4.1, A.4.2 to A.4.6, A.9.4, A.10.3, A.10.4)
       are checked and updated if the setup task changes their status. They do not link to
       `setup/`, which is removed at the end of the setup.
-- [ ] `aims-development/scripts/check.sh` passes.
+- [x] `aims-development/scripts/check.sh` passes.
 
 ## History
 
@@ -83,3 +83,5 @@ Out of scope: changes of the register, its fields or its skill beyond what the s
 | Timestamp                | Status | Comment       |
 |--------------------------|--------|---------------|
 | 2026-12-25T22:22+0100 | open   | Task created  |
+| 2026-12-26T20:09+0100 | in-work | Implementation started |
+| 2026-12-26T20:10+0100 | done | All acceptance criteria and the Definition of Done are fulfilled |

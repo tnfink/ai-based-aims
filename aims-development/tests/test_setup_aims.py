@@ -61,6 +61,17 @@ ROLE_ANSWERS = {
     "ai_officer_holder": "Head of Quality",
     "top_management_holder": "Managing directors",
 }
+REGISTER = "registers/ai-systems"
+AI_SYSTEMS = {
+    "Support chat": (
+        *("--purpose", "Answers questions of customers", "--life-cycle-state", "operation"),
+        *("--organization-roles", "AI customer", "--responsible", "Head of Support"),
+    ),
+    "Prüfung & Auswahl": (
+        *("--purpose", "Checks tools for damage", "--life-cycle-state", "planned"),
+        *("--organization-roles", "AI producer, AI provider", "--responsible", "Head of IT"),
+    ),
+}
 FURTHER_ROLE = '| <a id="data-steward"></a>Data Steward | Checks the data. | Head of IT |'
 SOURCE_SECTION = "\n### ISO/IEC 42001 source\n"
 
@@ -131,6 +142,24 @@ class SetupAimsTest(TemplateCopyTest):
             *("-t", DEV_DIR, "-p", "test_role_catalog.py"),
         )
 
+    def record_the_ai_systems(self):
+        commands = [
+            ("scripts/registers.py", "new", "ai-system", "--title", title, *values)
+            for title, values in AI_SYSTEMS.items()
+        ]
+        for command in (*commands, ("scripts/reports.py",), ("scripts/registers.py", "check")):
+            result = self.run_command(sys.executable, *command)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def check_ai_systems(self, titles):
+        """Check that the register and the overview contain exactly the AI systems TITLES."""
+        entries = sorted((self.aims / REGISTER).glob("*.md"))
+        self.assertEqual([read(path)[0]["title"] for path in entries], list(titles))
+        report = (self.aims / "reports/ai-systems.md").read_text(encoding="utf-8")
+        self.assertEqual(report.count("/AIS-"), len(entries))
+        for title in titles:
+            self.assertIn(title, report)
+
     def fill_in_the_policy(self, git_server=True):
         answers = POLICY_ANSWERS
         if not git_server:
@@ -147,7 +176,7 @@ class SetupAimsTest(TemplateCopyTest):
             for name in GIT_SERVER_FILES
         }
 
-    def complete_all_but_the_final_task(self, git_server=True):
+    def complete_all_but_the_final_task(self, git_server=True, ai_systems=True):
         self.succeed("next")
         self.succeed("set", "organization_name", NAME)
         self.succeed("done", "SETUP-01")
@@ -164,11 +193,15 @@ class SetupAimsTest(TemplateCopyTest):
         self.tailor_the_role_catalog()
         self.succeed("done", "SETUP-05")
         self.commit("SETUP-05: Role catalog")
+        if ai_systems:
+            self.record_the_ai_systems()
+        self.succeed("done", "SETUP-06")
+        self.commit("SETUP-06: AI systems of the organization")
 
     def test_sets_up_the_aims(self):
         output = self.succeed("next")
         self.assertIn("The state is now 'in-setup'.", output)
-        self.assertIn("(0 of 6 done): SETUP-01", output)
+        self.assertIn("(0 of 7 done): SETUP-01", output)
         self.assertIn("## Questions", output)
         self.assertEqual(self.agents()[0]["aims_state"], "in-setup")
         self.assertNotIn("The state is now", self.succeed("next"))
@@ -177,7 +210,7 @@ class SetupAimsTest(TemplateCopyTest):
         data, body = self.agents()
         self.assertEqual(data["organization"], NAME)
         self.assertIn(f"# AGENTS.md: AI management system of {NAME}\n", body)
-        self.assertIn("(5 of 6 done): SETUP-06", self.succeed("next"))
+        self.assertIn("(6 of 7 done): SETUP-07", self.succeed("next"))
         in_setup = self.aims.with_name("in-setup")
         shutil.copytree(self.aims, in_setup, symlinks=True)
 
@@ -190,7 +223,8 @@ class SetupAimsTest(TemplateCopyTest):
         self.assertIn(SOURCE_SECTION, body)
         self.assertIn("\n## Operating the AIMS\n", body)
         self.commit("Finish the setup of the AIMS")
-        self.assertEqual(self.git("rev-list", "--count", "HEAD"), "7")
+        self.assertEqual(self.git("rev-list", "--count", "HEAD"), "8")
+        self.check_ai_systems(AI_SYSTEMS)
 
         for path in self.aims.rglob("*.md"):
             with self.subTest(file=path.relative_to(self.aims).as_posix()):
@@ -214,9 +248,10 @@ class SetupAimsTest(TemplateCopyTest):
                     self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_sets_up_an_aims_without_a_git_server(self):
-        self.complete_all_but_the_final_task(git_server=False)
+        self.complete_all_but_the_final_task(git_server=False, ai_systems=False)
         self.succeed("finish")
         self.commit("Finish the setup of the AIMS")
+        self.check_ai_systems([])
         self.assertEqual(self.agents()[0]["aims_state"], "operational")
         texts = self.git_server_texts()
         for name, text in texts.items():
@@ -388,7 +423,7 @@ class SetupAimsTest(TemplateCopyTest):
         self.succeed("next")
         self.assertRefused("unknown setup task", "done", "SETUP-99")
         self.assertRefused("still open: SETUP-01", "done", "SETUP-02")
-        self.assertRefused("the final setup task", "done", "SETUP-06")
+        self.assertRefused("the final setup task", "done", "SETUP-07")
         self.succeed("done", "SETUP-01")
         self.assertRefused("already done", "done", "SETUP-01")
 
