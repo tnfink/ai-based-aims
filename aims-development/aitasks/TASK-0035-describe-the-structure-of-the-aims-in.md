@@ -24,6 +24,16 @@ there is only one.
   table "Repository layout of the AIMS" in the section "Operating the AIMS" of `AGENTS.md`.
   Replace the statement that `AGENTS.md` describes the structure. Links are relative to
   `policy/`.
+- **Level of detail** (user decision, 2026-12-26): one row per directory with its purpose and at most
+  a few stable examples, such as the role catalog. Single scripts are not listed, so that a new
+  script or register usually needs no change of the policy and no new approval. The AI finds the
+  scripts through the skills and the other sections of `AGENTS.md`.
+- **Only what exists** (user decision, 2026-12-26): the policy describes what e.g. a register or a
+  process directory is for, but gives only examples that exist in the AIMS.
+- **`README.md` of a new AIMS** (user decision, 2026-12-26): in `setup/starter/README.md`, replace the
+  table "Where to find what" by a link to the section of the policy and one line each on `AGENTS.md`
+  and `aims-development/`. The main `README.md` of the template keeps its overview, because the
+  initialization replaces it.
 - **Development files:** add one short entry on `aims-development/` (TASK-0052): it contains the
   files used to change the AIMS and does not belong to the AIMS itself (decision of the user,
   2026-12-25).
@@ -32,7 +42,8 @@ there is only one.
   the AI in the table must stay in `AGENTS.md`. These two are in no other section today: never
   edit the reports in `reports/` by hand (fits into "Generated reports"), and update
   `iso42001-map.md` with every change of the AIMS (fits into "Conventions of the AIMS
-  documents").
+  documents"). The skills table already names the skills for new AI systems
+  and for reviews, whose steps call `scripts/registers.py` and `scripts/review.py`.
 - **Tests:** `aims-development/tests/test_aims_content.py` expects that `AGENTS.md` links to
   `policy/context-of-the-organization.md`, `policy/control-of-documented-information.md`,
   `policy/roles.md` and `iso42001-map.md`, each without an anchor. Keep these links: a link with
@@ -42,15 +53,12 @@ there is only one.
   structure of the AIMS. Known today:
   - `policy/control-of-documented-information.md`, section 6: people find the documents through
     "the index `AGENTS.md`"; name the section of the policy instead.
-  - `setup/starter/aims-development/doc/architecture.md`, topic 2: "The layout is described in `AGENTS.md`".
+  - `setup/starter/aims-development/doc/architecture.md`, topic 2: "The layout is described in
+    `AGENTS.md`".
   - `aims-development/doc/architecture.md`, topic 1 ("One `AGENTS.md` for both audiences" lists
     the layout as part of `AGENTS.md`) and topic 2 (`AGENTS.md` as "index of the processes").
     Topic 2 stays as the architecture decision; add that the policy is the description for the
     AIMS, and record the decision of this task there.
-  - Tasks that are not completed: TASK-0025 (the "repository layout in `AGENTS.md`" in its
-    description and its acceptance criteria) and TASK-0039 (its prepared text for section 6 of
-    the policy "Control of documented information"), if they are not `done` by then. If one of
-    them is `in-work`, tell the user instead of changing it.
 
 The policy stays valid in an operational AIMS: it must not describe `setup/` as a part of the
 AIMS, because the final setup task removes it.
@@ -61,8 +69,11 @@ structure itself.
 ## Acceptance criteria
 
 - [ ] The section "The AIMS" of `policy/context-of-the-organization.md` describes every directory
-      and file listed in the former table "Repository layout of the AIMS" of `AGENTS.md`, does
-      not refer to `AGENTS.md` for the structure, and does not mention `setup/`.
+      and file listed in the first column of the former table "Repository layout of the AIMS" of
+      `AGENTS.md`, lists no single scripts and nothing that does not exist, does not refer to
+      `AGENTS.md` for the structure, and does not mention `setup/`.
+- [ ] `setup/starter/README.md` links to this section instead of containing a table of the
+      directories.
 - [ ] The section says that `aims-development/` contains the files used to change the AIMS and does
       not belong to the AIMS itself.
 - [ ] `AGENTS.md` does not contain the table any more; its section "Operating the AIMS" links to
@@ -76,7 +87,8 @@ structure itself.
       `grep -rniE "layout|structure|index" --include='*.md' .`; completed tasks are not
       changed).
 - [ ] `iso42001-map.md` is updated accordingly: the status and the implementation links of every
-      ISO/IEC 42001 requirement or Annex A control the change affects (e.g. 4.4).
+      ISO/IEC 42001 requirement or Annex A control the change affects (e.g. 4.4, which already
+      links to the policy).
 - [ ] `aims-development/scripts/check.sh` passes.
 
 ## History
