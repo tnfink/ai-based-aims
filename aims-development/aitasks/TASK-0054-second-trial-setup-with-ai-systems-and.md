@@ -4,7 +4,7 @@
 |-------------------|---------------------------------------------------------------|
 | **ID**            | TASK-0054 |
 | **Short description** | Second trial setup with AI systems and first approval |
-| **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
+| **Status**        | waiting <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
 | **Dependencies**  | TASK-0034, TASK-0036, TASK-0039, TASK-0040, TASK-0053 |
 
@@ -102,3 +102,4 @@ task, and the conclusions. This repository is public: record no confidential or 
 | Timestamp                | Status | Comment       |
 |--------------------------|--------|---------------|
 | 2026-12-26T20:34+0100 | open   | Task created  |
+| 2026-12-26T20:46+0100 | waiting | Waiting for the user's trial setup and observations |
