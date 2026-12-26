@@ -37,6 +37,10 @@ pull request (user decision, 2026-12-24, from the review of TASK-0017).
   development task that the final setup task creates in `aims-development/aitasks/` of the new
   AIMS, or an AIMS skill that also covers later approvals and reviews. The setup files cannot be
   used, because `finish` has removed them.
+- **Entries of the register of AI systems** (`approval: no`, created as `draft` by the setup,
+  TASK-0053, or by the skill `add-ai-system`): they need no approval. The first review by the AI
+  system owner sets them to `active` with `reviewed` and `next_review`, committed directly to the
+  main branch (user decision, 2026-12-26). The guidance names this step, too.
 - **Start:** the end of the setup (the final setup task and the message of `finish`) tells the
   user that the documents are still drafts and how to start the first approval.
 - **Changes of the front matter** are made by a script where possible
@@ -51,6 +55,8 @@ pull request (user decision, 2026-12-24, from the review of TASK-0017).
 - [ ] The guidance exists in this form and covers all steps of the task description, from the
       review to the merged pull request, without depending on a specific Git server, and the
       approval in the merge commit for an AIMS without a Git server.
+- [ ] The guidance describes how the first review by the AI system owner sets the entries of the
+      register of AI systems to `active`.
 - [ ] At the end of the setup, the user is told that the documents are drafts and how to start
       the first approval; a test checks the message of `finish`.
 - [ ] A test applies the changes of the front matter to a temporary copy of the repository
