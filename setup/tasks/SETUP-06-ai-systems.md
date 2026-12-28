@@ -37,17 +37,23 @@ Without AI systems, there is nothing to do. Otherwise:
 1. Create the entry of every AI system as described in step 3 of the skill. If the user has already
    given more information, add it to the entry; everything else stays "Not known yet."
 2. Do not commit the single entries (step 4 of the skill): all entries and `reports/` belong to the
-   one commit of this setup task.
+   one commit of this setup task, together with a correction of the context document (completion
+   check).
 
 ## Documents tailored
 
 - `registers/ai-systems/`: one entry per AI system
 - `reports/ai-systems.md`: the generated overview
+- `policy/context-of-the-organization.md`: section 1, only if the uses of AI need a correction
 
 ## Completion check
 
 - `python3 scripts/registers.py check` and `python3 scripts/reports.py --check` pass.
 - Show the user `reports/ai-systems.md`. It contains exactly the confirmed AI systems. Compare it
   with the scope in `policy/context-of-the-organization.md`; tell the user about contradictions.
+- Compare the AI systems also with the uses of AI described in section 1 of this document. If a use
+  is missing or not correct, tell the user, propose a corrected text and change it by hand after the
+  confirmation. Section 1 describes the uses in a few sentences; it does not have to name every AI
+  system.
 - Tell the user that the entries stay drafts until their first review after the setup, that missing
   information is added during operation, and that the skill `add-ai-system` records further AI systems.

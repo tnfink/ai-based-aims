@@ -29,8 +29,13 @@ For every document, help its owner to check that it is suitable and adequate: co
 understandable and consistent with the other documents, and that external documents it uses are
 still valid. Name contradictions, outdated statements and gaps that you find, and propose changes.
 The owner decides. For an entry of the register of AI systems, the owner is the function in the key
-`responsible`; ask in particular whether the life cycle state is right and whether anything that is
-"Not known yet." is known now.
+`responsible`; ask in particular whether the life cycle state is right. List for every entry the
+headings of the sections that are still "Not known yet." and ask whether anything of it is known now.
+This is a hint: missing information does not prevent the review.
+
+For `policy/context-of-the-organization.md`, compare the uses of AI described in its section 1 with
+`reports/ai-systems.md`. Name uses that are missing or no longer correct and propose a correction.
+Section 1 describes the uses in a few sentences; it does not have to name every AI system.
 
 Ask the user to confirm for every document that its owner has reviewed it. Leave out documents
 without this confirmation.
@@ -58,7 +63,9 @@ Use one branch for all documents, even if their approvers differ.
    review with the same commands as in step 3. The new status takes effect only with the merge.
 2. Show the user the changes, and commit them together with `reports/` after their confirmation.
 3. Prepare a table with every document, the roles in its `approvers` and their holders. For every
-   document, one person in one of these roles must approve.
+   document, one person in one of these roles must approve. If the branch changes `approvers`, or
+   `approval` from `yes` to `no`, the table contains the roles of the version on the main branch
+   (`git show main:<file>`): they approve the change, also for a draft.
 
 Then continue as section 5 of the policy describes, with or without a Git server.
 

@@ -55,7 +55,9 @@ systems in `registers/ai-systems/`, which contains one entry per AI system.
 
 Interested parties are persons and organizations that can influence the AIMS or are affected
 by it or by the AI systems. The last column states whether the AIMS addresses a requirement
-and, if not, why. The requirements can also concern climate change.
+and, if not, why. "Yes" means that the AIMS takes the requirement into account; the
+[requirements map](../iso42001-map.md) shows how far it is implemented. The requirements can also
+concern climate change.
 
 | Interested party | Relevant requirements | Addressed by the AIMS |
 |------------------|-----------------------|-----------------------|

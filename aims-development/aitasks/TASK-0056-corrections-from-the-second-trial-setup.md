@@ -4,7 +4,7 @@
 |-------------------|---------------------------------------------------------------|
 | **ID**            | TASK-0056 |
 | **Short description** | Corrections from the second trial setup |
-| **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
+| **Status**        | done <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
 | **Dependencies**  | TASK-0034, TASK-0053 |
 
@@ -54,18 +54,18 @@ AI. Every new AIMS starts with them until the template is corrected.
 
 ## Acceptance criteria
 
-- [ ] Both policies contain the corrected passages and the rule on the change of the approvers
+- [x] Both policies contain the corrected passages and the rule on the change of the approvers
       and of `approval`.
-- [ ] The skill `review-documents` contains the rule on the approvers, the hint on missing
+- [x] The skill `review-documents` contains the rule on the approvers, the hint on missing
       information and the comparison of the context document with the register.
-- [ ] The completion check of `SETUP-06` contains the comparison with section 1 of the context
+- [x] The completion check of `SETUP-06` contains the comparison with section 1 of the context
       document, and its "Documents tailored" names this document.
-- [ ] `aims-development/doc/architecture.md` contains the rule on the change of the approvers.
-- [ ] `setup/no-git-server.md` matches the changed policies; the setup without a Git server still
+- [x] `aims-development/doc/architecture.md` contains the rule on the change of the approvers.
+- [x] `setup/no-git-server.md` matches the changed policies; the setup without a Git server still
       works (`aims-development/tests/test_setup_aims.py`).
-- [ ] The rows of `iso42001-map.md` affected by the change are updated, if their status or links
+- [x] The rows of `iso42001-map.md` affected by the change are updated, if their status or links
       change (at least 4.2 and 7.5 are checked).
-- [ ] `aims-development/scripts/check.sh` passes.
+- [x] `aims-development/scripts/check.sh` passes.
 
 ## History
 
@@ -74,3 +74,5 @@ AI. Every new AIMS starts with them until the template is corrected.
 | Timestamp                | Status | Comment       |
 |--------------------------|--------|---------------|
 | 2026-12-28T12:32+0100 | open   | Task created  |
+| 2026-12-28T12:38+0100 | in-work | Implementation started |
+| 2026-12-28T12:39+0100 | done | All acceptance criteria and the Definition of Done are fulfilled |

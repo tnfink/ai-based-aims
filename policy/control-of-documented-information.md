@@ -122,6 +122,10 @@ change of a report alone is not a change of the meaning of a document.
   and the documents they approve; this comment is the approval. This applies to new documents and
   to every change of their meaning; minor changes (section 4) need no new approval, because they
   do not change what was approved.
+- If a change also changes the key `approvers` of a document, or its key `approval` from `yes` to
+  `no`, a person in one of the roles that were listed in `approvers` before the change approves it.
+  "Before" is the version on the main branch, also if the document is still a draft. A new document
+  is approved by a person in one of the roles it lists itself.
 - The roles with write access to the AIMS repository may commit directly to the main branch,
   so that minor changes and changes of documents with `approval: no` need no pull request.
   The Git server cannot tell a minor change from other changes; the authors are responsible
@@ -177,8 +181,8 @@ change of a report alone is not a change of the meaning of a document.
 - External documents that the AIMS needs (e.g. standards, laws, contracts, documentation of
   suppliers) are not copied into the repository. The AIMS documents reference them by link
   or by an unambiguous reference with their version.
-- The systems of the organization that hold documented information (e.g. ticket systems or
-  document management systems) are listed in the [registers](../registers/) of the AIMS, each
-  with its owner and how it is accessed.
+- A register of the systems of the organization that hold documented information (e.g. ticket
+  systems or document management systems), each with its owner and how it is accessed, is set up
+  in the [registers](../registers/) of the AIMS when it is needed.
 - The owner of a document that uses an external document checks during each review whether
   the external document is still valid and current.
