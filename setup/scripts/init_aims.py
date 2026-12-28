@@ -13,7 +13,7 @@ The script has no options (see aims-development/doc/architecture.md, topics 1 an
    setup/starter/, and rewrites README.md and "About this project" in AGENTS.md;
 4. sets the state to "initialized";
 5. DELETES the complete Git history and all remotes, and makes one initial commit in a new
-   repository with active Git hooks;
+   repository with active Git hooks; its message names the commit of the template;
 6. prints the next steps.
 
 Exits with 0 on success and with 1 if it refused, was aborted or failed.
@@ -198,8 +198,11 @@ def remove_tree(path: Path) -> None:
 def new_repository() -> None:
     """Replace the Git repository by a new one with one commit.
 
-    The old one is deleted only after the commit, and put back if anything fails.
+    The old one is deleted only after the commit, and put back if anything fails. The message of
+    the commit names the commit of the template, which is lost with the old repository.
     """
+    template = git("log", "-1", "--no-show-signature", "--format=commit %h, %cs")
+    message = f"Initial commit of the AIMS (created from aica-ai-ms, {template})"
     git_dir, old = REPO_DIR / ".git", REPO_DIR / OLD_GIT_DIR
     git_dir.rename(old)
     try:
@@ -207,7 +210,7 @@ def new_repository() -> None:
         git("symbolic-ref", "HEAD", "refs/heads/main")
         git("config", "core.hooksPath", ".githooks")
         git("add", "-A", "--", ".", f":(exclude){OLD_GIT_DIR}")
-        git("commit", "-q", "-m", "Initial commit of the AIMS (created from aica-ai-ms)")
+        git("commit", "-q", "-m", message)
     except BaseException:
         if git_dir.exists():
             remove_tree(git_dir)

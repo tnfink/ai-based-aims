@@ -21,9 +21,12 @@ organization, so updates by AI are sufficient.
   the central AIMS template (the public repository of aica-ai-ms) for improvements since the
   version the AIMS was created from, and proposes those that may be ported to the AIMS.
 - Decide with the user (propose options for each):
-  - where the template version the AIMS was created from is recorded (e.g. a front matter key
-    in `AGENTS.md`, set by the initialization script of TASK-0031) and how the skill gets the
-    central template (e.g. a clone into a temporary directory, a configured URL);
+  - whether a record of the last template version whose improvements were ported is needed (e.g. a
+    front matter key in `AGENTS.md`). The version the AIMS was created from is already recorded:
+    the initialization script writes the commit of the template into the message of the initial
+    commit (decided by the user on 2026-12-28);
+  - how the skill gets the central template (e.g. a clone into a temporary directory, a
+    configured URL);
   - how improvements are compared and selected (e.g. by the template's development tasks or
     the Git history between two versions), so that the organization's own changes are kept;
   - how the selected improvements are applied (e.g. as development tasks in
@@ -43,7 +46,8 @@ organization, so updates by AI are sufficient.
 - [ ] The skill exists in `skills/<name>/SKILL.md`, is registered in `AGENTS.md`, and
       proposes improvements of the central template without changing the AIMS before the
       user agrees.
-- [ ] The template version the AIMS was created from is recorded as agreed.
+- [ ] The skill finds the template version the AIMS was created from in the initial commit; the last
+      ported version is recorded as agreed.
 - [ ] Every script the skill uses has tests.
 - [ ] The rows of `iso42001-map.md` affected by the skill are updated (status and links).
 - [ ] `aims-development/scripts/check.sh` passes.

@@ -26,14 +26,13 @@ the user carries out the trial, the task has the status `waiting`.
 
 **Steps of the user**
 
-1. Clone the template into a new directory outside this repository, note the commit, and initialize
-   the clone. Never initialize the repository of the template itself, because the initialization
-   deletes the Git history and all remotes:
+1. Clone the template into a new directory outside this repository and initialize the clone. Never
+   initialize the repository of the template itself, because the initialization deletes the Git
+   history and all remotes. The message of the initial commit names the commit of the template:
 
    ```bash
    git clone https://github.com/tnfink/ai-based-aims.git <new directory>
    cd <new directory>
-   git rev-parse --short HEAD
    python3 setup/scripts/init_aims.py
    ```
 

@@ -37,10 +37,10 @@ python3 setup/scripts/init_aims.py
 **The script deletes the complete Git history and all remotes of the clone.** It asks for a
 confirmation on standard input, and only `yes` continues. It removes the files needed only to
 develop the template, puts the documents of `setup/starter/` in place, sets the state
-`initialized` and makes one initial commit. It refuses to run in another state, with
-uncommitted changes, or if no Git name and email are set outside the repository
-(`git config --global`). If it fails before the initial commit is made, it keeps the Git
-history.
+`initialized` and makes one initial commit, whose message names the commit of the template. It
+refuses to run in another state, with uncommitted changes, or if no Git name and email are set
+outside the repository (`git config --global`). If it fails before the initial commit is made, it
+keeps the Git history.
 
 ## 2. Set up the AIMS
 

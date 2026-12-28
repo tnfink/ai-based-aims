@@ -92,12 +92,18 @@ class InitAimsTest(TemplateCopyTest):
         self.assertEqual(self.git("status", "--porcelain"), "")
 
     def test_initializes_the_aims(self):
+        template = self.git("log", "-1", "--format=commit %h, %cs")
         result = self.init("yes\n")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("(2 commits)", result.stdout)
         self.assertIn("git remote add origin <URL>", result.stdout)
 
         self.assertEqual(self.git("rev-list", "--all", "--count"), "1")
+        self.assertRegex(template, r"^commit [0-9a-f]{7,}, \d{4}-\d\d-\d\d$")
+        self.assertEqual(
+            self.git("log", "-1", "--format=%B"),
+            f"Initial commit of the AIMS (created from aica-ai-ms, {template})",
+        )
         self.assertEqual(self.git("remote"), "")
         self.assertEqual(self.git("status", "--porcelain"), "")
         self.assertEqual(self.git("config", "core.hooksPath"), ".githooks")

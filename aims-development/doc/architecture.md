@@ -591,6 +591,8 @@ software development.
   4. sets the state to `initialized`;
   5. deletes the complete Git history and all remotes (the link to the origin), creates a
      new repository, activates the Git hooks (topic 12) and makes one initial commit;
+     its message names the commit of the template the AIMS was created from (hash and date),
+     because this information is lost with the history;
   6. prints the next steps: add the remote of the organization's Git server, if there is one
      (`git remote add origin <URL>`) and start the setup with the AI.
 
@@ -604,7 +606,7 @@ software development.
   1 and 3).
 - **Updates:** an AIMS is not updated automatically. A specific AIMS skill looks at the
   central AIMS template for improvements that may be ported to the AIMS (TASK-0033, which
-  decides the details, e.g. where the template version of the AIMS is recorded).
+  decides the details). The initial commit names the template version the AIMS was created from.
 - **Releases** are Git tags with version numbers (e.g. `v1.2.0`).
 
 **Alternatives discussed:**
