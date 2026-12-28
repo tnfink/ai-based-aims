@@ -231,6 +231,9 @@ class PreCommitHookTest(unittest.TestCase):
         self.git("commit", "-q", "-m", "Initial commit")
 
     def git(self, *args):
+        return self.run_git(*args).stdout
+
+    def run_git(self, *args):
         # S603, S607: the tests call git with fixed arguments and without a shell; git is
         # found via PATH on purpose.
         return subprocess.run(  # noqa: S603
@@ -239,7 +242,7 @@ class PreCommitHookTest(unittest.TestCase):
             check=True,
             capture_output=True,
             text=True,
-        ).stdout
+        )
 
     def test_the_hook_updates_the_review_report_with_every_commit(self):
         self.assertIn(REVIEWS, self.git("ls-files").splitlines())
@@ -255,7 +258,8 @@ class PreCommitHookTest(unittest.TestCase):
         self.assertEqual(count, 1)
         policy.write_text(text, encoding="utf-8")
         self.git("add", POLICY)
-        self.git("commit", "-q", "-m", "Plan the next review")
+        commit = self.run_git("commit", "-q", "-m", "Plan the next review")
+        self.assertEqual((commit.stdout, commit.stderr), ("", ""))
 
         committed = self.git("show", f"HEAD:{REVIEWS}")
         self.assertIn("| 2099-03-31 | [Control of documented information]", committed)

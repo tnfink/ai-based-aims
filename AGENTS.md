@@ -124,8 +124,8 @@ belongs, e.g. before you add a document. The policies are in `policy/`, the regi
   of them), so that the committed reports match the committed documents.
 - Merges on the Git server do not run the hook. If two branches conflict in a report, resolve
   the conflict by running `python3 scripts/reports.py` and committing the result.
-- To add a report, add a build function and an entry to the list `REPORTS` in
-  `scripts/reports.py`. Directories without AIMS documents belong to `EXCLUDED_DIRS`.
+- To add a report, add a build function and an entry with its title and description to the list
+  `REPORTS` in `scripts/reports.py`; `--help` lists all reports. Directories without AIMS documents belong to `EXCLUDED_DIRS`.
 
 ### ISO/IEC 42001 source
 

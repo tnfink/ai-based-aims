@@ -775,12 +775,15 @@ need a review, sorted by `next_review`, withdrawn documents left out) and
 `reports/ai-systems.md` (overview of the register of AI systems, TASK-0025).
 
 - **Report runner:** one entry script, `scripts/reports.py`, creates all reports. It keeps a
-  list of reports (output file, input files, build function) and a list of excluded directories
-  without AIMS documents: `reports/`, so a report never depends on itself, the issues in
-  `issues/`, the development files
-  in `aims-development/`, the setup files in `setup/` and the templates in `templates/`. Every run
-  builds all reports but writes a file only if its content changed; `--check` writes nothing
-  and fails if a report is outdated.
+  list of reports (output file, title, description, input files, build function) and a list of
+  excluded directories without AIMS documents: `reports/`, so a report never depends on itself, the
+  issues in `issues/`, the development files in `aims-development/`, the setup files in `setup/` and
+  the templates in `templates/`. Every run builds all reports but writes a file only if its content
+  changed; `--check` writes nothing and fails if a report is outdated.
+- **Output for humans (TASK-0055):** every run prints the result of each report and a summary, and
+  `--help` lists all reports and the exit codes. Both come from the list of reports, so a new report
+  appears without further changes. Outdated reports and errors go to the standard error output; the
+  pre-commit hook hides the rest, so a commit stays quiet.
 - **Content:** a report depends only on the documents, not on the current date (no "overdue"
   marking; the reader compares the dates), so it changes only when the documents change.
   Ties are sorted by path. A report has a front matter with the meta information of topic 3

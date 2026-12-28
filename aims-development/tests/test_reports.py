@@ -34,10 +34,17 @@ class ReportRunnerTest(unittest.TestCase):
         file.write_text(text, encoding="utf-8")
 
     def run_reports(self, *argv):
+        code, _, err = self.run_script(*argv)
+        return code, err
+
+    def run_script(self, *argv):
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            code = reports.main(list(argv), aims_dir=self.aims)
-        return code, err.getvalue()
+            try:
+                code = reports.main(list(argv), aims_dir=self.aims)
+            except SystemExit as error:
+                code = error.code
+        return code, out.getvalue(), err.getvalue()
 
     def rows(self):
         """Return the table rows of the review report as lists of cells."""
@@ -127,6 +134,67 @@ class ReportRunnerTest(unittest.TestCase):
         code, err = self.run_reports("--check")
         self.assertEqual(code, 1)
         self.assertIn(f"outdated: {REVIEWS}", err)
+
+    def test_prints_the_result_of_every_report(self):
+        self.write_sample()
+        reviews = f"{REVIEWS} (Documents due for review)\n"
+        systems = "reports/ai-systems.md (AI systems)\n"
+        count = len(reports.REPORTS)
+        code, out, err = self.run_script()
+        self.assertEqual((code, err), (0, ""))
+        self.assertIn(f"updated: {reviews}", out)
+        self.assertIn(f"updated: {systems}", out)
+        self.assertEqual(len(out.splitlines()), count + 1)
+        self.assertTrue(out.endswith(f"\n{count} reports: {count} updated, 0 unchanged\n"))
+
+        code, out, err = self.run_script()
+        self.assertEqual((code, err), (0, ""))
+        self.assertIn(f"unchanged: {reviews}", out)
+        self.assertEqual(len(out.splitlines()), count + 1)
+        self.assertTrue(out.endswith(f"\n{count} reports: 0 updated, {count} unchanged\n"))
+
+        code, out, err = self.run_script("--check")
+        self.assertEqual((code, err), (0, ""))
+        self.assertIn(f"up to date: {reviews}", out)
+        self.assertEqual(len(out.splitlines()), count + 1)
+        self.assertTrue(out.endswith(f"\n{count} reports: 0 outdated, {count} up to date\n"))
+
+        self.write("policy/past.md", document("POL-0002", "Past", "2026-03-01"))
+        code, out, err = self.run_script("--check")
+        self.assertEqual(code, 1)
+        self.assertEqual(
+            err, f"outdated: {reviews}To update them, run: python3 scripts/reports.py\n"
+        )
+        self.assertIn(f"up to date: {systems}", out)
+        self.assertEqual(len(out.splitlines()), count)
+        self.assertTrue(out.endswith(f"\n{count} reports: 1 outdated, {count - 1} up to date\n"))
+
+    def test_help_lists_all_reports_and_the_exit_codes(self):
+        code, out, err = self.run_script("--help")
+        self.assertEqual((code, err), (0, ""))
+        for report in reports.REPORTS:
+            with self.subTest(report=report.output):
+                self.assertIn(f"  {report.output}\n      {report.description}\n", out)
+        self.assertRegex(out, r"exit codes:\n  0  .+\n  1  .+\n  2  .+")
+        self.assertEqual(self.run_script("--wrong")[0], 2)
+
+    def test_the_titles_are_those_of_the_reports(self):
+        self.run_reports()
+        for report in reports.REPORTS:
+            with self.subTest(report=report.output):
+                data, body = parse((self.aims / report.output).read_text(encoding="utf-8"))
+                self.assertEqual(data["title"], report.title)
+                self.assertTrue(body.startswith(f"# {report.title}\n"))
+
+    def test_an_error_says_that_no_report_was_written(self):
+        self.write("policy/bad.md", document("POL-0001", "Bad", "nächstes Jahr"))
+        for argv in ((), ("--check",)):
+            with self.subTest(argv=argv):
+                code, out, err = self.run_script(*argv)
+                self.assertEqual((code, out), (2, ""))
+                self.assertIn("policy/bad.md: 'next_review' is not a date", err)
+                self.assertTrue(err.endswith("\nNo report was written.\n"))
+                self.assertFalse((self.aims / "reports").exists())
 
     def test_reports_an_invalid_date(self):
         self.write("policy/bad.md", document("POL-0001", "Bad", "next year"))

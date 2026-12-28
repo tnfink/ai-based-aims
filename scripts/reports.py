@@ -5,14 +5,16 @@ Usage (from any directory of the AIMS repository):
 
     python3 scripts/reports.py            Create or update all reports
     python3 scripts/reports.py --check    Write nothing; exit with 1 if a report is outdated
+    python3 scripts/reports.py --help     List all reports and explain the exit codes
 
 All reports are created by this one script: the list REPORTS names each report with its
-output file, its input files and the function that builds it. Every run builds all reports,
-but writes a report file only if its content changed. The pre-commit hook in .githooks/ runs
-this script and adds the reports to every commit.
+output file, title, description, input files and the function that builds it. Every run builds
+all reports, but writes a report file only if its content changed. The pre-commit hook in
+.githooks/ runs this script and adds the reports to every commit.
 
 To add a report, write a build function that returns the content of the report and add an
-entry to REPORTS. Directories without AIMS documents (the generated reports, the issues, the
+entry with its title and description to REPORTS; the output and the help text then contain it,
+too. Directories without AIMS documents (the generated reports, the issues, the
 development files, the setup files and the templates) are listed in EXCLUDED_DIRS and are never
 inputs of a report.
 """
@@ -36,6 +38,12 @@ AIMS_DIR = Path(__file__).resolve().parent.parent
 # no AIMS documents.
 EXCLUDED_DIRS = ("aims-development", "issues", "reports", "setup", "templates")
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+COMMAND = "python3 scripts/reports.py"
+EXIT_CODES = """\
+exit codes:
+  0  all reports are up to date, or were updated
+  1  only with --check: at least one report is outdated
+  2  an error in a document or a wrong option; no report was written"""
 
 
 class ReportError(Exception):
@@ -52,11 +60,17 @@ class Document:
 
 @dataclass(frozen=True)
 class Report:
-    """A generated report: OUTPUT is built by BUILD from the documents matching INPUTS."""
+    """A generated report: OUTPUT is built by BUILD from the documents matching INPUTS.
+
+    TITLE is the title in the report and in the messages to the user; DESCRIPTION is one sentence
+    on the content for the help text.
+    """
 
     output: str
+    title: str
+    description: str
     inputs: str
-    build: Callable[[str, list[Document]], str]
+    build: Callable[[Report, list[Document]], str]
 
 
 def input_files(aims_dir: Path, pattern: str) -> list[str]:
@@ -135,7 +149,7 @@ def header(report_id: str, title: str, iso: str) -> list[str]:
     ]
 
 
-def build_reviews(output: str, documents: list[Document]) -> str:
+def build_reviews(report: Report, documents: list[Document]) -> str:
     """Build the report of all documents that need a review, sorted by the next review."""
     due = []
     for document in documents:
@@ -151,7 +165,7 @@ def build_reviews(output: str, documents: list[Document]) -> str:
     due.sort(key=lambda d: (d.meta["next_review"] != "", d.meta["next_review"], d.path))
 
     lines = [
-        *header("REP-0001", "Documents due for review", "7.5"),
+        *header("REP-0001", report.title, "7.5"),
         "All documents of the AIMS that need a review, sorted by the date of their next review,",
         "earliest first. Documents without a date are due for their first review and come",
         "first. Withdrawn documents are not listed. Compare the dates with today's date to see",
@@ -164,7 +178,7 @@ def build_reviews(output: str, documents: list[Document]) -> str:
         meta = document.meta
         next_review = cell(meta["next_review"]) or "first review due"
         lines.append(
-            f"| {next_review} | {link(output, document)} | {cell(meta.get('owner'))} "
+            f"| {next_review} | {link(report.output, document)} | {cell(meta.get('owner'))} "
             f"| {cell(meta.get('reviewed'))} |"
         )
     if not due:
@@ -172,10 +186,10 @@ def build_reviews(output: str, documents: list[Document]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def build_ai_systems(output: str, documents: list[Document]) -> str:
+def build_ai_systems(report: Report, documents: list[Document]) -> str:
     """Build the overview of all AI systems of the register, sorted by their ID."""
     lines = [
-        *header("REP-0002", "AI systems", "4.1, A.4.2"),
+        *header("REP-0002", report.title, "4.1, A.4.2"),
         "All AI systems that the organization plans, develops, provides or uses, or has used, from",
         "the register `registers/ai-systems/`. Withdrawn entries are not listed. The roles are",
         "those of the organization itself for the AI system; they are described in the",
@@ -187,7 +201,7 @@ def build_ai_systems(output: str, documents: list[Document]) -> str:
     keys = ("title", "purpose", "organization_roles", "life_cycle_state", "responsible")
     listed = [document for document in documents if document.meta.get("status") != "withdrawn"]
     for document in listed:
-        cells = [f"[{cell(document.meta.get('id'))}]({target(output, document)})"]
+        cells = [f"[{cell(document.meta.get('id'))}]({target(report.output, document)})"]
         cells += [cell(document.meta.get(key)) for key in keys]
         lines.append(f"| {' | '.join(cells)} |")
     if not listed:
@@ -196,9 +210,17 @@ def build_ai_systems(output: str, documents: list[Document]) -> str:
 
 
 REPORTS = [
-    Report(output="reports/reviews.md", inputs="**/*.md", build=build_reviews),
+    Report(
+        output="reports/reviews.md",
+        title="Documents due for review",
+        description="All documents that need a review, sorted by the date of their next review.",
+        inputs="**/*.md",
+        build=build_reviews,
+    ),
     Report(
         output="reports/ai-systems.md",
+        title="AI systems",
+        description="All AI systems of the register with their purpose and life cycle state.",
         inputs="registers/ai-systems/*.md",
         build=build_ai_systems,
     ),
@@ -209,16 +231,51 @@ def outdated_reports(aims_dir: Path) -> dict[str, str]:
     """Return the new content of every report whose file is missing or differs."""
     outdated = {}
     for report in REPORTS:
-        content = report.build(report.output, read_documents(aims_dir, report.inputs))
+        content = report.build(report, read_documents(aims_dir, report.inputs))
         path = aims_dir / report.output
         if not path.is_file() or path.read_text(encoding="utf-8") != content:
             outdated[report.output] = content
     return outdated
 
 
+def help_epilog() -> str:
+    """Return the end of the help text: all reports and the exit codes."""
+    lines = ["reports:"]
+    for report in REPORTS:
+        lines += [f"  {report.output}", f"      {report.description}"]
+    return "\n".join([*lines, "", EXIT_CODES])
+
+
+def print_results(outdated: dict[str, str], check: bool) -> None:
+    """Print the result of every report and a summary; outdated ones to the standard error."""
+    changed, same = ("outdated", "up to date") if check else ("updated", "unchanged")
+    for report in REPORTS:
+        is_changed = report.output in outdated
+        print(
+            f"{changed if is_changed else same}: {report.output} ({report.title})",
+            file=sys.stderr if check and is_changed else sys.stdout,
+            flush=True,
+        )
+    count = len(outdated)
+    print(
+        f"{len(REPORTS)} reports: {count} {changed}, {len(REPORTS) - count} {same}",
+        flush=True,
+    )
+    if check and outdated:
+        print(f"To update them, run: {COMMAND}", file=sys.stderr)
+
+
 def main(argv: list[str] | None = None, aims_dir: Path = AIMS_DIR) -> int:
+    for stream in (sys.stdout, sys.stderr):
+        # Windows consoles may use another encoding; tests replace the streams.
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(
-        prog="python3 scripts/reports.py", description="Create the generated reports of the AIMS."
+        prog=COMMAND,
+        description="Create or update all generated reports of the AIMS from the front matter of\n"
+        "its documents. A report is written only if its content has changed.",
+        epilog=help_epilog(),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument(
         "--check", action="store_true", help="write nothing; exit with 1 if a report is outdated"
@@ -227,18 +284,15 @@ def main(argv: list[str] | None = None, aims_dir: Path = AIMS_DIR) -> int:
     try:
         outdated = outdated_reports(aims_dir)
     except ReportError as error:
-        print(f"error: {error}", file=sys.stderr)
+        print(f"error: {error}\nNo report was written.", file=sys.stderr)
         return 2
-    if args.check:
-        for output in outdated:
-            print(f"outdated: {output}", file=sys.stderr)
-        return 1 if outdated else 0
-    for output, content in outdated.items():
-        path = aims_dir / output
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(content, encoding="utf-8")
-        print(f"updated: {output}")
-    return 0
+    if not args.check:
+        for output, content in outdated.items():
+            path = aims_dir / output
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(content, encoding="utf-8")
+    print_results(outdated, args.check)
+    return 1 if args.check and outdated else 0
 
 
 if __name__ == "__main__":

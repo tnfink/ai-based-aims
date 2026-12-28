@@ -144,7 +144,8 @@ class RegistersTest(unittest.TestCase):
         self.create(title="Second", life_cycle_state="planned", organization_roles="AI partner")
         self.replace(self.create(title="Old"), "status: draft", "status: withdrawn")
         self.assertEqual(self.run_script(reports)[0], 0)
-        self.assertEqual(self.run_script(reports, "--check"), (0, "", ""))
+        code, _, err = self.run_script(reports, "--check")
+        self.assertEqual((code, err), (0, ""))
         data, body = read(self.aims / "reports/ai-systems.md")
         self.assertEqual(data["id"], "REP-0002")
         self.assertEqual(

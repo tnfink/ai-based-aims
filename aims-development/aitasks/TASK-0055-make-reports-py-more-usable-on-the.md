@@ -4,7 +4,7 @@
 |-------------------|---------------------------------------------------------------|
 | **ID**            | TASK-0055 |
 | **Short description** | Make reports.py more usable on the command line |
-| **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
+| **Status**        | done <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
 | **Dependencies**  | none |
 
@@ -70,22 +70,22 @@ scripts (`scripts/registers.py`, `scripts/review.py`, `scripts/issues.py`).
 
 ## Acceptance criteria
 
-- [ ] `python3 scripts/reports.py` prints one line with result, path and title for every report and the
+- [x] `python3 scripts/reports.py` prints one line with result, path and title for every report and the
       summary. Tests cover a run that updates reports and one in which all are unchanged.
-- [ ] `python3 scripts/reports.py --check` prints the result for every report and the summary; if a
+- [x] `python3 scripts/reports.py --check` prints the result for every report and the summary; if a
       report is outdated, it names the command that updates it. Tests cover both cases, including the
       output streams.
-- [ ] `python3 scripts/reports.py --help` lists every report in `REPORTS` with its path and its
+- [x] `python3 scripts/reports.py --help` lists every report in `REPORTS` with its path and its
       description, and explains the three exit codes; a test compares it with `REPORTS`.
-- [ ] An error in a document leads to a message that names the document and says that no report was
+- [x] An error in a document leads to a message that names the document and says that no report was
       written; a test covers it, also with `--check`, and checks that no report file was created.
-- [ ] The exit codes are unchanged, and `git diff reports/` is empty after running the new version on the
+- [x] The exit codes are unchanged, and `git diff reports/` is empty after running the new version on the
       unchanged documents.
-- [ ] A test in `aims-development/tests/test_aims_content.py` (`PreCommitHookTest`) shows that a commit in
+- [x] A test in `aims-development/tests/test_aims_content.py` (`PreCommitHookTest`) shows that a commit in
       which the hook updates a report prints no output of `reports.py`.
-- [ ] The texts on adding a report name the title and the description.
-- [ ] `iso42001-map.md` is checked, and updated if the change affects a requirement.
-- [ ] `aims-development/scripts/check.sh` passes.
+- [x] The texts on adding a report name the title and the description.
+- [x] `iso42001-map.md` is checked, and updated if the change affects a requirement.
+- [x] `aims-development/scripts/check.sh` passes.
 
 ## History
 
@@ -94,3 +94,5 @@ scripts (`scripts/registers.py`, `scripts/review.py`, `scripts/issues.py`).
 | Timestamp                | Status | Comment       |
 |--------------------------|--------|---------------|
 | 2026-12-28T12:28+0100 | open   | Task created  |
+| 2026-12-28T16:45+0100 | in-work | Implementation started |
+| 2026-12-28T16:50+0100 | done | All acceptance criteria and the Definition of Done are fulfilled |

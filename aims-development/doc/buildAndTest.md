@@ -69,6 +69,7 @@ The AIMS content is in the main directory of the repository
 ```bash
 python3 scripts/reports.py            # create or update all reports
 python3 scripts/reports.py --check    # write nothing; exit with 1 if a report is outdated
+python3 scripts/reports.py --help     # list all reports and the exit codes
 ```
 
 The pre-commit hook in `.githooks/` runs the report runner and adds the reports to every
