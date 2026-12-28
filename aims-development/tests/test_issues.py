@@ -69,7 +69,7 @@ class IssuesTest(unittest.TestCase):
 
     def test_creates_a_complete_issue(self):
         first = self.create()
-        self.assertEqual(first.name, "ISSUE-0001-bewerber-ber-ki-informieren-1-neu.md")
+        self.assertEqual(first.name, "ISSUE-0001-bewerber-ueber-ki-informieren-1-neu.md")
         data, body = read(first)
         self.assertEqual(
             data,
@@ -103,9 +103,12 @@ class IssuesTest(unittest.TestCase):
         first.unlink()
         self.assertEqual(read(self.create("Third"))[0]["id"], "ISSUE-0003")
 
-    def test_cuts_a_long_file_name_at_a_word(self):
-        self.assertEqual(issues.slug("word " * 20), "-".join(["word"] * 8))
-        self.assertEqual(issues.slug("a" * 50), "a" * 40)
+    def test_the_file_name_contains_a_readable_short_name(self):
+        path = self.create("Prüfung der Größe")
+        self.assertEqual(path.name, "ISSUE-0001-pruefung-der-groesse.md")
+        old = path.rename(path.with_name("ISSUE-0001-pr-fung-der-gr-e.md"))
+        self.assertTrue(old.is_file())
+        self.assertEqual(self.run_script("check"), (0, "", ""))
 
     def test_reads_the_body_from_the_standard_input(self):
         with mock.patch("sys.stdin", io.StringIO(BODY)):

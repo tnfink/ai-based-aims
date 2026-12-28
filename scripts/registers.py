@@ -11,7 +11,9 @@ Usage (from any directory of the AIMS repository):
         --responsible FUNCTION --approvers "AI Officer"
     python3 scripts/registers.py check        Check all entries; exit with 1 if one has errors
 
-A register is a directory with one file per entry. "new" creates an entry with the next free ID
+A register is a directory with one file per entry, called <ID>-<short name>.md, e.g.
+AIS-0001-support-chat.md. The short name is formed from the title; the file keeps its name if the
+title is changed later. "new" creates an entry with the next free ID
 from the template of the register, fills in the front matter and the heading, removes the
 instructions of the template (HTML comments) and prints the path of the entry. If a value is
 missing or invalid, nothing is created. The body is completed by hand afterwards.
@@ -29,6 +31,7 @@ from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 
+from file_names import slug
 from frontmatter import FrontMatterError, Value, parse
 from review import ReviewError, to_date
 
@@ -61,7 +64,7 @@ class Field:
 
 @dataclass(frozen=True)
 class Register:
-    """A register: its entries are DIRECTORY/PREFIX-<NNNN>.md, created from TEMPLATE.
+    """A register: its entries are DIRECTORY/PREFIX-<NNNN>-<short name>.md, created from TEMPLATE.
 
     APPROVAL is the value that the key `approval` must have, if it is fixed. With HAS_PERIOD, an
     entry applies from the date in `start` to the date in `end`, and is approved before it starts.
@@ -132,10 +135,17 @@ REGISTERS = {
 }
 
 
+def split_name(register: Register, path: Path) -> tuple[str, str]:
+    """Return the ID and the short name in the file name PATH; both are empty if it is invalid."""
+    match = re.fullmatch(rf"({register.prefix}-\d{{4,}})(?:-([a-z0-9-]+))?\.md", path.name)
+    return (match[1], match[2] or "") if match else ("", "")
+
+
 def entry_ids(aims_dir: Path, entry_type: str) -> set[str]:
     """Return the IDs of all entries of ENTRY_TYPE, also of the withdrawn ones."""
     register = REGISTERS[entry_type]
-    return {path.stem for path in (aims_dir / register.directory).glob(f"{register.prefix}-*.md")}
+    paths = (aims_dir / register.directory).glob("*.md")
+    return {entry_id for path in paths if (entry_id := split_name(register, path)[0])}
 
 
 def value_error(aims_dir: Path, field: Field, value: Value | None) -> str:
@@ -191,9 +201,10 @@ def entry_errors(aims_dir: Path, register: Register, data: dict[str, Value]) -> 
 
 def next_id(aims_dir: Path, register: Register) -> str:
     """Return the highest ID of the register plus one; withdrawn entries count, too."""
-    name = re.compile(rf"{register.prefix}-(\d+)\.md")
-    matches = (name.fullmatch(path.name) for path in (aims_dir / register.directory).glob("*.md"))
-    return f"{register.prefix}-{max((int(m.group(1)) for m in matches if m), default=0) + 1:04d}"
+    paths = (aims_dir / register.directory).glob("*.md")
+    ids = (split_name(register, path)[0] for path in paths)
+    highest = max((int(i.removeprefix(f"{register.prefix}-")) for i in ids if i), default=0)
+    return f"{register.prefix}-{highest + 1:04d}"
 
 
 def new_entry(aims_dir: Path, entry_type: str, values: dict[str, Value], today: date) -> Path:
@@ -224,7 +235,8 @@ def new_entry(aims_dir: Path, entry_type: str, values: dict[str, Value], today: 
         if data[key] != value:
             raise RegisterError(f"'{key}' cannot be stored in the front matter: {value}")
 
-    path = aims_dir / register.directory / f"{entry_id}.md"
+    name = "-".join(filter(None, (entry_id, slug(str(values["title"])))))
+    path = aims_dir / register.directory / f"{name}.md"
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("x", encoding="utf-8", newline="\n") as file:
         file.write(text)
@@ -235,19 +247,28 @@ def check_entries(aims_dir: Path) -> list[str]:
     """Return the errors of all entries of all registers."""
     findings = []
     for entry_type, register in REGISTERS.items():
-        name = re.compile(rf"{register.prefix}-\d{{4,}}\.md")
         ids = []
         for path in sorted((aims_dir / register.directory).rglob("*.md")):
             source = path.relative_to(aims_dir).as_posix()
-            if not name.fullmatch(path.name):
-                findings.append(f"{source}: the name is not {register.prefix}-<NNNN>.md")
+            entry_id, short_name = split_name(register, path)
+            if not entry_id:
+                findings.append(
+                    f"{source}: the name is not {register.prefix}-<NNNN>-<short name>.md"
+                )
             try:
                 data, _ = parse(path.read_text(encoding="utf-8"), source)
             except FrontMatterError as error:
                 findings.append(str(error))
                 continue
             ids.append(data.get("id"))
-            expected = {"id": path.stem, "type": entry_type, "owner": register.owner}
+            if entry_id and not short_name and (expected_name := slug(str(data.get("title", "")))):
+                findings.append(
+                    f"{source}: the short name is missing; expected file name: "
+                    f"{entry_id}-{expected_name}.md"
+                )
+            expected = {"type": entry_type, "owner": register.owner}
+            if entry_id:
+                expected["id"] = entry_id
             if register.approval:
                 expected["approval"] = register.approval
             findings += [

@@ -25,6 +25,8 @@ ANSWERS = {
     "responsible": "Head of Sales",
 }
 EXCEPTIONS = "registers/exceptions"
+FILE = "AIS-0001-uebersetzer-1-plus-pro.md"
+EXCEPTION_FILE = "EXC-0001-test-of-a-new-tool.md"
 TODAY = date(2027, 1, 31)
 EXCEPTION = {
     "title": "Test of a new tool",
@@ -80,7 +82,7 @@ class RegisterTestCase(unittest.TestCase):
 class RegistersTest(RegisterTestCase):
     def test_creates_an_entry_from_the_template(self):
         path = self.create()
-        self.assertEqual(path, self.aims / DIRECTORY / "AIS-0001.md")
+        self.assertEqual(path, self.aims / DIRECTORY / FILE)
         data, body = read(path)
         template, template_body = read(self.aims / "templates/registers/ai-system.md")
         self.assertEqual(data.keys(), template.keys())
@@ -102,10 +104,10 @@ class RegistersTest(RegisterTestCase):
     def test_assigns_consecutive_ids_also_after_a_withdrawal(self):
         self.create()
         second = self.create(title="Second")
-        self.assertEqual(self.entries(), ["AIS-0001.md", "AIS-0002.md"])
+        self.assertEqual(self.entries(), [FILE, "AIS-0002-second.md"])
         self.replace(second, "status: draft", "status: withdrawn")
         self.create(title="Third")
-        self.assertEqual(self.entries(), ["AIS-0001.md", "AIS-0002.md", "AIS-0003.md"])
+        self.assertEqual(self.entries(), [FILE, "AIS-0002-second.md", "AIS-0003-third.md"])
         self.assertEqual(registers.check_entries(self.aims), [])
 
     def test_refuses_missing_and_invalid_values(self):
@@ -140,24 +142,58 @@ class RegistersTest(RegisterTestCase):
             ("status: draft", "  status: draft", "indentation is not allowed"),
         ):
             with self.subTest(error=message):
-                path = self.aims / DIRECTORY / "AIS-0001.md"
+                path = self.aims / DIRECTORY / FILE
                 original = path.read_text(encoding="utf-8")
                 self.replace(path, old, new)
                 code, _, err = self.run_script(registers, "check")
                 self.assertEqual(code, 1)
-                self.assertIn("registers/ai-systems/AIS-0001.md", err)
+                self.assertIn(f"registers/ai-systems/{FILE}", err)
                 self.assertIn(message, err)
                 path.write_text(original, encoding="utf-8")
 
     def test_check_finds_duplicate_ids_and_wrong_file_names(self):
         path = self.create()
-        shutil.copy(path, path.with_name("AIS-0002.md"))
+        shutil.copy(path, path.with_name("AIS-0002-copy.md"))
         findings = "\n".join(registers.check_entries(self.aims))
         self.assertIn("the ID 'AIS-0001' is used 2 times", findings)
-        self.assertIn("AIS-0002.md: 'id' is not 'AIS-0002'", findings)
-        path.with_name("AIS-0002.md").rename(path.with_name("translator.md"))
+        self.assertIn("AIS-0002-copy.md: 'id' is not 'AIS-0002'", findings)
+        path.with_name("AIS-0002-copy.md").rename(path.with_name("translator.md"))
         findings = "\n".join(registers.check_entries(self.aims))
-        self.assertIn("translator.md: the name is not AIS-<NNNN>.md", findings)
+        self.assertIn("translator.md: the name is not AIS-<NNNN>-<short name>.md", findings)
+
+    def test_the_file_name_is_only_the_id_if_nothing_is_left_of_the_title(self):
+        self.assertEqual(self.create(title="日本").name, "AIS-0001.md")
+        self.assertEqual(registers.check_entries(self.aims), [])
+
+    def test_check_finds_a_missing_short_name(self):
+        path = self.create()
+        path.rename(path.with_name("AIS-0001.md"))
+        self.assertEqual(
+            registers.check_entries(self.aims),
+            [
+                "registers/ai-systems/AIS-0001.md: the short name is missing; "
+                f"expected file name: {FILE}"
+            ],
+        )
+        # The next ID takes entries with and without a short name into account.
+        self.assertEqual(self.create(title="Second").name, "AIS-0002-second.md")
+
+    def test_check_accepts_a_changed_title_and_refuses_other_characters(self):
+        path = self.create()
+        self.replace(path, f"title: {ANSWERS['title']}", "title: New name")
+        self.assertEqual(registers.check_entries(self.aims), [])
+        path.rename(path.with_name("AIS-0001-New_name.md"))
+        findings = registers.check_entries(self.aims)
+        self.assertEqual(len(findings), 1)
+        self.assertIn("the name is not AIS-<NNNN>-<short name>.md", findings[0])
+
+    def test_check_finds_an_id_that_two_branches_have_created(self):
+        path = self.create()
+        shutil.copy(path, path.with_name("AIS-0001-support-chat.md"))
+        self.assertEqual(
+            registers.check_entries(self.aims),
+            ["registers/ai-systems: the ID 'AIS-0001' is used 2 times"],
+        )
 
     def test_overview_lists_the_ai_systems(self):
         self.create()
@@ -171,10 +207,10 @@ class RegistersTest(RegisterTestCase):
         self.assertEqual(
             [line for line in body.splitlines() if "AIS-" in line],
             [
-                "| [AIS-0001](../registers/ai-systems/AIS-0001.md) "
+                f"| [AIS-0001](../registers/ai-systems/{FILE}) "
                 '| Übersetzer \\1 "Plus" \\| Pro | Translates letters \\| mails of customers. '
                 "| AI customer, AI producer | operation | Head of Sales |",
-                "| [AIS-0002](../registers/ai-systems/AIS-0002.md) | Second "
+                "| [AIS-0002](../registers/ai-systems/AIS-0002-second.md) | Second "
                 "| Translates letters \\| mails of customers. | AI partner | planned "
                 "| Head of Sales |",
             ],
@@ -199,7 +235,7 @@ class ExceptionsTest(RegisterTestCase):
 
     def test_creates_an_exception(self):
         path = self.create()
-        self.assertEqual(path, self.aims / EXCEPTIONS / "EXC-0001.md")
+        self.assertEqual(path, self.aims / EXCEPTIONS / EXCEPTION_FILE)
         data, body = read(path)
         self.assertEqual(
             data,
@@ -221,6 +257,13 @@ class ExceptionsTest(RegisterTestCase):
         self.assertIn("\n## Reason\n", body)
         self.assertIn("\n## Conditions\n", body)
         self.assertEqual(self.run_script(registers, "check"), (0, "", ""))
+
+    def test_refers_to_ai_systems_with_and_without_a_short_name(self):
+        path = self.aims / DIRECTORY / FILE
+        self.assertTrue(path.is_file())
+        self.create()
+        path.rename(path.with_name("AIS-0001.md"))
+        self.create(title="Second")
 
     def test_creates_exceptions_without_ai_systems_and_for_the_ai_officer(self):
         for value in ("", None):
@@ -268,7 +311,7 @@ class ExceptionsTest(RegisterTestCase):
                 self.replace(path, old, new)
                 code, _, err = self.run_script(registers, "check")
                 self.assertEqual(code, 1)
-                self.assertIn(f"{EXCEPTIONS}/EXC-0001.md: ", err)
+                self.assertIn(f"{EXCEPTIONS}/{EXCEPTION_FILE}: ", err)
                 self.assertIn(message, err)
                 path.write_text(original, encoding="utf-8")
 
@@ -288,15 +331,16 @@ class ExceptionsTest(RegisterTestCase):
         data, body = read(self.aims / "reports/exceptions.md")
         self.assertEqual(data["id"], "REP-0003")
         common = "| POL-0004, section Principles | Sales \\| Support "
-        link = "| [{0}](../registers/exceptions/{0}.md) "
+        link = "| [{0}](../registers/exceptions/{0}-{1}.md) "
         self.assertEqual(
             [line for line in body.splitlines() if "EXC-" in line],
             [
-                link.format("EXC-0002") + f"| Last {common}|  "
+                link.format("EXC-0002", "last") + f"| Last {common}|  "
                 "| 2027-01-31 | 2028-01-01 | Head of Sales | draft |",
-                link.format("EXC-0001") + f"| Test of a new tool {common}| AIS-0001 "
+                link.format("EXC-0001", "test-of-a-new-tool")
+                + f"| Test of a new tool {common}| AIS-0001 "
                 "| 2027-01-31 | 2027-04-30 | Head of Sales | draft |",
-                link.format("EXC-0003") + f"| Old {common}| AIS-0001 "
+                link.format("EXC-0003", "old") + f"| Old {common}| AIS-0001 "
                 "| 2027-01-31 | 2027-04-30 | Head of Sales | withdrawn |",
             ],
         )

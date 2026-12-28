@@ -160,5 +160,6 @@ Scripts:
   and links
 - `aims-development/scripts/check.sh`: runs all tests and checks with a single command
 - `scripts/reports.py`, `scripts/registers.py`, `scripts/review.py`, `scripts/issues.py`,
-  `scripts/frontmatter.py`: the AIMS scripts; they create the reports, create and check the entries
-  of the registers, record reviews with the date of the next one, manage the issues, and read the front matter of the AIMS documents
+  `scripts/frontmatter.py`, `scripts/file_names.py`: the AIMS scripts; they create the reports, create
+  and check the entries of the registers, record reviews with the date of the next one, manage the
+  issues, read the front matter of the AIMS documents, and form the short names of files

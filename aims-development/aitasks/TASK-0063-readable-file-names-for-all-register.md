@@ -4,7 +4,7 @@
 |-------------------|---------------------------------------------------------------|
 | **ID**            | TASK-0063 |
 | **Short description** | Readable file names for all register entries |
-| **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
+| **Status**        | done <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
 | **Dependencies**  | TASK-0060 |
 
@@ -62,30 +62,30 @@ existing issues.
 
 ## Acceptance criteria
 
-- [ ] `python3 scripts/registers.py new ai-system ...` creates a file `AIS-<NNNN>-<short name>.md` with
+- [x] `python3 scripts/registers.py new ai-system ...` creates a file `AIS-<NNNN>-<short name>.md` with
       the short name formed from the title; tests cover umlauts (also stored as two characters), accents,
       letters such as `Ł`, special characters, a long title and a title of which nothing is left. An
       exception gets such a name, too.
-- [ ] The next ID is correct if entries with and without a short name exist; a test covers it.
-- [ ] `python3 scripts/registers.py check` reports a file name whose ID does not match the key `id`, a
+- [x] The next ID is correct if entries with and without a short name exist; a test covers it.
+- [x] `python3 scripts/registers.py check` reports a file name whose ID does not match the key `id`, a
       duplicate ID and a missing short name, and accepts an entry whose title was changed later; tests
       cover these cases.
-- [ ] An exception can refer to an AI system whose file name contains a short name, and to one without; a
+- [x] An exception can refer to an AI system whose file name contains a short name, and to one without; a
       test covers it.
-- [ ] The skill `review-documents` runs the check after every merge, with and without a Git server, and
+- [x] The skill `review-documents` runs the check after every merge, with and without a Git server, and
       describes how a duplicate ID is resolved. The decision is recorded in
       `aims-development/doc/architecture.md`, topic 3.
-- [ ] `scripts/registers.py` and `scripts/issues.py` use the same function to form the short name, and
+- [x] `scripts/registers.py` and `scripts/issues.py` use the same function to form the short name, and
       existing issues still pass `python3 scripts/issues.py check`.
-- [ ] The links in `reports/ai-systems.md` and `reports/exceptions.md` lead to the new file names. The AI
+- [x] The links in `reports/ai-systems.md` and `reports/exceptions.md` lead to the new file names. The AI
       systems are still sorted by their ID, and the exceptions by their end and then by their ID.
-- [ ] An AIMS that was set up from the template contains entries with readable file names
+- [x] An AIMS that was set up from the template contains entries with readable file names
       (`aims-development/tests/test_setup_aims.py`).
-- [ ] No document in the main directory, `setup/` or `aims-development/doc/` says any more that the file
+- [x] No document in the main directory, `setup/` or `aims-development/doc/` says any more that the file
       name of an entry is only its ID.
-- [ ] `iso42001-map.md` is updated accordingly: the status and the implementation links of every
+- [x] `iso42001-map.md` is updated accordingly: the status and the implementation links of every
       ISO/IEC 42001 requirement or Annex A control the change affects.
-- [ ] `aims-development/scripts/check.sh` passes.
+- [x] `aims-development/scripts/check.sh` passes.
 
 ## History
 
@@ -94,3 +94,5 @@ existing issues.
 | Timestamp                | Status | Comment       |
 |--------------------------|--------|---------------|
 | 2026-12-28T16:51+0100 | open   | Task created  |
+| 2026-12-28T17:11+0100 | in-work | Implementation started |
+| 2026-12-28T17:14+0100 | done | All acceptance criteria and the Definition of Done are fulfilled |

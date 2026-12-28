@@ -84,7 +84,8 @@ belongs, e.g. before you add a document. The policies are in `policy/`, the regi
 - Commit directly to the main branch: minor changes that do not change the meaning of a
   document (e.g. typos, wording, formatting, broken links) and every change, including
   reviews, of documents with `approval: no`. Explain the reason in the commit message.
-- Registers keep one file per entry. `python3 scripts/registers.py check` checks all entries.
+- Registers keep one file per entry, named `<ID>-<short name>.md`; refer to an entry by its ID.
+  `python3 scripts/registers.py check` checks all entries.
 - Reference ISO/IEC 42001 only by chapter or control number (e.g. `6.1.2`, `A.5.2`). Never
   copy text of the standard into the AIMS.
 - Change the AIMS through its scripts in `scripts/` wherever a script exists.

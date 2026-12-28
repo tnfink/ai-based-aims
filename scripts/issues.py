@@ -35,6 +35,7 @@ from collections import Counter
 from datetime import datetime
 from pathlib import Path
 
+from file_names import slug
 from frontmatter import Value, parse, read
 
 AIMS_DIR = Path(__file__).resolve().parent.parent
@@ -47,7 +48,6 @@ FILE_NAME = re.compile(r"(ISSUE-\d{4,})(-[a-z0-9-]+)?\.md")
 ISSUE_ID = re.compile(r"(?:ISSUE-)?(\d+)")
 FENCE = re.compile(r"\s*(```|~~~)")
 CRITERION = re.compile(r"- \[ \] *\S")
-SLUG_LENGTH = 40
 ISSUE = """\
 ---
 id: {id}
@@ -105,15 +105,6 @@ def next_id(aims_dir: Path) -> str:
         int(name.removeprefix("ISSUE-")) for p in issue_files(aims_dir) if (name := file_id(p))
     )
     return f"ISSUE-{max(numbers, default=0) + 1:04d}"
-
-
-def slug(title: str) -> str:
-    """Return TITLE as a part of a file name, cut at a word boundary."""
-    text = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
-    if len(text) <= SLUG_LENGTH:
-        return text
-    head, _, _ = text[: SLUG_LENGTH + 1].rpartition("-")
-    return head or text[:SLUG_LENGTH]
 
 
 def one_line(name: str, value: str) -> str:

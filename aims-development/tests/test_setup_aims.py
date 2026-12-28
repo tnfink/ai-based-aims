@@ -167,6 +167,8 @@ class SetupAimsTest(TemplateCopyTest):
         """Check that the register and the overview contain exactly the AI systems TITLES."""
         entries = sorted((self.aims / REGISTER).glob("*.md"))
         self.assertEqual([read(path)[0]["title"] for path in entries], list(titles))
+        names = ["AIS-0001-support-chat.md", "AIS-0002-pruefung-auswahl.md"][: len(entries)]
+        self.assertEqual([path.name for path in entries], names)
         report = (self.aims / "reports/ai-systems.md").read_text(encoding="utf-8")
         self.assertEqual(report.count("/AIS-"), len(entries))
         for title in titles:
@@ -207,7 +209,7 @@ class SetupAimsTest(TemplateCopyTest):
 
     def approve_and_end_an_exception(self):
         """Follow the skills add-exception and review-documents with an exception of one day."""
-        name = "registers/exceptions/EXC-0001.md"
+        name = "registers/exceptions/EXC-0001-pruefung-eines-werkzeugs.md"
         today = date.today().isoformat()
         self.git("switch", "-q", "-c", "exception")
         self.run_scripts(

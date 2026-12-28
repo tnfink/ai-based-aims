@@ -26,7 +26,8 @@ as the AIMS. The section "The AIMS" of
 AIMS documents are Markdown with a front matter of flat `key: value` pairs and lists in the
 form `[a, b]`. The policy `policy/control-of-documented-information.md` defines the keys and
 how documents are changed and approved; `policy/roles.md` defines the roles. Registers keep
-one file per entry; `scripts/registers.py` creates and checks the entries. `scripts/review.py`
+one file per entry, named `<ID>-<short name>.md`; the ID identifies the entry, and the name stays the
+same when the title changes. `scripts/registers.py` creates and checks the entries. `scripts/review.py`
 records reviews and calculates the next one from the key `review_interval_months` of the policy.
 
 The register of AI systems is in `registers/ai-systems/`. The template

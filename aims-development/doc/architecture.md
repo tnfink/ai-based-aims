@@ -270,7 +270,7 @@ templates/                all templates of the AIMS, in the same structure as th
 skills/                   AIMS skills
 scripts/                  scripts for consistent access to the AIMS (e.g. the report runner
                           reports.py, topic 12, registers.py for the register entries and
-                          issues.py for the issues, topic 3,
+                          issues.py for the issues, topic 3, file_names.py for their short names,
                           and the front matter reader frontmatter.py, topic 5)
 reports/                  generated reports, e.g. reviews.md (topic 12); never edited by hand
 .githooks/                Git hooks of the AIMS: the pre-commit hook updates the reports
@@ -301,7 +301,7 @@ policy.
 **Templates (TASK-0025, user decision, 2026-12-25):** all templates of the AIMS are in one place,
 the directory `templates/`, with the same structure as the AIMS. Before, they were planned in the
 directory of each process. A template has the same depth as the document created from it
-(`templates/registers/ai-system.md`, `registers/ai-systems/AIS-0001.md`), so relative links are
+(`templates/registers/ai-system.md`, `registers/ai-systems/AIS-0001-support-chat.md`), so relative links are
 valid in both. Templates are not AIMS documents: `templates/` is in `EXCLUDED_DIRS` of the report
 runner (topic 12). Instructions in a template are HTML comments, which the script removes in the
 new document.
@@ -413,6 +413,17 @@ new document.
   entries (unique IDs that match the file names, required keys, valid values); its list
   `REGISTERS` describes the registers, so that later ones, e.g. the risks, use the same script.
   A unit test that stays in every AIMS runs the check.
+- **File names of the entries** (TASK-0063): `<ID>-<short name>.md`, e.g. `AIS-0001-support-chat.md`,
+  so that people recognize an entry in a file list, a commit or a pull request.
+  - *Short name:* `scripts/file_names.py` forms it from the title, for the entries and the issues:
+    lower case, at most 40 characters, umlauts and accents stay readable (`pruefung-der-groesse`). If
+    nothing is left of a title, the name is only the ID.
+  - *The ID stays the identifier.* The file keeps its name when the title changes, so links stay valid.
+    The check only reports a missing short name.
+  - *Duplicate IDs* (user decision, 2026-12-28): two branches can create the same ID, and Git merges both
+    files without a conflict, because their names differ. The skill `review-documents` therefore runs the
+    check after every merge; the entry merged last gets the next free ID. Discussed: the check in the
+    pre-commit hook; it does not help, because merges on the Git server do not run the hook.
 - **Register of AI systems** (TASK-0025, user decisions, 2026-12-25): `registers/ai-systems/`,
   prefix `AIS-`. The template describes all keys and sections.
   - *Keys:* `title`, `purpose`, `organization_roles`, `life_cycle_state` and `responsible` are
@@ -583,7 +594,7 @@ explainable.
 ## 7. Integration of the organization's systems
 
 **Decision:** the AIMS contains a systems register `registers/systems/` with one file
-per system of the organization (e.g. `SYS-0003.md`). Its front matter holds `name`, `type`
+per system of the organization (e.g. `SYS-0003-git-server.md`). Its front matter holds `name`, `type`
 (e.g. ticket system, document management, HR system), `url`, `owner`, `access` (`link` or
 `mcp`) and, if applicable, the name of the MCP server. Documents reference systems by their ID,
 not by their URL; a script checks that every referenced ID exists.
