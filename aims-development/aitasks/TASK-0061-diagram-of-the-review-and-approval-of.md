@@ -4,7 +4,7 @@
 |-------------------|---------------------------------------------------------------|
 | **ID**            | TASK-0061 |
 | **Short description** | Diagram of the review and approval of documents |
-| **Status**        | waiting <!-- One of: open, in-work, waiting, done, aborted -->   |
+| **Status**        | done <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
 | **Dependencies**  | TASK-0014 |
 
@@ -58,8 +58,9 @@ with the AIMS every day. A diagram shows the steps at a glance.
       document in force and for a draft, and the skill `review-documents` does not contradict it.
 - [x] Section 5 contains the diagram with both starting points and the steps above. Every step and every arrow has its rule in
       the text of the policy, and the diagram contains neither "pull request" nor "Git server".
-- [ ] The diagram is displayed correctly on GitHub: after the push, the user opens the policy there and
+- [x] The diagram is displayed correctly on GitHub: after the push, the user opens the policy there and
       confirms that the diagram is complete and readable. Until then, the task is `waiting`.
+      *Result:* confirmed by the user on 2026-12-28.
 - [x] The setup with and without a Git server works, and a test in
       `aims-development/tests/test_setup_aims.py` checks that both versions of the policy contain the
       diagram.
@@ -76,3 +77,4 @@ with the AIMS every day. A diagram shows the steps at a glance.
 | 2026-12-28T16:18+0100 | open   | Task created  |
 | 2026-12-28T17:29+0100 | in-work | Implementation started |
 | 2026-12-28T17:34+0100 | waiting | Waiting for the user's check of the diagram on GitHub after the push |
+| 2026-12-28T17:39+0100 | done | All acceptance criteria and the Definition of Done are fulfilled |
