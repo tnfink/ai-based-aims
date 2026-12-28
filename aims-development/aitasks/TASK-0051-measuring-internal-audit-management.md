@@ -29,7 +29,8 @@ prepare much of this, because most of the data is already in the AIMS.
   parties, nonconformities, measurements, audit results, opportunities for improvement); the
   decisions are recorded and lead to tasks. Add the management review to the evidence of top
   management in `policy/roles.md` and check that the review of the AI policy uses its results
-  (TASK-0042).
+  (TASK-0042). The management review evaluates all AI objectives and records the result in their
+  entries (TASK-0043).
 - **Continual improvement:** describe how improvements are collected and implemented, based on the
   existing workflow with tasks.
 - **Decisions of the user:** propose options for the open points above and for the form (document,
