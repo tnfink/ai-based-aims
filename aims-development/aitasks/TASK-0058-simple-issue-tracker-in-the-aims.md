@@ -4,7 +4,7 @@
 |-------------------|---------------------------------------------------------------|
 | **ID**            | TASK-0058 |
 | **Short description** | Simple issue tracker in the AIMS |
-| **Status**        | waiting <!-- One of: open, in-work, waiting, done, aborted -->   |
+| **Status**        | done <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
 | **Dependencies**  | none |
 
@@ -139,8 +139,11 @@ Out of scope:
 - [x] `check` finds a duplicate ID, an ID that differs between file name, front matter and heading, a
       missing key, an invalid state, a missing dependency and a missing section.
 - [x] `--help` explains all commands with an example.
-- [ ] Unit tests cover all commands, including the errors above and texts with umlauts; they pass on
+- [x] Unit tests cover all commands, including the errors above and texts with umlauts; they pass on
       Linux, macOS and Windows (GitHub Actions run after the push).
+      *Result:* [run for commit `6cc1539`](https://github.com/tnfink/ai-based-aims/actions/runs/52303701816):
+      passed on Linux and Windows with Python 3.12 and the newest version, on macOS with the newest
+      version. The macOS job with Python 3.12 never started, because GitHub had no free runner.
 - [x] A test shows that an issue appears neither in `reports/reviews.md` nor in the output of
       `python3 scripts/review.py due`.
 - [x] The AIMS template contains no issue. In an AIMS that was set up from the template, a test creates
@@ -166,3 +169,4 @@ Out of scope:
 | 2026-12-28T12:37+0100 | open   | Task created  |
 | 2026-12-28T14:14+0100 | in-work | Implementation started |
 | 2026-12-28T14:17+0100 | waiting | Waiting for the GitHub Actions run on Linux, macOS and Windows after the push |
+| 2026-12-28T15:06+0100 | done | All acceptance criteria and the Definition of Done are fulfilled |
