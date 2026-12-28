@@ -22,40 +22,106 @@ Create a very simple issue tracker in the AIMS. It consists of one file for ever
 states. It is very similar to the AI tasks, but separated in its own subdirectory with its own
 scripts to support it.
 
-- **Directory:** `issues/` in the main directory of the repository, because it is part of the AIMS.
-  One file per issue: `issues/ISSUE-<NNNN>-<slug>.md`. In the AIMS template it is empty.
-- **Content of an issue:** ID, short description, state, responsible function or role (optional),
-  external link (optional), dependencies on other issues (optional), a section "Description", a
-  section "Acceptance criteria" (when is the issue solved?) and a section "History".
-- **States:** the same as for the AI tasks: `open`, `in-work`, `waiting`, `done` and `aborted`. A
-  reason is required for `waiting` and `aborted`.
-- **Script:** the AIMS script `scripts/issues.py` with the same commands as
-  `aims-development/scripts/tasks.sh`, so that both are used in the same way:
-  - `list [STATE]`: list the issues with ID, state, responsible and short description
-  - `new`: create a complete issue with the next free ID in one call
-  - `status ID STATE [COMMENT]`: change the state and add a row with the timestamp to the History
-  - `check`: check that all issue files are well-formed (unique ID that matches the file name, valid
-    state, existing dependencies, all sections)
+**Directory and format**
 
-  Invalid input leads to an understandable error and changes nothing. `--help` explains all commands
-  with an example.
-- **Format:** the script is written in Python with the standard library only
-  (`aims-development/doc/architecture.md`, topic 5), and the meta information is in the front matter
-  (topic 3) instead of the header table of the AI tasks, so that `scripts/frontmatter.py` reads it.
-  The key of the state is `state`, not `status`, because `status` is the status of an AIMS document
+- `issues/` in the main directory of the repository, because it is part of the AIMS. One file per
+  issue: `issues/ISSUE-<NNNN>-<slug>.md`, with the slug formed as for the AI tasks. In the AIMS
+  template it contains no issue, only `.gitkeep`.
+- The meta information is in the front matter (`aims-development/doc/architecture.md`, topic 3)
+  instead of the header table of the AI tasks, so that `scripts/frontmatter.py` reads it. Example of
+  a new issue:
+
+  ```markdown
+  ---
+  id: ISSUE-0001
+  type: issue
+  title: Applicants are not told about the use of AI
+  state: open
+  responsible: Head of Human Resources
+  link:
+  dependencies: []
+  ---
+  # ISSUE-0001: Applicants are not told about the use of AI
+
+  ## Description
+
+  The entry of the AI system says ...
+
+  ## Acceptance criteria
+
+  - [ ] The job advertisements name the use of AI.
+
+  ## History
+
+  | Timestamp             | State | Comment       |
+  |-----------------------|-------|---------------|
+  | 2026-12-28T12:37+0100 | open  | Issue created |
+  ```
+
+- `title` is the short description. `responsible` (a function or role, not checked against the role
+  catalog), `link` (the URL of an external ticket) and `dependencies` (issues that must be solved
+  first) are optional and may be empty.
+- The key of the state is `state`, not `status`, because `status` is the status of an AIMS document
   (`draft`, `active`, `withdrawn`).
+- **States:** the same as for the AI tasks: `open`, `in-work`, `waiting`, `done` and `aborted`. As
+  there, every change from one state to another is allowed, and a reason is required for `waiting` and
+  `aborted`.
+
+**Script**
+
+The AIMS script `scripts/issues.py` (Python with the standard library only, topic 5) has the same
+commands as `aims-development/scripts/tasks.sh`, so that both are used in the same way:
+
+- `list [STATE]`: list the issues with ID, state, responsible and short description, optionally only
+  those with the given state
+- `new TITLE --body FILE [--responsible FUNCTION] [--link URL] [--deps IDS]`: create a complete
+  issue with the next free ID (the highest existing one plus one) and the state `open`, and print its
+  path. `FILE` (or `-` for the standard input) contains the sections "Description" and "Acceptance
+  criteria" with at least one `- [ ] ...`; the script adds the rest. Unlike `tasks.sh`, there is no
+  call without `--body` that creates an empty template.
+- `status ID STATE [COMMENT]`: change the state and add a row with the timestamp to the History. `ID`
+  can also be given as a number, e.g. `3`.
+- `check`: check that all issue files are well-formed: readable front matter with all keys, unique ID
+  that is the same in the file name, front matter and heading, valid state, existing dependencies,
+  all three sections. Exit with 1 and name every problem if there is one.
+
+Invalid input leads to an understandable error and changes nothing. `--help` explains all commands
+with an example. The texts are read and written as UTF-8 on every system.
+
+**Rules**
+
 - **Not a reviewed document:** an issue is a work item. It needs no approval and no regular review,
   does not appear in `reports/reviews.md`, and is committed directly to the main branch. Add `issues`
-  to `EXCLUDED_DIRS` in `scripts/reports.py`, and state the rule in
-  `policy/control-of-documented-information.md`.
+  to `EXCLUDED_DIRS` in `scripts/reports.py`, which `scripts/review.py` uses, too.
+- **Policy:** `policy/control-of-documented-information.md` requires the keys of its section 3 for
+  every document and says in section 4 that documents contain no change log. State there that issues
+  are not documents in this sense: other keys, a History, no review and no approval. If a passage is
+  also in `setup/no-git-server.md`, change it there, too.
+- **Closed issues** stay in `issues/` and are not deleted, like the completed AI tasks.
 - **No confidential content:** the instructions say that confidential information and names of
   persons do not belong in an issue, because the Git history keeps them permanently.
-- **Documentation:** describe the issue tracker and its script in `AGENTS.md`, section "Operating the
-  AIMS", including the difference to the AI tasks: an issue is about the operation of the AIMS, an AI
-  task changes the AIMS. Add it to the structure of the AIMS in the policy, to the `README.md` of the
-  template and of a new AIMS (`setup/starter/README.md`), and record the decision in
-  `aims-development/doc/architecture.md` (topics 2 and 3).
-- **Checks:** a unit test that stays in every AIMS runs `check`, as for the registers.
+
+**Documentation**
+
+- `policy/context-of-the-organization.md`: add `issues/` to the table "Structure of the AIMS", the
+  only description of the structure (TASK-0035), without naming the script. Its section 2 "Issues"
+  means something else, the circumstances that influence the AIMS (chapter 4.1); say in the new row
+  that `issues/` contains problems and questions to be solved, so that the two are not confused.
+- `AGENTS.md`, section "Operating the AIMS": when and how the AI uses the script, the rules above, and
+  the difference to the AI tasks: an issue is about the operation of the AIMS, an AI task changes the
+  AIMS (its structure, skills, scripts and tooling).
+- `README.md` of the template (features, repository overview, scripts) and
+  `aims-development/doc/buildAndTest.md` (commands). `setup/starter/README.md` does not change,
+  because it refers to the policy.
+- Record the decision in `aims-development/doc/architecture.md` (topics 2 and 3).
+
+**Tests**
+
+- Unit tests of the script in `aims-development/tests/test_issues.py`; one of them runs `check` on the
+  issues of the repository, as for the registers. The file stays in every AIMS and passes there, too,
+  when the AIMS contains issues.
+- A test in `aims-development/tests/test_template_content.py` that the template contains no issue, and
+  `issues` in `SKELETON` of `aims-development/tests/test_aims_content.py`.
 
 Out of scope:
 
@@ -70,18 +136,25 @@ Out of scope:
       `issues/`; with invalid input it creates nothing and names the problem.
 - [ ] `list` shows all issues or only those with the given state; `status` changes the state and
       records it in the History, and refuses `waiting` and `aborted` without a reason.
-- [ ] `check` finds a duplicate ID, a name that does not match the ID, an invalid state, a missing
-      dependency and a missing section.
-- [ ] Unit tests cover all commands, including the errors above, and also pass on Windows.
-- [ ] Issues do not appear in `reports/reviews.md` (`python3 scripts/review.py due` does not list
-      them either).
-- [ ] `issues/` is empty in the AIMS template, and it exists and works in an AIMS that was set up from
-      the template (`aims-development/tests/test_setup_aims.py`).
-- [ ] The documents named above describe the issue tracker, and `AGENTS.md` explains the difference to
-      the AI tasks.
+- [ ] `check` finds a duplicate ID, an ID that differs between file name, front matter and heading, a
+      missing key, an invalid state, a missing dependency and a missing section.
+- [ ] `--help` explains all commands with an example.
+- [ ] Unit tests cover all commands, including the errors above and texts with umlauts; they pass on
+      Linux, macOS and Windows (GitHub Actions run after the push).
+- [ ] A test shows that an issue appears neither in `reports/reviews.md` nor in the output of
+      `python3 scripts/review.py due`.
+- [ ] The AIMS template contains no issue. In an AIMS that was set up from the template, a test creates
+      an issue and changes its state; afterwards `aims-development/scripts/check.sh` passes
+      (`aims-development/tests/test_setup_aims.py`).
+- [ ] The policy on documented information states the rule for issues without a contradiction to its
+      sections 3 and 4, with and without a Git server.
+- [ ] The structure in `policy/context-of-the-organization.md`, `AGENTS.md`, `README.md`,
+      `aims-development/doc/buildAndTest.md` and `aims-development/doc/architecture.md` describe the
+      issue tracker; `AGENTS.md` explains the difference to the AI tasks and the rule on confidential
+      content.
 - [ ] `iso42001-map.md` is updated accordingly: the status and the implementation links of every
       ISO/IEC 42001 requirement or Annex A control the change affects (at least 7.5, 10.1 and 10.2
-      are checked).
+      are checked; the issue tracker alone does not implement 10.2, see TASK-0049).
 - [ ] `aims-development/scripts/check.sh` passes.
 
 ## History
