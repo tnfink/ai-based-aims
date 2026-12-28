@@ -7,6 +7,7 @@ organization. The final setup task removes it.
 |-------------------|------------------------------------------------------------------------|
 | `scripts/`        | `init_aims.py` (initialization), `setup_aims.py` (steps of the setup), `check_state.py` (state check) |
 | `skills/`         | the setup skill `setup-aims`                                           |
+| `automatic-checks-task.md` | text of the AI task for automatic checks on a Git server other than GitHub |
 | `no-git-server.md` | texts for an AIMS without a Git server                                |
 | `starter/`        | documents a new AIMS starts with, at the paths of their targets        |
 | `tasks/`          | the setup tasks                                                        |

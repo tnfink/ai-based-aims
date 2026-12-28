@@ -220,7 +220,17 @@ class SetupAimsTest(TemplateCopyTest):
             for name in GIT_SERVER_FILES
         }
 
-    def complete_all_but_the_final_task(self, git_server=True, ai_systems=True):
+    def create_the_task_for_checks(self):
+        """Create the AI task as its setup task describes it and return its file."""
+        setup_task = next((self.aims / "setup/tasks").glob("*-documented-information.md"))
+        text = setup_task.read_text(encoding="utf-8")
+        command = re.search(r'^(\S+/tasks\.sh) new "(.+)" --body (\S+)$', text, re.M)
+        title = command[2].replace("<name of the Git server>", POLICY_ANSWERS["git_server"])
+        result = self.run_command("bash", command[1], "new", title, "--body", command[3])
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        return next((self.aims / DEV_DIR / "aitasks").glob("TASK-0001-*.md"))
+
+    def complete_all_but_the_final_task(self, git_server=True, ai_systems=True, checks_task=False):
         self.succeed("next")
         self.succeed("set", "organization_name", NAME)
         self.succeed("done", "SETUP-01")
@@ -229,6 +239,8 @@ class SetupAimsTest(TemplateCopyTest):
         self.succeed("done", "SETUP-02")
         self.commit("SETUP-02: Source of the ISO/IEC 42001 text")
         self.fill_in_the_policy(git_server)
+        if checks_task:
+            self.create_the_task_for_checks()
         self.succeed("done", "SETUP-03")
         self.commit("SETUP-03: Management of documented information")
         self.fill_in_the_context()
@@ -292,6 +304,33 @@ class SetupAimsTest(TemplateCopyTest):
             for state, result in zip(("in-setup", "operational"), checks, strict=True):
                 with self.subTest(state=state):
                     self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    @unittest.skipUnless(HAS_CHECK_TOOLS, "needs the tools of check.sh")
+    def test_offers_a_task_for_checks_on_another_git_server(self):
+        self.complete_all_but_the_final_task(ai_systems=False, checks_task=True)
+        self.succeed("finish")
+        self.commit("Finish the setup of the AIMS")
+        tasks = list((self.aims / DEV_DIR / "aitasks").glob("TASK-*.md"))
+        self.assertEqual(len(tasks), 1)
+        text = tasks[0].read_text(encoding="utf-8")
+        self.assertIn(f"# TASK-0001: Automatic checks on {POLICY_ANSWERS['git_server']}\n", text)
+        self.assertNotRegex(text, r"setup/|TO-BE-SET|<name")
+        paths = set(re.findall(r"`([\w.-]+/[\w./-]+\.\w+)`", text))
+        self.assertGreater(len(paths), 5)
+        for path in paths:
+            with self.subTest(path=path):
+                self.assertTrue((self.aims / path).is_file())
+
+        # The organization deletes the workflow for GitHub, as the task offers.
+        shutil.rmtree(self.aims / ".github")
+        file = self.aims / CONTEXT
+        lines = file.read_text(encoding="utf-8").splitlines(keepends=True)
+        left = [line for line in lines if not line.startswith("| `.github/workflows/` |")]
+        self.assertEqual(len(left), len(lines) - 1)
+        file.write_text("".join(left), encoding="utf-8", newline="\n")
+        self.commit("Delete the workflow for GitHub")
+        check = self.run_command("bash", "aims-development/scripts/check.sh")
+        self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
 
     def test_sets_up_an_aims_without_a_git_server(self):
         self.complete_all_but_the_final_task(git_server=False, ai_systems=False)

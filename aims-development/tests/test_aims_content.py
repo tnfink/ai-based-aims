@@ -126,7 +126,10 @@ class AimsContentTest(unittest.TestCase):
         _, body = read(REPO_DIR / CONTEXT)
         structure = body.split("\n### Structure of the AIMS\n", 1)[1]
         described = set(re.findall(r"^\| \[?`([^`]+)`", structure, re.M))
-        expected = {f"{name}/" for name in SKELETON} | {".github/workflows/", REQUIREMENTS_MAP}
+        expected = {f"{name}/" for name in SKELETON} | {REQUIREMENTS_MAP}
+        # An organization that does not use GitHub may delete the workflow and its row.
+        if any((REPO_DIR / ".github" / "workflows").glob("*")):
+            expected.add(".github/workflows/")
         # An organization may add its own directories.
         self.assertEqual(expected - described, set())
         self.assertIn("`aims-development/` does not belong to the AIMS itself", structure)

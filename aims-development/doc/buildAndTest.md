@@ -56,7 +56,9 @@ equal to the versions in `aims-development/doc/developerInfrastructure.md`. The 
 reads the repository.
 
 The workflow is part of every AIMS created from the template. An organization that does not
-use GitHub can delete `.github/workflows/checks.yml`.
+use GitHub can delete `.github/workflows/checks.yml`. On another Git server, e.g. GitLab, it sets up
+its own pipeline that runs `aims-development/scripts/check.sh`; the setup offers to create an AI task
+for this.
 
 ## Git hooks and generated reports
 

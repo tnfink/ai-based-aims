@@ -32,6 +32,11 @@ organization, like every other document.
    *Proposal:* 3 years
 4. How do people without access to the repository get the documents they need?
    *Proposal:* PDF export on request from the AI Officer
+5. Only if question 1 was answered with a Git server other than GitHub (e.g. GitLab), ask after the
+   other answers: shall an AI task be created to set up automatic checks on this server? They check
+   every change of the AIMS, so that errors are found before a change is merged. The AIMS already
+   contains these checks for GitHub. The task is carried out later, when the AIMS is operational.
+   *Proposal:* yes
 
 ## Steps
 
@@ -62,6 +67,14 @@ python3 setup/scripts/setup_aims.py set retention_period "<retention period>"
 python3 setup/scripts/setup_aims.py set document_copies "<way to get the documents>"
 ```
 
+If the user wants the AI task for the automatic checks, create it with the prepared text:
+
+```bash
+aims-development/scripts/tasks.sh new "Automatic checks on <name of the Git server>" --body setup/automatic-checks-task.md
+```
+
+Do not implement it now. It belongs to the commit of this setup task.
+
 ## Documents tailored
 
 - `policy/control-of-documented-information.md`: the overview table, the sections 2, 6 and 8, and
@@ -69,6 +82,8 @@ python3 setup/scripts/setup_aims.py set document_copies "<way to get the documen
 - Without a Git server, also the sections 4 and 7 of the policy, `AGENTS.md`, `README.md`,
   `aims-development/doc/architecture.md`, `aims-development/doc/context.md` and
   `aims-development/doc/qualityobjectives.md`
+- If the user wants automatic checks on another Git server, a new AI task in
+  `aims-development/aitasks/`
 
 ## Completion check
 
@@ -76,5 +91,6 @@ python3 setup/scripts/setup_aims.py set document_copies "<way to get the documen
 - Show the user the overview table of the policy and ask whether the other rules in it, e.g.
   how changes are made and approved, fit the organization. Collect requested changes of
   the rules and make them, in the text and in the table, before the confirmation.
+- If an AI task was created, `aims-development/scripts/tasks.sh check` passes. Tell the user its ID.
 - Without a Git server, explain how an approval is recorded: the message of the merge commit names
   the approver, their role and the date, and stays in the Git history permanently.

@@ -72,7 +72,8 @@ added the states' checks and the initialization script, TASK-0032 the setup.
   `setup/scripts/` (the initialization script `init_aims.py`, the script of the setup
   `setup_aims.py` and the state check `check_state.py`) and `setup/starter/` (the starter
   versions of the documents above and of `README.md`, with the paths of their targets); and
-  the file `setup/no-git-server.md` (see "AIMS without a Git server" below).
+  the files `setup/no-git-server.md` (see "AIMS without a Git server" below) and
+  `setup/automatic-checks-task.md` (topic 10).
   `setup/README.md` describes all of it. The final setup task removes `setup/` as a whole.
 - **Setup tasks:** the setup steps are setup tasks, separated from the development tasks:
   files `setup/tasks/SETUP-<NN>-<slug>.md` with their own IDs (`SETUP-01`, ...), so they
@@ -687,6 +688,12 @@ These tools are only needed for the development of aica-ai-ms, not by the organi
   the scripts need, but Ubuntu 24.04 LTS and Debian 13 come with older versions than 3.14. Accepted
   disadvantage: problems that occur only with a newer Python are no longer found by the CI, only by
   developers who use a newer version on their computer.
+- **Checks on other Git servers (TASK-0057, user decision, 2026-12-28):** the template contains no
+  pipeline for GitLab or another Git server, because it would have to be maintained and tested on a
+  server that the template does not use. Instead, the setup task for documented information offers
+  to create an AI task (`setup/automatic-checks-task.md`), with which the organization sets up its own pipeline when the
+  AIMS is operational and tests it on its own server. The setup does not delete the GitHub workflow;
+  the AI task asks about it. Discussed: a GitLab pipeline in every AIMS.
 - **Line endings (TASK-0013, user decision):** `.gitattributes`, also an AIMS file, forces LF
   for all text files, because Bash scripts and Git hooks do not run with the CRLF line
   endings Git for Windows usually checks out.

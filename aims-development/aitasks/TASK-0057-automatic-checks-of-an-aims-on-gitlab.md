@@ -4,7 +4,7 @@
 |-------------------|---------------------------------------------------------------|
 | **ID**            | TASK-0057 |
 | **Short description** | Setup offers a task for automatic checks on the Git server |
-| **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
+| **Status**        | done <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
 | **Dependencies**  | none |
 
@@ -55,18 +55,18 @@ sets up its own pipeline later and tests it on its own server (decided by the us
 
 ## Acceptance criteria
 
-- [ ] `SETUP-03` contains the offer with its condition, and the steps to create the task.
-- [ ] A test in `aims-development/tests/test_setup_aims.py` creates the task from the text in `setup/`
+- [x] `SETUP-03` contains the offer with its condition, and the steps to create the task.
+- [x] A test in `aims-development/tests/test_setup_aims.py` creates the task from the text in `setup/`
       in a temporary copy: it is well-formed (`tasks.sh check`), contains no placeholder, and still
       exists after the end of the setup, where `aims-development/scripts/check.sh` passes.
-- [ ] A setup without the task still works, with and without a Git server.
-- [ ] `SETUP-07` tells the user about open AI tasks.
-- [ ] The tests that stay in every AIMS pass in a copy without `.github/workflows/checks.yml` and its
+- [x] A setup without the task still works, with and without a Git server.
+- [x] `SETUP-07` tells the user about open AI tasks.
+- [x] The tests that stay in every AIMS pass in a copy without `.github/workflows/checks.yml` and its
       row in the structure table.
-- [ ] `aims-development/doc/architecture.md` contains the decision and its reason.
-- [ ] The rows of `iso42001-map.md` affected by the change are updated, if their status or links
+- [x] `aims-development/doc/architecture.md` contains the decision and its reason.
+- [x] The rows of `iso42001-map.md` affected by the change are updated, if their status or links
       change.
-- [ ] `aims-development/scripts/check.sh` passes.
+- [x] `aims-development/scripts/check.sh` passes.
 
 ## History
 
@@ -75,3 +75,5 @@ sets up its own pipeline later and tests it on its own server (decided by the us
 | Timestamp                | Status | Comment       |
 |--------------------------|--------|---------------|
 | 2026-12-28T12:32+0100 | open   | Task created  |
+| 2026-12-28T15:30+0100 | in-work | Implementation started |
+| 2026-12-28T15:33+0100 | done | All acceptance criteria and the Definition of Done are fulfilled |

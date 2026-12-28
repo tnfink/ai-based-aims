@@ -32,6 +32,7 @@ DOC_DIR = "aims-development/doc"
 # The files that must exist in setup/ until the end of the setup, besides the setup tasks.
 SETUP_FILES = (
     "setup/README.md",
+    "setup/automatic-checks-task.md",
     "setup/no-git-server.md",
     "setup/scripts/check_state.py",
     "setup/scripts/init_aims.py",
