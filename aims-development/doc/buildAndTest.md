@@ -91,6 +91,16 @@ python3 scripts/review.py due                  # list the documents due for revi
 python3 scripts/review.py done <file>          # record a review (skill review-documents)
 ```
 
+The issues of the AIMS in `issues/` are managed by a fourth script; the unit tests check them, too:
+
+```bash
+python3 scripts/issues.py --help                         # all commands with an example
+python3 scripts/issues.py new "<title>" --body <file>    # create an issue
+python3 scripts/issues.py list open                      # list the open issues
+python3 scripts/issues.py status <ID> done               # change the state
+python3 scripts/issues.py check                          # check all issues
+```
+
 The hook needs Python 3.12 or later as `python3`, `python` or `py`. The reports are built from
 the working tree: commit changed documents together.
 

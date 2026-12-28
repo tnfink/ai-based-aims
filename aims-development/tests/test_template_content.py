@@ -64,6 +64,9 @@ class TemplateContentTest(unittest.TestCase):
         self.assertIn("| No AI system is registered. |", overview)
         self.assertNotIn("AIS-", overview)
 
+    def test_contains_no_issue(self):
+        self.assertEqual([p.name for p in (REPO_DIR / "issues").iterdir()], [".gitkeep"])
+
     def test_all_setup_tasks_are_open(self):
         tasks = check_state.setup_tasks(REPO_DIR)
         self.assertGreaterEqual(len(tasks), 3)

@@ -36,7 +36,7 @@ moved the AIMS content to the main directory and removed the generator; TASK-003
 added the states' checks and the initialization script, TASK-0032 the setup.
 
 - **AIMS content in the main directory:** the AIMS content is in the main directory of the
-  repository (`policy/`, `processes/`, `registers/`, `templates/`, `reports/`,
+  repository (`policy/`, `processes/`, `registers/`, `issues/`, `templates/`, `reports/`,
   `iso42001-map.md`, the AIMS scripts in `scripts/` and the AIMS skills in `skills/`, see
   topic 2): the processes and registers are part of the AIMS. The setup tailors them in place; nothing is copied into
   the AIMS. The files of the former `aims-template/` moved there (TASK-0030); where they
@@ -247,11 +247,13 @@ processes/<process>/      one directory per AIMS process (e.g. ai-risk-assessmen
 registers/                cross-cutting registers: AI system inventory, risks, objectives,
                           competences, external systems (URLs, MCP servers); e.g.
                           ai-systems/ with one file per AI system
+issues/                   issue tracker, one file per issue (topic 3)
 templates/                all templates of the AIMS, in the same structure as the AIMS, e.g.
                           registers/ai-system.md
 skills/                   AIMS skills
 scripts/                  scripts for consistent access to the AIMS (e.g. the report runner
-                          reports.py, topic 12, registers.py for the register entries, topic 3,
+                          reports.py, topic 12, registers.py for the register entries and
+                          issues.py for the issues, topic 3,
                           and the front matter reader frontmatter.py, topic 5)
 reports/                  generated reports, e.g. reviews.md (topic 12); never edited by hand
 .githooks/                Git hooks of the AIMS: the pre-commit hook updates the reports
@@ -412,6 +414,20 @@ new document.
     values; familiar to auditors, but harder to choose from, and an AI system can be in several
     of them at once. The key is called `life_cycle_state` (user), so that it is not confused
     with `status`, the status of the document.
+- **Issue tracker** (TASK-0058, user decision, 2026-12-28): a very simple issue tracker for the
+  operation of the AIMS in `issues/`, very similar to the AI tasks, but separated from them in its own
+  directory with its own script, because the AI tasks change the AIMS and do not belong to it.
+  - *Format:* one file `ISSUE-<NNNN>-<slug>.md` per issue with the same states as an AI task and a
+    History. The meta information is in the front matter, so that the AIMS scripts can read it. The
+    key is `state`, because `status` is the status of a document.
+  - *Script:* `scripts/issues.py` with the commands of `aims-development/scripts/tasks.sh` (`list`,
+    `new`, `status`, `check`), in Python as all AIMS scripts (topic 5). It has no lock against
+    simultaneous calls of `new`: two branches can create the same ID anyway, and `check`, which a unit
+    test runs in every AIMS, finds it.
+  - *Not a document:* an issue is a work item without review and approval; `issues/` is in
+    `EXCLUDED_DIRS` (topic 12). The policy "Control of documented information" states the exception.
+  - No skill and no report for now, to keep it simple. TASK-0041 and TASK-0049 decide whether
+    mitigation activities and corrective actions are tracked as issues.
 - ISO/IEC 42001 is referenced only by chapter or control number (e.g. `6.1.2`, `A.5.2`), never
   by its text (see `aims-development/doc/context.md`).
 
@@ -726,7 +742,8 @@ need a review, sorted by `next_review`, withdrawn documents left out) and
 
 - **Report runner:** one entry script, `scripts/reports.py`, creates all reports. It keeps a
   list of reports (output file, input files, build function) and a list of excluded directories
-  without AIMS documents: `reports/`, so a report never depends on itself, the development files
+  without AIMS documents: `reports/`, so a report never depends on itself, the issues in
+  `issues/`, the development files
   in `aims-development/`, the setup files in `setup/` and the templates in `templates/`. Every run
   builds all reports but writes a file only if its content changed; `--check` writes nothing
   and fails if a report is outdated.

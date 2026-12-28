@@ -73,6 +73,7 @@ AI_SYSTEMS = {
         *("--organization-roles", "AI producer, AI provider", "--responsible", "Head of IT"),
     ),
 }
+ISSUE = "## Description\n\nText\n\n## Acceptance criteria\n\n- [ ] Done.\n"
 FURTHER_ROLE = '| <a id="data-steward"></a>Data Steward | Checks the data. | Head of IT |'
 SOURCE_SECTION = "\n### ISO/IEC 42001 source\n"
 
@@ -189,6 +190,20 @@ class SetupAimsTest(TemplateCopyTest):
         due = self.run_command(sys.executable, "scripts/review.py", "due")
         self.assertEqual(due.stdout, "No document is due for review.\n")
 
+    def record_an_issue(self):
+        file = self.aims.with_name("issue.md")
+        file.write_text(ISSUE, encoding="utf-8")
+        for args in (
+            ("new", "Prüfung der Einträge", "--body", str(file)),
+            ("status", "ISSUE-0001", "waiting", "Waiting for the supplier"),
+            ("check",),
+        ):
+            result = self.run_command(sys.executable, "scripts/issues.py", *args)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        listed = self.run_command(sys.executable, "scripts/issues.py", "list", "waiting").stdout
+        self.assertIn("Prüfung der Einträge", listed)
+        self.commit("Record an issue")
+
     def fill_in_the_policy(self, git_server=True):
         answers = POLICY_ANSWERS
         if not git_server:
@@ -255,6 +270,7 @@ class SetupAimsTest(TemplateCopyTest):
         self.assertEqual(self.git("rev-list", "--count", "HEAD"), "8")
         self.check_ai_systems(AI_SYSTEMS)
         self.approve_all_documents()
+        self.record_an_issue()
 
         for path in self.aims.rglob("*.md"):
             with self.subTest(file=path.relative_to(self.aims).as_posix()):

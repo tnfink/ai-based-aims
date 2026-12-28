@@ -24,6 +24,7 @@ SKELETON = [
     "policy",
     "processes",
     "registers",
+    "issues",
     "templates",
     "skills",
     "scripts",
@@ -145,7 +146,7 @@ class AimsContentTest(unittest.TestCase):
         self.assertEqual(data["id"], "REP-0001")
         self.assertIn(f"](../{POLICY})", body)
         for report in sorted((REPO_DIR / "reports").glob("*.md")):
-            for directory in ("aims-development/", "setup/", "templates/"):
+            for directory in ("aims-development/", "issues/", "setup/", "templates/"):
                 with self.subTest(report=report.name, directory=directory):
                     self.assertNotIn(f"](../{directory}", report.read_text(encoding="utf-8"))
         # S603: the test runs the report runner with fixed arguments.

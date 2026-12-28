@@ -102,6 +102,7 @@ used by several processes, e.g. policies and registers, have directories of thei
 | [`policy/`](../policy/) | Policies that apply to the whole AIMS: this document, [Control of documented information](control-of-documented-information.md) and the [role catalog](roles.md) |
 | [`processes/`](../processes/) | One subdirectory per AIMS process with its description and its records |
 | [`registers/`](../registers/) | Registers: lists that the organization keeps up to date, one subdirectory per register and one file per entry, e.g. the [AI systems](../registers/ai-systems/) |
+| [`issues/`](../issues/) | Issue tracker: problems, questions and requests from the operation of the AIMS that have to be solved, one file per issue with its state; not the external and internal issues of section 2 |
 | [`templates/`](../templates/) | Templates for new documents and register entries, in the same structure as the AIMS |
 | [`reports/`](../reports/) | Overviews that a script generates from the documents, e.g. the [documents due for review](../reports/reviews.md) and the [AI systems](../reports/ai-systems.md) |
 | [`iso42001-map.md`](../iso42001-map.md) | Requirements map: the status of every requirement of ISO/IEC 42001 and the parts of the AIMS that implement it |

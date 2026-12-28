@@ -42,6 +42,14 @@ requirement. The organization decides how much documentation it needs, depending
 the complexity of its processes and the competence of its people; it keeps the AIMS as small
 as possible.
 
+The issues in the directory [`issues/`](../issues/) are work items, e.g. problems and questions to be
+solved, and not documents in the sense of this policy. They are Markdown files in Git, too, but the
+rules of the sections 3 to 5 do not apply to them: their front matter has other keys, each of them
+contains a history of its states, and they need neither a review nor an approval. Changes are
+committed directly to the main branch. Solved issues stay in the directory as evidence. Issues
+contain no confidential information and no names of persons, because the Git history keeps them
+permanently.
+
 ## 2. Documents are Markdown files in Git
 
 - Every AIMS document is a Markdown file (UTF-8 text) in the Git repository of the AIMS. Plain

@@ -4,7 +4,7 @@
 |-------------------|---------------------------------------------------------------|
 | **ID**            | TASK-0058 |
 | **Short description** | Simple issue tracker in the AIMS |
-| **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
+| **Status**        | waiting <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
 | **Dependencies**  | none |
 
@@ -132,30 +132,30 @@ Out of scope:
 
 ## Acceptance criteria
 
-- [ ] `python3 scripts/issues.py new` creates a complete, well-formed issue with the next free ID in
+- [x] `python3 scripts/issues.py new` creates a complete, well-formed issue with the next free ID in
       `issues/`; with invalid input it creates nothing and names the problem.
-- [ ] `list` shows all issues or only those with the given state; `status` changes the state and
+- [x] `list` shows all issues or only those with the given state; `status` changes the state and
       records it in the History, and refuses `waiting` and `aborted` without a reason.
-- [ ] `check` finds a duplicate ID, an ID that differs between file name, front matter and heading, a
+- [x] `check` finds a duplicate ID, an ID that differs between file name, front matter and heading, a
       missing key, an invalid state, a missing dependency and a missing section.
-- [ ] `--help` explains all commands with an example.
+- [x] `--help` explains all commands with an example.
 - [ ] Unit tests cover all commands, including the errors above and texts with umlauts; they pass on
       Linux, macOS and Windows (GitHub Actions run after the push).
-- [ ] A test shows that an issue appears neither in `reports/reviews.md` nor in the output of
+- [x] A test shows that an issue appears neither in `reports/reviews.md` nor in the output of
       `python3 scripts/review.py due`.
-- [ ] The AIMS template contains no issue. In an AIMS that was set up from the template, a test creates
+- [x] The AIMS template contains no issue. In an AIMS that was set up from the template, a test creates
       an issue and changes its state; afterwards `aims-development/scripts/check.sh` passes
       (`aims-development/tests/test_setup_aims.py`).
-- [ ] The policy on documented information states the rule for issues without a contradiction to its
+- [x] The policy on documented information states the rule for issues without a contradiction to its
       sections 3 and 4, with and without a Git server.
-- [ ] The structure in `policy/context-of-the-organization.md`, `AGENTS.md`, `README.md`,
+- [x] The structure in `policy/context-of-the-organization.md`, `AGENTS.md`, `README.md`,
       `aims-development/doc/buildAndTest.md` and `aims-development/doc/architecture.md` describe the
       issue tracker; `AGENTS.md` explains the difference to the AI tasks and the rule on confidential
       content.
-- [ ] `iso42001-map.md` is updated accordingly: the status and the implementation links of every
+- [x] `iso42001-map.md` is updated accordingly: the status and the implementation links of every
       ISO/IEC 42001 requirement or Annex A control the change affects (at least 7.5, 10.1 and 10.2
       are checked; the issue tracker alone does not implement 10.2, see TASK-0049).
-- [ ] `aims-development/scripts/check.sh` passes.
+- [x] `aims-development/scripts/check.sh` passes.
 
 ## History
 
@@ -164,3 +164,5 @@ Out of scope:
 | Timestamp                | Status | Comment       |
 |--------------------------|--------|---------------|
 | 2026-12-28T12:37+0100 | open   | Task created  |
+| 2026-12-28T14:14+0100 | in-work | Implementation started |
+| 2026-12-28T14:17+0100 | waiting | Waiting for the GitHub Actions run on Linux, macOS and Windows after the push |

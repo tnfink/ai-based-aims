@@ -29,6 +29,8 @@ documents in Git and an AI coding assistant (AICA).
 - **Conformity tracking:** the AIMS tracks its level of conformity with ISO/IEC 42001.
 - **Register of AI systems:** an AI skill records the AI systems of the organization with their
   purpose, life cycle state and responsible function, and an overview is generated.
+- **Issue tracker:** problems, questions and requests from the operation of the AIMS are recorded
+  as files with a state, also without another ticket system.
 - **Generated reports:** the AIMS creates reports from the meta information of its documents
   with every commit, e.g. the list of the documents due for review.
 - **Optional ISO/IEC 42001 source:** the text of the standard is not included, but a
@@ -116,6 +118,7 @@ aims-development/scripts/tasks.sh help          # all commands
 | `scripts/`   | AIMS scripts                                                            |
 | `skills/`    | Skills for the AI (`.claude/skills` links here for Claude Code)         |
 | `policy/`, `processes/`, `registers/` | AIMS documents: policies, one directory per AIMS process, registers |
+| `issues/`    | Issue tracker of the AIMS, one file per issue                           |
 | `templates/` | Templates of the AIMS documents, e.g. of the entries of the registers    |
 | `reports/`   | Reports generated from the AIMS documents with every commit             |
 | `iso42001-map.md` | ISO/IEC 42001 requirements map of the AIMS                         |
@@ -152,6 +155,6 @@ Scripts:
 - `aims-development/scripts/check-consistency.sh`: consistency checks of scripts, tasks, skills
   and links
 - `aims-development/scripts/check.sh`: runs all tests and checks with a single command
-- `scripts/reports.py`, `scripts/registers.py`, `scripts/review.py`, `scripts/frontmatter.py`: the
-  AIMS scripts; they create the reports, create and check the entries of the registers, record
-  reviews with the date of the next one, and read the front matter of the AIMS documents
+- `scripts/reports.py`, `scripts/registers.py`, `scripts/review.py`, `scripts/issues.py`,
+  `scripts/frontmatter.py`: the AIMS scripts; they create the reports, create and check the entries
+  of the registers, record reviews with the date of the next one, manage the issues, and read the front matter of the AIMS documents

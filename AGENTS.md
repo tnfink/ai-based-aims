@@ -90,6 +90,27 @@ belongs, e.g. before you add a document. The policies are in `policy/`, the regi
 - Change the AIMS through its scripts in `scripts/` wherever a script exists.
 - Update the requirements map [`iso42001-map.md`](iso42001-map.md) with every change of the AIMS.
 
+### Issues
+
+- `issues/` is the issue tracker of the AIMS: one file per problem, question or request that comes up
+  during its operation and has to be solved, e.g. a contradiction found in a review. If you find such
+  a problem and it is not solved right away, propose an issue to the user.
+- An issue is about the operation of the AIMS. A change of the AIMS itself (its structure, skills,
+  scripts and tooling) is a development task in `aims-development/aitasks/`. The issues in section 2
+  of the policy [Context of the organization](policy/context-of-the-organization.md) are something
+  else: circumstances that influence the AIMS.
+- Always use the script; `python3 scripts/issues.py --help` explains it with an example. `new`
+  creates a complete issue, `list [STATE]` shows the issues, `status ID STATE [COMMENT]` changes the
+  state (`open`, `in-work`, `waiting`, `done`, `aborted`; `waiting` and `aborted` need a
+  reason) and `check` checks all issues. Edit only the sections "Description" and "Acceptance
+  criteria" and the keys `responsible`, `link` and `dependencies` by hand.
+- Set an issue to `done` only when its acceptance criteria are fulfilled and ticked. Solved issues
+  are not deleted.
+- Never write confidential information or names of persons into an issue; `responsible` is a
+  function or role. The Git history keeps everything permanently.
+- Issues are not documents: they need no review and no approval. Commit them directly to the main
+  branch.
+
 ### Generated reports
 
 - `scripts/reports.py` creates all reports in `reports/` from the front matter of the
