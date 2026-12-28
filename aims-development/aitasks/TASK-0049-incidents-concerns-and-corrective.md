@@ -23,6 +23,10 @@ removed, so that the same problem does not happen again.
   happened, immediate reaction, cause, whether it can occur elsewhere, corrective action,
   responsible role, due date and check of the effect. Decide with the user whether these
   actions and the mitigation activities of TASK-0041 have the same form.
+  *Example from the second trial setup (TASK-0054):* the entry of an AI system that sorts job
+  applications says that applicants are not told about the use of AI, but the context document lists
+  transparency for applicants as addressed by the AIMS. Such a problem, found e.g. in a review or
+  when an entry is changed, must be recorded and tracked until it is solved.
 - **Information for users:** what users of an AI system must know, e.g. purpose, limits, that they
   interact with an AI, and where to get help.
 - **Informing others:** when, how and by whom users, authorities and other interested parties are
