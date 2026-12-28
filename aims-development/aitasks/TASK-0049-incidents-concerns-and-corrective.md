@@ -6,7 +6,7 @@
 | **Short description** | Incidents, concerns and corrective actions |
 | **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
-| **Dependencies**  | TASK-0025, TASK-0042 |
+| **Dependencies**  | TASK-0025, TASK-0042, TASK-0058 |
 
 ## Motivation
 
@@ -22,7 +22,8 @@ removed, so that the same problem does not happen again.
 - **Nonconformities and corrective actions:** a process and records for every deviation: what
   happened, immediate reaction, cause, whether it can occur elsewhere, corrective action,
   responsible role, due date and check of the effect. Decide with the user whether these
-  actions and the mitigation activities of TASK-0041 have the same form.
+  actions and the mitigation activities of TASK-0041 have the same form, and whether they are
+  tracked with the issue tracker of TASK-0058.
   *Example from the second trial setup (TASK-0054):* the entry of an AI system that sorts job
   applications says that applicants are not told about the use of AI, but the context document lists
   transparency for applicants as addressed by the AIMS. Such a problem, found e.g. in a review or
