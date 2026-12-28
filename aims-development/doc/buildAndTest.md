@@ -84,6 +84,7 @@ check them, too:
 
 ```bash
 python3 scripts/registers.py new ai-system --help    # create an entry (skill add-ai-system)
+python3 scripts/registers.py new exception --help    # create an exception (skill add-exception)
 python3 scripts/registers.py check                   # check all entries
 ```
 

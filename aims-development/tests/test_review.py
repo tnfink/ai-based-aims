@@ -113,6 +113,39 @@ class ReviewTest(unittest.TestCase):
             with self.subTest(message=message, argv=argv[1:]):
                 self.assertRefused(message, *argv)
 
+    def test_the_next_review_of_an_exception_is_at_the_latest_its_end(self):
+        for name, end, expected in (
+            ("short", "2027-02-10", "2027-02-10"),
+            ("long", "2027-12-31", "2027-02-28"),
+            ("today", "2027-01-31", "2027-01-31"),
+        ):
+            with self.subTest(exception=name):
+                path = self.add(f"registers/exceptions/{name}.md", more=f"end: {end}\n")
+                code, out, err = self.run_script("done", path, self.active)
+                self.assertEqual((code, err), (0, ""))
+                self.assertIn(f"exceptions/{name}.md: next review: {expected}\n", out)
+                self.assertIn("policy/active.md: next review: 2027-02-28\n", out)
+                self.assertEqual(read(path)[0]["next_review"], expected)
+
+    def test_refuses_the_review_of_an_exception_that_has_ended(self):
+        ended = self.add("registers/exceptions/ended.md", more="end: 2027-01-30\n")
+        self.assertRefused("has ended on 2027-01-30", self.active, ended)
+        self.assertRefused("has ended on 2027-01-30", ended, "--date", "2027-01-20")
+        invalid = self.add("registers/exceptions/invalid.md", more="end: soon\n")
+        self.assertRefused("not a valid date", invalid)
+
+    def test_an_exception_is_due_on_its_end_until_it_is_withdrawn(self):
+        name = "registers/exceptions/ends.md"
+        for end, status, due in (
+            ("2027-02-01", "active", False),
+            ("2027-01-31", "active", True),
+            ("2027-01-30", "active", True),
+            ("2027-01-30", "withdrawn", False),
+        ):
+            with self.subTest(end=end, status=status):
+                self.add(name, status=status, next_review=end, more=f"end: {end}\n")
+                self.assertEqual(name in self.run_script("due")[1], due)
+
     def test_needs_a_review_interval(self):
         for value in ("", "0", "every 6 months", "[6]"):
             with self.subTest(value=value):

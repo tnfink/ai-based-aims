@@ -10,7 +10,9 @@ Usage (from any directory of the AIMS repository):
 
 "done" sets `status: active`, `reviewed` and `next_review`. The next review is calculated from the
 review interval, the key `review_interval_months` in the front matter of the policy
-policy/control-of-documented-information.md. If one file or date is invalid, nothing is changed.
+policy/control-of-documented-information.md. A document with the key `end`, e.g. an exception,
+applies only until this date: its next review is at the latest on it, and after it, no review is
+recorded. If one file or date is invalid, nothing is changed.
 
 The script does not approve anything: a document with `approval: yes` still needs the approval of
 a person (section 5 of the policy; skill review-documents).
@@ -107,8 +109,8 @@ def reviewed_text(path: Path, name: str, values: dict[str, str]) -> str:
 
 def record_review(
     aims_dir: Path, files: list[Path], reviewed: date, today: date, next_review: date | None = None
-) -> date:
-    """Record the review of FILES on the date REVIEWED and return the date of the next review."""
+) -> dict[str, date]:
+    """Record the review of FILES on the date REVIEWED and return the next review of each."""
     if reviewed > today:
         raise ReviewError(f"the date of the review is in the future: {reviewed}")
     latest = add_months(reviewed, review_interval(aims_dir))
@@ -119,12 +121,8 @@ def record_review(
             f"(review interval of the policy): {next_review}"
         )
     known = {(aims_dir / document.path).resolve(): document for document in documents(aims_dir)}
-    values = {
-        "status": REVIEWED_STATUS,
-        "reviewed": reviewed.isoformat(),
-        "next_review": next_review.isoformat(),
-    }
     changed = {}
+    result = {}
     for file in files:
         document = known.get(file.resolve())
         if document is None:
@@ -136,11 +134,20 @@ def record_review(
             )
         if (last := str(document.meta.get("reviewed", ""))) and to_date(last) > reviewed:
             raise ReviewError(f"{document.path}: the last review was later, on {last}")
+        end = to_date(str(document.meta["end"])) if "end" in document.meta else None
+        if end and end < today:
+            raise ReviewError(f"{document.path}: has ended on {end}; it is not reviewed any more")
+        result[document.path] = min(next_review, end) if end else next_review
+        values = {
+            "status": REVIEWED_STATUS,
+            "reviewed": reviewed.isoformat(),
+            "next_review": result[document.path].isoformat(),
+        }
         path = aims_dir / document.path
         changed[path] = reviewed_text(path, document.path, values)
     for path, text in changed.items():
         path.write_text(text, encoding="utf-8", newline="\n")
-    return next_review
+    return result
 
 
 def parser() -> argparse.ArgumentParser:
@@ -173,11 +180,13 @@ def main(
             return 0
         reviewed = to_date(args.date) if args.date else today
         chosen = to_date(args.next_review) if args.next_review else None
-        next_review = record_review(aims_dir, args.files, reviewed, today, chosen)
+        recorded = record_review(aims_dir, args.files, reviewed, today, chosen)
     except (ReviewError, ReportError, FrontMatterError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
-    print(f"Recorded the review of {len(args.files)} document(s); next review: {next_review}")
+    print(f"Recorded the review of {len(recorded)} document(s):")
+    for path, next_review in recorded.items():
+        print(f"{path}: next review: {next_review}")
     return 0
 
 

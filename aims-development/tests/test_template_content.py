@@ -70,6 +70,12 @@ class TemplateContentTest(unittest.TestCase):
         self.assertIn("| No AI system is registered. |", overview)
         self.assertNotIn("AIS-", overview)
 
+    def test_the_register_of_exceptions_is_empty(self):
+        directory = REPO_DIR / "registers" / "exceptions"
+        self.assertEqual([path.name for path in directory.iterdir()], [".gitkeep"])
+        overview = (REPO_DIR / "reports" / "exceptions.md").read_text(encoding="utf-8")
+        self.assertIn("| No exception is registered. |", overview)
+
     def test_contains_no_issue(self):
         self.assertEqual([p.name for p in (REPO_DIR / "issues").iterdir()], [".gitkeep"])
 

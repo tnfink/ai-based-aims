@@ -209,6 +209,30 @@ def build_ai_systems(report: Report, documents: list[Document]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def build_exceptions(report: Report, documents: list[Document]) -> str:
+    """Build the overview of all exceptions, also the withdrawn ones, the latest end first."""
+    lines = [
+        *header("REP-0003", report.title, "A.2.2"),
+        "All exceptions from the AI policy and the other rules of the AIMS, from the register",
+        "`registers/exceptions/`, the latest end first. An exception applies from its start to its",
+        "end, both days included, and only if its status is `active`. After its end, it is set to",
+        "`withdrawn` and stays here as evidence. Compare the dates with today's date to see which",
+        "exceptions apply.",
+        "",
+        "| ID | Exception | Rule | Applies to | AI systems | Start | End | Responsible | Status |",
+        "|----|-----------|------|------------|------------|-------|-----|-------------|--------|",
+    ]
+    keys = ("title", "rule", "applies_to", "ai_systems", "start", "end", "responsible", "status")
+    # The sorting is stable: exceptions with the same end stay sorted by path.
+    for document in sorted(documents, key=lambda d: cell(d.meta.get("end")), reverse=True):
+        cells = [f"[{cell(document.meta.get('id'))}]({target(report.output, document)})"]
+        cells += [cell(document.meta.get(key)) for key in keys]
+        lines.append(f"| {' | '.join(cells)} |")
+    if not documents:
+        lines.append("| | No exception is registered. | | | | | | | |")
+    return "\n".join(lines) + "\n"
+
+
 REPORTS = [
     Report(
         output="reports/reviews.md",
@@ -223,6 +247,13 @@ REPORTS = [
         description="All AI systems of the register with their purpose and life cycle state.",
         inputs="registers/ai-systems/*.md",
         build=build_ai_systems,
+    ),
+    Report(
+        output="reports/exceptions.md",
+        title="Exceptions",
+        description="All exceptions from the rules of the AIMS, also the withdrawn ones.",
+        inputs="registers/exceptions/*.md",
+        build=build_exceptions,
     ),
 ]
 

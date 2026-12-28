@@ -8,6 +8,7 @@ import io
 import shutil
 import tempfile
 import unittest
+from datetime import date
 from pathlib import Path
 
 import registers
@@ -23,9 +24,25 @@ ANSWERS = {
     "life_cycle_state": "operation",
     "responsible": "Head of Sales",
 }
+EXCEPTIONS = "registers/exceptions"
+TODAY = date(2027, 1, 31)
+EXCEPTION = {
+    "title": "Test of a new tool",
+    "rule": "POL-0004, section Principles",
+    "applies_to": "Sales | Support",
+    "ai_systems": "AIS-0001",
+    "start": "2027-01-31",
+    "end": "2027-04-30",
+    "responsible": "Head of Sales",
+    "approvers": "AI Officer",
+}
 
 
-class RegistersTest(unittest.TestCase):
+class RegisterTestCase(unittest.TestCase):
+    TYPE = "ai-system"
+    ANSWERS = ANSWERS
+    DIRECTORY = DIRECTORY
+
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -35,15 +52,16 @@ class RegistersTest(unittest.TestCase):
     def run_script(self, script, *argv):
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            code = script.main(list(argv), aims_dir=self.aims)
+            options = {"today": TODAY} if script is registers else {}
+            code = script.main(list(argv), aims_dir=self.aims, **options)
         return code, out.getvalue(), err.getvalue()
 
     def new(self, **changes):
         options = []
-        for key, value in (ANSWERS | changes).items():
+        for key, value in (self.ANSWERS | changes).items():
             if value is not None:
                 options += [f"--{key.replace('_', '-')}", value]
-        return self.run_script(registers, "new", "ai-system", *options)
+        return self.run_script(registers, "new", self.TYPE, *options)
 
     def create(self, **changes):
         code, out, err = self.new(**changes)
@@ -56,8 +74,10 @@ class RegistersTest(unittest.TestCase):
         path.write_text(text.replace(old, new), encoding="utf-8")
 
     def entries(self):
-        return sorted(path.name for path in (self.aims / DIRECTORY).glob("*"))
+        return sorted(path.name for path in (self.aims / self.DIRECTORY).glob("*"))
 
+
+class RegistersTest(RegisterTestCase):
     def test_creates_an_entry_from_the_template(self):
         path = self.create()
         self.assertEqual(path, self.aims / DIRECTORY / "AIS-0001.md")
@@ -164,6 +184,127 @@ class RegistersTest(unittest.TestCase):
         self.assertEqual(self.run_script(reports)[0], 0)
         _, body = read(self.aims / "reports/ai-systems.md")
         self.assertIn("| No AI system is registered. |", body)
+
+
+class ExceptionsTest(RegisterTestCase):
+    TYPE = "exception"
+    ANSWERS = EXCEPTION
+    DIRECTORY = EXCEPTIONS
+
+    def setUp(self):
+        super().setUp()
+        options = [o for k, v in ANSWERS.items() for o in (f"--{k.replace('_', '-')}", v)]
+        code, _, err = self.run_script(registers, "new", "ai-system", *options)
+        self.assertEqual((code, err), (0, ""))
+
+    def test_creates_an_exception(self):
+        path = self.create()
+        self.assertEqual(path, self.aims / EXCEPTIONS / "EXC-0001.md")
+        data, body = read(path)
+        self.assertEqual(
+            data,
+            EXCEPTION
+            | {
+                "id": "EXC-0001",
+                "type": "exception",
+                "iso": ["A.2.2"],
+                "owner": "AI Officer",
+                "status": "draft",
+                "approval": "yes",
+                "approvers": ["AI Officer"],
+                "ai_systems": ["AIS-0001"],
+                "reviewed": "",
+                "next_review": "",
+            },
+        )
+        self.assertNotIn("<!--", body)
+        self.assertIn("\n## Reason\n", body)
+        self.assertIn("\n## Conditions\n", body)
+        self.assertEqual(self.run_script(registers, "check"), (0, "", ""))
+
+    def test_creates_exceptions_without_ai_systems_and_for_the_ai_officer(self):
+        for value in ("", None):
+            with self.subTest(ai_systems=value):
+                self.assertEqual(read(self.create(ai_systems=value))[0]["ai_systems"], [])
+        data, _ = read(self.create(approvers="Top management"))
+        self.assertEqual(data["approvers"], ["Top management"])
+        self.assertEqual(registers.check_entries(self.aims), [])
+
+    def test_refuses_missing_and_invalid_values(self):
+        for key, value, message in (
+            *((key, None, f"'{key}' is missing") for key in EXCEPTION if key != "ai_systems"),
+            ("start", "2027-01-30", "'start' is in the past"),
+            ("start", "31.01.2027", "'start': not a valid date"),
+            ("end", "2027-02-30", "'end': not a valid date"),
+            ("end", "2027-01-30", "'end' (2027-01-30) is before 'start' (2027-01-31)"),
+            ("ai_systems", "AIS-0001, AIS-0009", "'AIS-0009' is not in registers/ai-systems/"),
+            ("approvers", "Head of IT", "'Head of IT' is not one of: AI Officer"),
+            ("approvers", "AI Officer, Top management", "more than 1 value"),
+        ):
+            with self.subTest(key=key, value=value):
+                code, out, err = self.new(**{key: value})
+                self.assertEqual((code, out), (1, ""))
+                self.assertIn(message, err)
+                self.assertEqual(self.entries(), [])
+
+    def test_check_finds_errors_in_the_entries(self):
+        path = self.create()
+        original = path.read_text(encoding="utf-8")
+        for old, new, message in (
+            ("start: 2027-01-31", "start:", "'start' is missing"),
+            ("start: 2027-01-31", "start: soon", "'start': not a valid date"),
+            ("end: 2027-04-30", "end: 2027-04-31", "'end': not a valid date"),
+            ("end: 2027-04-30", "end: 2027-01-01", "is before 'start'"),
+            ("next_review:", "next_review: 2027-05-01", "is after 'end' (2027-04-30)"),
+            ("next_review:", "next_review: soon", "'next_review': not a valid date"),
+            ("[AIS-0001]", "[AIS-0002]", "'AIS-0002' is not in registers/ai-systems/"),
+            ("rule: POL-0004, section Principles", "rule:", "'rule' is missing"),
+            ("[AI Officer]", "[Head of IT]", "'Head of IT' is not one of"),
+            ("[AI Officer]", "[AI Officer, Top management]", "more than 1 value"),
+            ("[AI Officer]", "[]", "'approvers' is missing"),
+            ("approval: yes", "approval: no", "'approval' is not 'yes'"),
+        ):
+            with self.subTest(new=new, error=message):
+                self.replace(path, old, new)
+                code, _, err = self.run_script(registers, "check")
+                self.assertEqual(code, 1)
+                self.assertIn(f"{EXCEPTIONS}/EXC-0001.md: ", err)
+                self.assertIn(message, err)
+                path.write_text(original, encoding="utf-8")
+
+    def test_check_accepts_an_exception_that_has_ended(self):
+        path = self.create()
+        self.replace(path, "start: 2027-01-31", "start: 2026-01-31")
+        self.replace(path, "end: 2027-04-30", "end: 2026-04-30")
+        self.replace(path, "next_review:", "next_review: 2026-04-30")
+        self.replace(path, "status: draft", "status: withdrawn")
+        self.assertEqual(registers.check_entries(self.aims), [])
+
+    def test_overview_lists_all_exceptions(self):
+        self.create()
+        self.create(title="Last", end="2028-01-01", ai_systems="")
+        self.replace(self.create(title="Old"), "status: draft", "status: withdrawn")
+        self.assertEqual(self.run_script(reports)[0], 0)
+        data, body = read(self.aims / "reports/exceptions.md")
+        self.assertEqual(data["id"], "REP-0003")
+        common = "| POL-0004, section Principles | Sales \\| Support "
+        link = "| [{0}](../registers/exceptions/{0}.md) "
+        self.assertEqual(
+            [line for line in body.splitlines() if "EXC-" in line],
+            [
+                link.format("EXC-0002") + f"| Last {common}|  "
+                "| 2027-01-31 | 2028-01-01 | Head of Sales | draft |",
+                link.format("EXC-0001") + f"| Test of a new tool {common}| AIS-0001 "
+                "| 2027-01-31 | 2027-04-30 | Head of Sales | draft |",
+                link.format("EXC-0003") + f"| Old {common}| AIS-0001 "
+                "| 2027-01-31 | 2027-04-30 | Head of Sales | withdrawn |",
+            ],
+        )
+
+    def test_overview_of_an_empty_register(self):
+        self.assertEqual(self.run_script(reports)[0], 0)
+        _, body = read(self.aims / "reports/exceptions.md")
+        self.assertIn("| No exception is registered. |", body)
 
 
 if __name__ == "__main__":

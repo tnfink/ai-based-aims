@@ -143,7 +143,7 @@ change of a report alone is not a change of the meaning of a document.
 - Review interval: the key `review_interval_months` in the front matter of this policy contains
   the number of months until the next review. At every review, the script
   [`review.py`](../scripts/review.py) calculates `next_review` from it; the owner may choose an
-  earlier date.
+  earlier date. The next review of an exception is at the latest on its end date.
 - The owner reviews every document by the date in `next_review` at the latest; the report
   `reports/reviews.md` shows which reviews are due next (section 3). A review that
   leads to no change of the content updates `reviewed` and `next_review`. The
@@ -181,6 +181,10 @@ change of a report alone is not a change of the meaning of a document.
   withdrawn (`status: withdrawn`) and deleted after its retention period. Withdrawal and
   deletion change the meaning of the AIMS: for a document with `approval: yes` they are made
   by pull request, for a document with `approval: no` they can be committed directly.
+- An [exception](ai-policy.md#6-exceptions) no longer applies after its end date, even if nobody has
+  changed its entry. It is then withdrawn directly on the main branch and stays in the register as
+  evidence. This needs no new approval, because the approval was valid only until the end date. Ending
+  an exception earlier or extending it changes its meaning and needs an approval.
 - If information must be removed completely, including from the Git history (e.g. personal
   data), the [AI Officer](roles.md#ai-officer) decides on it and documents the decision.
 

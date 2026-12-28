@@ -200,6 +200,44 @@ class SetupAimsTest(TemplateCopyTest):
         due = self.run_command(sys.executable, "scripts/review.py", "due")
         self.assertEqual(due.stdout, "No document is due for review.\n")
 
+    def run_scripts(self, *commands):
+        for script, *args in commands:
+            result = self.run_command(sys.executable, f"scripts/{script}", *args)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def approve_and_end_an_exception(self):
+        """Follow the skills add-exception and review-documents with an exception of one day."""
+        name = "registers/exceptions/EXC-0001.md"
+        today = date.today().isoformat()
+        self.git("switch", "-q", "-c", "exception")
+        self.run_scripts(
+            (
+                *("registers.py", "new", "exception", "--title", "Prüfung eines Werkzeugs"),
+                *("--rule", "POL-0004, section Principles", "--applies-to", "IT department"),
+                *("--ai-systems", "AIS-0001", "--start", today, "--end", today),
+                *("--responsible", "Head of IT", "--approvers", "Top management"),
+            ),
+            ("review.py", "done", name),
+            ("reports.py",),
+            ("registers.py", "check"),
+        )
+        self.commit("Exception")
+        self.git("switch", "-q", "-")
+        self.assertFalse((self.aims / name).exists())
+        self.git("merge", "-q", "--no-ff", "-m", "Approved", "exception")
+        data = read(self.aims / name)[0]
+        self.assertEqual((data["status"], data["next_review"]), ("active", today))
+        due = self.run_command(sys.executable, "scripts/review.py", "due").stdout
+        self.assertIn(name, due)
+
+        self.replace(name, "status: active", "status: withdrawn")
+        self.run_scripts(("reports.py",), ("registers.py", "check"))
+        self.commit("The exception has ended")
+        due = self.run_command(sys.executable, "scripts/review.py", "due")
+        self.assertEqual(due.stdout, "No document is due for review.\n")
+        report = (self.aims / "reports/exceptions.md").read_text(encoding="utf-8")
+        self.assertRegex(report, r"EXC-0001.*Prüfung eines Werkzeugs.*\| withdrawn \|")
+
     def record_an_issue(self):
         file = self.aims.with_name("issue.md")
         file.write_text(ISSUE, encoding="utf-8")
@@ -295,6 +333,7 @@ class SetupAimsTest(TemplateCopyTest):
         self.assertEqual(self.git("rev-list", "--count", "HEAD"), "9")
         self.check_ai_systems(AI_SYSTEMS)
         self.approve_all_documents()
+        self.approve_and_end_an_exception()
         self.record_an_issue()
 
         for path in self.aims.rglob("*.md"):

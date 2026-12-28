@@ -39,6 +39,7 @@ CONTEXT = "policy/context-of-the-organization.md"
 AI_POLICY = "policy/ai-policy.md"
 REVIEWS = "reports/reviews.md"
 AI_SYSTEMS = "reports/ai-systems.md"
+EXCEPTIONS = "reports/exceptions.md"
 # Meta information keys of every AIMS document (aims-development/doc/architecture.md, topic 3).
 META_KEYS = {"id", "type", "title", "iso", "owner", "status", "approval", "reviewed", "next_review"}
 AIMS_STATES = {"template-development", "initialized", "in-setup", "operational"}
@@ -161,6 +162,16 @@ class AimsContentTest(unittest.TestCase):
             self.assertTrue((REPO_DIR / name).exists(), name)
         self.assertIn(f"](../{AI_SYSTEMS})", (REPO_DIR / CONTEXT).read_text(encoding="utf-8"))
         self.assertEqual(registers.check_entries(REPO_DIR), [])
+
+    def test_register_of_exceptions(self):
+        for name in ("registers/exceptions", "templates/registers/exception.md"):
+            self.assertTrue((REPO_DIR / name).exists(), name)
+        text = (REPO_DIR / AI_POLICY).read_text(encoding="utf-8")
+        section = text.split("\n## 6. Exceptions\n", 1)[1].split("\n## ", 1)[0]
+        for target in (EXCEPTIONS, "registers/exceptions/"):
+            self.assertIn(f"](../{target})", section)
+        for role in ("ai-officer", "top-management"):
+            self.assertIn(f"](roles.md#{role})", section)
 
     def test_review_report_is_up_to_date(self):
         data, body = read(REPO_DIR / REVIEWS)

@@ -144,7 +144,8 @@ repository; reference it by chapter or control number and write derived texts in
 | Skill           | Use it to                                                                  |
 |-----------------|----------------------------------------------------------------------------|
 | `add-ai-system` | add a new AI system to the register of AI systems; always use this skill for it |
-| `review-documents` | review documents and have them approved: the first approval after the setup, regular reviews, entries of registers |
+| `add-exception` | record an exception from a rule of the AIMS and have it approved; always use this skill for it |
+| `review-documents` | review documents and have them approved: the first approval after the setup, regular reviews, entries of registers, the extension and the end of exceptions |
 
 ## Changing the AIMS
 

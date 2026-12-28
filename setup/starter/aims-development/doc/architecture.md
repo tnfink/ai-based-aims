@@ -34,6 +34,11 @@ The register of AI systems is in `registers/ai-systems/`. The template
 approval, because it only records facts. Its owner is always the role AI system owner, and the
 key `responsible` names who holds this role for the AI system.
 
+The register of exceptions from the rules of the AIMS is in `registers/exceptions/`. An exception needs
+the approval of the AI Officer, or of top management if the AI Officer needs it. It applies from `start`
+to `end`; `scripts/review.py` sets its next review at the latest to its end date. After the end, it gets
+the status `withdrawn` and stays in the register as evidence.
+
 ## 4. AI skills
 
 Skills use the open Agent Skills format: `skills/<name>/SKILL.md` with `name` and

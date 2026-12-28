@@ -68,9 +68,16 @@ If this policy and another one contradict each other, the stricter rule applies 
 
 ## 6. Exceptions
 
-An exception from this policy is only allowed if the [AI Officer](roles.md#ai-officer) has
-approved it in writing before it starts. The approval names the reason, what the exception applies
-to and its end date. Exceptions from legal requirements are not possible.
+An exception from this policy or from another rule of the AIMS is only allowed if the
+[AI Officer](roles.md#ai-officer) has approved it before it starts. An exception that the AI Officer
+needs is approved by [top management](roles.md#top-management), so that nobody approves their own
+exception. Exceptions from legal requirements are not possible.
+
+Every exception is an entry in the [register of exceptions](../registers/exceptions/), which names the
+reason, the conditions, what the exception applies to and its end date. It is approved as described in
+[Control of documented information](control-of-documented-information.md#5-review-and-approval), and
+it applies no longer than until its end date. The report [Exceptions](../reports/exceptions.md) lists
+all exceptions.
 
 ## 7. Communication
 

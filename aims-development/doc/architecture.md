@@ -261,8 +261,8 @@ policy/                   AI policy, context, scope, roles and responsibilities
 processes/<process>/      one directory per AIMS process (e.g. ai-risk-assessment,
                           ai-impact-assessment, internal-audit, management-review,
                           incident-handling): procedure, records
-registers/                cross-cutting registers: AI system inventory, risks, objectives,
-                          competences, external systems (URLs, MCP servers); e.g.
+registers/                cross-cutting registers: AI system inventory, exceptions, risks,
+                          objectives, competences, external systems (URLs, MCP servers); e.g.
                           ai-systems/ with one file per AI system
 issues/                   issue tracker, one file per issue (topic 3)
 templates/                all templates of the AIMS, in the same structure as the AIMS, e.g.
@@ -431,6 +431,22 @@ new document.
     values; familiar to auditors, but harder to choose from, and an AI system can be in several
     of them at once. The key is called `life_cycle_state` (user), so that it is not confused
     with `status`, the status of the document.
+- **Register of exceptions** (TASK-0060, user decisions, 2026-12-28): `registers/exceptions/`, prefix
+  `EXC-`, for exceptions from the AI policy and from all other rules of the AIMS, but not from legal
+  requirements. The template describes all keys and sections. Discussed: the issue tracker; it does not
+  fit, because an issue is work that is finished at some point, while an exception is a decision that is
+  valid for a certain time and must be visible years later.
+  - *Approval:* `approval: yes`. The AI Officer approves an exception; one that the AI Officer needs is
+    approved by top management, so that nobody approves their own exception. It is created in the
+    branch of its approval, so a refused one never gets into the main branch.
+  - *End:* it is noticed as a due review: `scripts/review.py done` sets `next_review` to the earlier one
+    of the key `end` and the date calculated from the review interval. An exception that is longer than
+    the review interval is thus also reviewed in this interval. After its end, an exception no longer
+    applies, and it is set to `withdrawn` without a new approval.
+  - *Skill:* `add-exception` creates the entry; `review-documents` leads through the approval, the
+    extension and the end.
+  - *Script:* `scripts/registers.py` knows dates, optional keys, references to the entries of another
+    register, a limited number of values and entries with a period, for the later registers, too.
 - **Issue tracker** (TASK-0058, user decision, 2026-12-28): a very simple issue tracker for the
   operation of the AIMS in `issues/`, very similar to the AI tasks, but separated from them in its own
   directory with its own script, because the AI tasks change the AIMS and do not belong to it.
@@ -773,6 +789,8 @@ web server.
 the front matter of its documents in `reports/`, e.g. `reports/reviews.md` (all documents that
 need a review, sorted by `next_review`, withdrawn documents left out) and
 `reports/ai-systems.md` (overview of the register of AI systems, TASK-0025).
+`reports/exceptions.md` (TASK-0060) also contains the withdrawn exceptions, because an auditor must be
+able to see them.
 
 - **Report runner:** one entry script, `scripts/reports.py`, creates all reports. It keeps a
   list of reports (output file, title, description, input files, build function) and a list of

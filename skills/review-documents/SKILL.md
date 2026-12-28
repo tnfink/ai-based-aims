@@ -1,12 +1,13 @@
 ---
 name: review-documents
-description: Review and approve the documents of the AIMS. Use when the user asks to review or approve AIMS documents, to start the first approval after the setup, to put drafts into effect, or which documents are due for review. For the technical documentation in aims-development/doc/, use review-documentation instead.
+description: Review and approve the documents of the AIMS. Use when the user asks to review or approve AIMS documents, to start the first approval after the setup, to put drafts into effect, which documents are due for review, or to extend or end an exception. For the technical documentation in aims-development/doc/, use review-documentation instead.
 ---
 
 # review-documents
 
 Guides the organization through the reviews of its AIMS documents: the first approval after the
-setup, the regular reviews, and the reviews of register entries. The rules are in
+setup, the regular reviews, and the reviews of register entries, including the approval, the
+extension and the end of exceptions (section 5). The rules are in
 `policy/control-of-documented-information.md`, sections 4 and 5; read them first. Not possible
 before the AIMS is `operational` (key `aims_state` in `AGENTS.md`).
 
@@ -93,7 +94,35 @@ Then continue as section 5 of the policy describes, with or without a Git server
 If an approval is refused, make the requested changes in the branch and ask for the approval again,
 or take the document out of the branch.
 
-## 5. Check and report
+## 5. Exceptions (`registers/exceptions/`)
+
+An exception applies from `start` to `end`, both days included. Its owner is the AI Officer. The
+script `review.py` sets its next review at the latest to its end date.
+
+**Approval of a new exception:** the skill `add-exception` has already created the entry in a branch of
+its own. Continue there with step 4. The approver is the role in `approvers`. Directly before the merge,
+check that `start` has not passed: an exception is approved in advance. Otherwise move `start` and, if
+the user wants it, `end`, record the review again and ask for the approval again. If the exception is
+refused, delete the branch without merging it.
+
+**When an exception is due,** compare `end` with today's date.
+
+*Its end date has not passed yet:* ask the user what applies:
+
+- **Continue until the end date:** if `end` is later than today, this is a regular review: check that the
+  reason and the conditions still hold, and continue with step 4. If `end` is today, there is nothing
+  to change; the exception is ended from tomorrow on.
+- **Extend:** set a later `end` and continue with step 4. The new approval is needed before the old end
+  date has passed. If it comes too late, create a new exception with the skill `add-exception`.
+- **End earlier:** set an earlier `end`, at the earliest today, and continue with step 4, because this
+  needs an approval.
+
+*Its end date has passed:* the exception no longer applies, and `review.py done` refuses it. After the
+user has confirmed it, set `status: withdrawn` by hand directly on the main branch, run
+`python3 scripts/reports.py` and `python3 scripts/registers.py check`, and commit the entry together with
+`reports/`. This needs no approval. Never delete the entry: it is evidence.
+
+## 6. Check and report
 
 Run `python3 scripts/review.py due` on the main branch. Tell the user which documents are in force
 now, when their next review is, and which documents are still due and why.

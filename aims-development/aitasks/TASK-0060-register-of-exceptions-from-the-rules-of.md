@@ -4,7 +4,7 @@
 |-------------------|---------------------------------------------------------------|
 | **ID**            | TASK-0060 |
 | **Short description** | Register of exceptions from the rules of the AIMS |
-| **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
+| **Status**        | done <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
 | **Dependencies**  | TASK-0042 |
 
@@ -108,28 +108,28 @@ timeline of all events.
 
 ## Acceptance criteria
 
-- [ ] The decisions listed above are recorded in `aims-development/doc/architecture.md`.
-- [ ] `scripts/registers.py` creates an exception, also one without AI systems and one approved by top
+- [x] The decisions listed above are recorded in `aims-development/doc/architecture.md`.
+- [x] `scripts/registers.py` creates an exception, also one without AI systems and one approved by top
       management, and refuses a start date in the past. Tests cover this and every error listed under
       "Checks"; the tests of the register of AI systems still pass.
-- [ ] A test shows that `scripts/review.py done` sets `next_review` to the end date of a short exception
+- [x] A test shows that `scripts/review.py done` sets `next_review` to the end date of a short exception
       and to the calculated date of a long one, that it accepts an exception that ends on the day of the
       review and refuses one that has ended, that an exception is due on its end date, and that a
       withdrawn one is not due any more.
-- [ ] `reports/exceptions.md` shows all exceptions, including the withdrawn ones, with the contents above;
+- [x] `reports/exceptions.md` shows all exceptions, including the withdrawn ones, with the contents above;
       a test covers it, also without any entry.
-- [ ] The skill `add-exception` exists and is registered in `AGENTS.md`, and `review-documents` describes
+- [x] The skill `add-exception` exists and is registered in `AGENTS.md`, and `review-documents` describes
       the approval, the extension and the end of an exception.
-- [ ] `policy/ai-policy.md` links to the register and names both approvers, and
+- [x] `policy/ai-policy.md` links to the register and names both approvers, and
       `policy/control-of-documented-information.md` contains the rule on the end of an exception; both are
       correct with and without a Git server.
-- [ ] The AIMS template contains no exception. In an AIMS that was set up from the template, a test
+- [x] The AIMS template contains no exception. In an AIMS that was set up from the template, a test
       creates, approves and ends an exception; afterwards `aims-development/scripts/check.sh` passes
       (`aims-development/tests/test_setup_aims.py`).
-- [ ] `iso42001-map.md` is updated accordingly: the status and the implementation links of every
+- [x] `iso42001-map.md` is updated accordingly: the status and the implementation links of every
       ISO/IEC 42001 requirement or Annex A control the change affects (at least A.2.2, which TASK-0042
       leaves `partial` only because of the missing register).
-- [ ] `aims-development/scripts/check.sh` passes.
+- [x] `aims-development/scripts/check.sh` passes.
 
 ## History
 
@@ -138,3 +138,5 @@ timeline of all events.
 | Timestamp                | Status | Comment       |
 |--------------------------|--------|---------------|
 | 2026-12-28T16:18+0100 | open   | Task created  |
+| 2026-12-28T16:54+0100 | in-work | Implementation started |
+| 2026-12-28T16:59+0100 | done | All acceptance criteria and the Definition of Done are fulfilled |

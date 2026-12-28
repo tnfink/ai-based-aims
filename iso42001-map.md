@@ -62,7 +62,7 @@ words; read the standard itself for the requirements. Keep the map up to date wi
 
 | Requirement                                            | Status      | Implementation |
 |--------------------------------------------------------|-------------|----------------|
-| A.2.2 Documented AI policy                             | partial     | [AI policy](policy/ai-policy.md) |
+| A.2.2 Documented AI policy                             | implemented | [AI policy](policy/ai-policy.md), [register of exceptions](registers/exceptions/), [overview of the exceptions](reports/exceptions.md), [skill for exceptions](skills/add-exception/SKILL.md) |
 | A.2.3 Consistency with other policies                  | implemented | [AI policy](policy/ai-policy.md) (section 5) |
 | A.2.4 Regular review of the AI policy                  | implemented | [AI policy](policy/ai-policy.md) (section 8) |
 | A.3.2 Assigned AI roles                                | partial     | [Role catalog](policy/roles.md), [overview of the AI systems](reports/ai-systems.md) (responsible for each AI system) |
