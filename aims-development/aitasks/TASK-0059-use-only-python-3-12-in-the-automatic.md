@@ -4,7 +4,7 @@
 |-------------------|---------------------------------------------------------------|
 | **ID**            | TASK-0059 |
 | **Short description** | Use only Python 3.12 in the automatic checks on all systems |
-| **Status**        | waiting <!-- One of: open, in-work, waiting, done, aborted -->   |
+| **Status**        | done <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
 | **Dependencies**  | none |
 
@@ -59,9 +59,11 @@ Windows, and the version of Ruff.
 - [x] `.github/workflows/checks.yml` defines exactly three jobs, on Linux, macOS and Windows, all with
       the Python version of the variable `PYTHON_VERSION`, which is `3.12`;
       `grep -n "3\.x" .github/workflows/checks.yml` finds nothing.
-- [ ] A run of the workflow on GitHub after the push consists of these three jobs, and all of them have
+- [x] A run of the workflow on GitHub after the push consists of these three jobs, and all of them have
       passed. If GitHub has no free macOS runner, restart the cancelled job; the task stays `waiting`
       until it has passed.
+      *Result:* passed on all three systems, see the
+      [run for commit `2bc2d5b`](https://github.com/tnfink/ai-based-aims/actions/runs/52326937293).
 - [x] `aims-development/doc/architecture.md`, topic 10, contains the new decision with its reasons, the
       accepted disadvantage and the discussed alternatives.
 - [x] `grep -rn "newest stable" .github aims-development/doc` finds nothing, and the three documents
@@ -81,3 +83,4 @@ Windows, and the version of Ruff.
 | 2026-12-28T15:05+0100 | open   | Task created  |
 | 2026-12-28T15:15+0100 | in-work | Implementation started |
 | 2026-12-28T15:17+0100 | waiting | Waiting for the GitHub Actions run with the three jobs after the push |
+| 2026-12-28T16:47+0100 | done | All acceptance criteria and the Definition of Done are fulfilled |
