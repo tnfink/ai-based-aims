@@ -28,6 +28,9 @@ removed, so that the same problem does not happen again.
   applications says that applicants are not told about the use of AI, but the context document lists
   transparency for applicants as addressed by the AIMS. Such a problem, found e.g. in a review or
   when an entry is changed, must be recorded and tracked until it is solved.
+- **Not an incident:** an exception from the rules of the AIMS that was approved in advance; it
+  belongs to the register of exceptions. Incidents get a register of their own (decided by the user
+  on 2026-12-28).
 - **Information for users:** what users of an AI system must know, e.g. purpose, limits, that they
   interact with an AI, and where to get help.
 - **Informing others:** when, how and by whom users, authorities and other interested parties are

@@ -27,7 +27,9 @@ prepare much of this, because most of the data is already in the AIMS.
 - **Management review:** top management reviews the AIMS regularly. An AIMS skill prepares the input
   from the AIMS (status of earlier actions, changes of the context and of the interested
   parties, nonconformities, measurements, audit results, opportunities for improvement); the
-  decisions are recorded and lead to tasks.
+  decisions are recorded and lead to tasks. Add the management review to the evidence of top
+  management in `policy/roles.md` and check that the review of the AI policy uses its results
+  (TASK-0042).
 - **Continual improvement:** describe how improvements are collected and implemented, based on the
   existing workflow with tasks.
 - **Decisions of the user:** propose options for the open points above and for the form (document,
