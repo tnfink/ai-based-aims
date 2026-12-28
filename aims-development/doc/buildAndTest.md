@@ -34,10 +34,10 @@ To fix formatting findings, run `ruff format` (this changes files).
 The GitHub Actions workflow `.github/workflows/checks.yml` runs on every push and pull request
 (QA-15):
 
-| System         | Python                         | What runs                               |
-|----------------|--------------------------------|-----------------------------------------|
-| Linux, macOS   | 3.12 and the newest stable one | `aims-development/scripts/check.sh`     |
-| Windows        | 3.12 and the newest stable one | the unit tests                          |
+| System         | Python | What runs                               |
+|----------------|--------|-----------------------------------------|
+| Linux, macOS   | 3.12   | `aims-development/scripts/check.sh`     |
+| Windows        | 3.12   | the unit tests                          |
 
 A new push cancels older unfinished runs on the same branch. A cancelled run is therefore not an
 error; the result of the newest run counts.
@@ -51,9 +51,9 @@ gh run list --workflow checks.yml --branch main --limit 1
 gh run view <run ID> --log-failed
 ```
 
-The workflow installs Ruff in the version set in its variable `RUFF_VERSION`; keep it equal to
-the version in `aims-development/doc/developerInfrastructure.md`. The workflow only reads the
-repository.
+The workflow uses the versions set in its variables `PYTHON_VERSION` and `RUFF_VERSION`; keep them
+equal to the versions in `aims-development/doc/developerInfrastructure.md`. The workflow only
+reads the repository.
 
 The workflow is part of every AIMS created from the template. An organization that does not
 use GitHub can delete `.github/workflows/checks.yml`.

@@ -17,18 +17,18 @@ concurrency:
   cancel-in-progress: true
 
 env:
+  # The minimum version of aims-development/doc/developerInfrastructure.md.
+  PYTHON_VERSION: "3.12"
   # The version of aims-development/doc/developerInfrastructure.md.
   RUFF_VERSION: "0.17.6"
 
 jobs:
   all-checks:
-    name: All checks (${{ matrix.os }}, Python ${{ matrix.python }})
+    name: All checks (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
-        # 3.x: the newest stable version, without pre-releases.
-        python: ["3.12", "3.x"]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
@@ -37,7 +37,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@v7
         with:
-          python-version: ${{ matrix.python }}
+          python-version: ${{ env.PYTHON_VERSION }}
           check-latest: true
       - name: Install Ruff
         run: python3 -m pip install "ruff==$RUFF_VERSION"
@@ -45,11 +45,7 @@ jobs:
         run: aims-development/scripts/check.sh
 
   unit-tests-windows:
-    name: Unit tests (windows-latest, Python ${{ matrix.python }})
-    strategy:
-      fail-fast: false
-      matrix:
-        python: ["3.12", "3.x"]
+    name: Unit tests (windows-latest)
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
@@ -61,7 +57,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@v7
         with:
-          python-version: ${{ matrix.python }}
+          python-version: ${{ env.PYTHON_VERSION }}
           check-latest: true
       - name: Run the unit tests
         run: python3 -m unittest discover -s aims-development/tests -t aims-development

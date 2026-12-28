@@ -4,7 +4,7 @@
 |-------------------|---------------------------------------------------------------|
 | **ID**            | TASK-0059 |
 | **Short description** | Use only Python 3.12 in the automatic checks on all systems |
-| **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
+| **Status**        | waiting <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
 | **Dependencies**  | none |
 
@@ -56,18 +56,21 @@ Windows, and the version of Ruff.
 
 ## Acceptance criteria
 
-- [ ] `.github/workflows/checks.yml` defines exactly three jobs, on Linux, macOS and Windows, all with
+- [x] `.github/workflows/checks.yml` defines exactly three jobs, on Linux, macOS and Windows, all with
       the Python version of the variable `PYTHON_VERSION`, which is `3.12`;
       `grep -n "3\.x" .github/workflows/checks.yml` finds nothing.
 - [ ] A run of the workflow on GitHub after the push consists of these three jobs, and all of them have
       passed. If GitHub has no free macOS runner, restart the cancelled job; the task stays `waiting`
       until it has passed.
-- [ ] `aims-development/doc/architecture.md`, topic 10, contains the new decision with its reasons, the
+- [x] `aims-development/doc/architecture.md`, topic 10, contains the new decision with its reasons, the
       accepted disadvantage and the discussed alternatives.
-- [ ] `grep -rn "newest stable" .github aims-development/doc` finds nothing, and the three documents
+- [x] `grep -rn "newest stable" .github aims-development/doc` finds nothing, and the three documents
       named above state Python 3.12 for all systems.
-- [ ] TASK-0057, or the GitLab pipeline if it already exists, uses only Python 3.12.
-- [ ] `aims-development/scripts/check.sh` passes.
+- [x] TASK-0057, or the GitLab pipeline if it already exists, uses only Python 3.12.
+      *Result:* no change needed. TASK-0057 was rewritten on 2026-12-28 (commit `a57a362`): it contains
+      no pipeline any more and refers to the versions of
+      `aims-development/doc/developerInfrastructure.md`.
+- [x] `aims-development/scripts/check.sh` passes.
 
 ## History
 
@@ -76,3 +79,5 @@ Windows, and the version of Ruff.
 | Timestamp                | Status | Comment       |
 |--------------------------|--------|---------------|
 | 2026-12-28T15:05+0100 | open   | Task created  |
+| 2026-12-28T15:15+0100 | in-work | Implementation started |
+| 2026-12-28T15:17+0100 | waiting | Waiting for the GitHub Actions run with the three jobs after the push |

@@ -671,14 +671,22 @@ These tools are only needed for the development of aica-ai-ms, not by the organi
   tool installed e.g. with Homebrew or `pipx`. TASK-0006 fixes its version (a stable release).
 - **CI (TASK-0013, user decisions, 2026-12-24):** the GitHub Actions workflow
   `.github/workflows/checks.yml` runs `aims-development/scripts/check.sh` on Linux and macOS and
-  the unit tests on Windows, each with Python 3.12 and the newest stable Python, for every push
-  and pull request. It has only read access to the repository. The workflow is an AIMS file (see
-  "Terms") and stays in every AIMS, because the checks are useful there, too; an organization
-  that does not use GitHub can delete it. Therefore it does not depend on template-only files or
-  setup files. The skill `perform-qa-measurements` reads its result with the GitHub CLI `gh`, an
-  optional tool. A new run cancels older unfinished runs of the same branch or pull request
-  (user decision, 2026-12-25), because runners, especially macOS, are scarce; the price is that
-  not every commit gets a complete run.
+  the unit tests on Windows, all with Python 3.12, for every push and pull request. It has only
+  read access to the repository. The workflow is an AIMS file (see "Terms") and stays in every
+  AIMS, because the checks are useful there, too; an organization that does not use GitHub can
+  delete it. Therefore it does not depend on template-only files or setup files. The skill
+  `perform-qa-measurements` reads its result with the GitHub CLI `gh`, an optional tool. A new run
+  cancels older unfinished runs of the same branch or pull request (user decision, 2026-12-25),
+  because runners, especially macOS, are scarce; the price is that not every commit gets a complete
+  run.
+- **Python version of the CI (TASK-0059, user decision, 2026-12-28; replaces the decision of
+  TASK-0013 to test each system with Python 3.12 and additionally with the latest version):** all
+  systems use only Python 3.12. This is the same simple configuration everywhere and needs only one
+  of the scarce macOS runners. 3.12 is the minimum version (topic 5), so the checks show whether
+  something newer is used by mistake. The minimum version stays 3.12: a newer one offers nothing that
+  the scripts need, but Ubuntu 24.04 LTS and Debian 13 come with older versions than 3.14. Accepted
+  disadvantage: problems that occur only with a newer Python are no longer found by the CI, only by
+  developers who use a newer version on their computer.
 - **Line endings (TASK-0013, user decision):** `.gitattributes`, also an AIMS file, forces LF
   for all text files, because Bash scripts and Git hooks do not run with the CRLF line
   endings Git for Windows usually checks out.
@@ -691,6 +699,9 @@ These tools are only needed for the development of aica-ai-ms, not by the organi
   tools, but `py_compile` only finds syntax errors, so the static check is weak.
 - *Reading the CI result with the GitHub web API:* no additional tool, but private
   repositories need an access token. *Checking it manually:* no automatic result.
+- *The latest Python in the CI on Linux and Windows only:* saves a macOS runner, too, but the
+  systems have different configurations. *Python 3.14 as minimum version and in the CI:* no benefit
+  now, but an additional installation for users of Ubuntu 24.04 LTS and Debian 13.
 - *LF line endings only in the CI:* the problem would remain for users on Windows.
 
 **Rationale (user):** minimal tools, fast, and a dedicated linter tool.
