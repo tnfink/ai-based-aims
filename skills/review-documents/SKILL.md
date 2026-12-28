@@ -1,13 +1,13 @@
 ---
 name: review-documents
-description: Review and approve the documents of the AIMS. Use when the user asks to review or approve AIMS documents, to start the first approval after the setup, to put drafts into effect, which documents are due for review, or to extend or end an exception. For the technical documentation in aims-development/doc/, use review-documentation instead.
+description: Review and approve the documents of the AIMS. Use when the user asks to review or approve AIMS documents, to start the first approval after the setup, to put drafts into effect, which documents are due for review, to extend or end an exception, or to evaluate, change, finish or drop an AI objective. For the technical documentation in aims-development/doc/, use review-documentation instead.
 ---
 
 # review-documents
 
 Guides the organization through the reviews of its AIMS documents: the first approval after the
 setup, the regular reviews, and the reviews of register entries, including the approval, the
-extension and the end of exceptions (section 5). The rules are in
+extension and the end of exceptions (section 5) and the evaluation of AI objectives (section 6). The rules are in
 `policy/control-of-documented-information.md`, sections 4 and 5; read them first. Not possible
 before the AIMS is `operational` (key `aims_state` in `AGENTS.md`).
 
@@ -92,7 +92,8 @@ Then continue as section 5 of the policy describes, with or without a Git server
    Delete the merged branch.
 
 If an approval is refused, make the requested changes in the branch and ask for the approval again,
-or take the document out of the branch.
+or drop the change: take the document out of the branch. Until an approval, the version on the main
+branch stays valid: a document in force stays in force unchanged, and a draft stays a draft.
 
 ## 5. Exceptions (`registers/exceptions/`)
 
@@ -122,7 +123,40 @@ user has confirmed it, set `status: withdrawn` by hand directly on the main bran
 `python3 scripts/reports.py` and `python3 scripts/registers.py check`, and commit the entry together with
 `reports/`. This needs no approval. Never delete the entry: it is evidence.
 
-## 6. Check and report
+## 6. AI objectives (`registers/objectives/`)
+
+The owner of every objective is the AI Officer; the key `responsible` names the function that works on
+it. The script `review.py` sets the next review at the latest to the due date (`due`).
+
+**Approval of a new objective:** the skill `add-objective` has already created the entry in a branch of its
+own. Continue there with step 4.
+
+**Evaluation of an objective in force** (`status: active`), when it is due or whenever the user wants it.
+It needs no approval and is made directly on the main branch:
+
+1. Ask the user for the measured value or the result, and where it comes from. Never invent or estimate
+   one.
+2. Discuss with the user what follows: is the objective on track, do the measures work, and does the
+   objective still fit the AI policy, the requirements that apply and the AI systems?
+3. Add a row to the table in the section "Evaluation" with the date, the measured value and the
+   conclusion. Never change or delete earlier rows.
+4. Run `python3 scripts/review.py done <file>`.
+5. If the objective is finished, set `progress` to `achieved` or `not achieved` and `status: withdrawn` by
+   hand. An objective that is not achieved but still wanted stays `open` and is extended, see below.
+6. Run `python3 scripts/reports.py` and `python3 scripts/registers.py check`, show the user the changes, and
+   commit them after their confirmation.
+
+**Changes that need the approval of top management:** make them in a branch and continue with step 4.
+
+- **Extend or change:** change `due`, the target or other contents, and give the reason in the commit
+  message.
+- **Drop:** record the review with `review.py done`, then set `progress: dropped` and `status: withdrawn` by
+  hand, and add a row with the reason to the table of the evaluations.
+
+Never delete an objective: it is evidence. After an approval, remind the user that the AI Officer informs
+the people concerned (section 7 of the AI policy).
+
+## 7. Check and report
 
 **After every merge,** with or without a Git server, run `python3 scripts/registers.py check` on the
 main branch. Two branches can have created the same ID: Git merges both files without a warning,

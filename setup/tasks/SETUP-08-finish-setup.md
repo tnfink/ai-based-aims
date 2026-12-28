@@ -31,6 +31,9 @@ setup tasks remain in the Git history. An operational AIMS cannot go back to the
    `review-documents`). Offer to start it now.
 6. Run `aims-development/scripts/tasks.sh list open`. If it lists AI tasks, name them and tell the
    user that the AI carries them out when asked, e.g. "implement TASK-0001".
+7. Run `python3 scripts/issues.py list open`. Name the open issues, in particular the one on the AI
+   objectives: the organization can define them after the first approval; the user asks the AI to "define
+   our AI objectives" (skill `add-objective`).
 
 ## Documents tailored
 

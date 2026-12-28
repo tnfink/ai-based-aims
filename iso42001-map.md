@@ -34,14 +34,14 @@ words; read the standard itself for the requirements. Keep the map up to date wi
 | 4.2 Interested parties and their expectations          | implemented | [Context of the organization](policy/context-of-the-organization.md) |
 | 4.3 Scope of the AIMS                                  | implemented | [Context of the organization](policy/context-of-the-organization.md) |
 | 4.4 Establishing and running the AIMS                  | partial     | [Context of the organization](policy/context-of-the-organization.md) |
-| 5.1 Commitment of top management                       | partial     | [Tasks of top management](policy/roles.md#tasks-of-top-management), [AI policy](policy/ai-policy.md) |
+| 5.1 Commitment of top management                       | partial     | [Tasks of top management](policy/roles.md#tasks-of-top-management), [AI policy](policy/ai-policy.md), [overview of the AI objectives](reports/objectives.md) |
 | 5.2 AI policy                                          | implemented | [AI policy](policy/ai-policy.md) |
 | 5.3 Roles, responsibilities and authorities            | partial     | [Role catalog](policy/roles.md) |
 | 6.1.1 Planning for risks and opportunities             | open        |                |
 | 6.1.2 Assessing AI risks                               | open        |                |
 | 6.1.3 Treating AI risks, Statement of Applicability    | open        |                |
 | 6.1.4 Assessing the impact of AI systems               | open        |                |
-| 6.2 AI objectives and how to reach them                | open        |                |
+| 6.2 AI objectives and how to reach them                | implemented | [AI policy](policy/ai-policy.md) (section 4), [register of AI objectives](registers/objectives/), [overview of the AI objectives](reports/objectives.md), [skill for AI objectives](skills/add-objective/SKILL.md) |
 | 6.3 Planning changes to the AIMS                       | open        |                |
 | 7.1 Resources                                          | open        |                |
 | 7.2 Competence                                         | open        |                |
@@ -76,7 +76,7 @@ words; read the standard itself for the requirements. Keep the map up to date wi
 | A.5.3 Records of impact assessments                    | open        |                |
 | A.5.4 Impact on individuals and groups                 | open        |                |
 | A.5.5 Impact on society                                | open        |                |
-| A.6.1.2 Goals for responsible development              | open        |                |
+| A.6.1.2 Goals for responsible development              | partial     | [AI policy](policy/ai-policy.md) (section 4), [register of AI objectives](registers/objectives/) (area `development`) |
 | A.6.1.3 Processes for responsible design and development | open        |                |
 | A.6.2.2 Requirements of AI systems                     | open        |                |
 | A.6.2.3 Recording design and development               | open        |                |
@@ -95,7 +95,7 @@ words; read the standard itself for the requirements. Keep the map up to date wi
 | A.8.4 Informing about incidents                        | open        |                |
 | A.8.5 Information for other interested parties         | open        |                |
 | A.9.2 Processes for responsible use                    | open        |                |
-| A.9.3 Goals for responsible use                        | open        |                |
+| A.9.3 Goals for responsible use                        | partial     | [AI policy](policy/ai-policy.md) (section 4), [register of AI objectives](registers/objectives/) (area `use`) |
 | A.9.4 Use as intended                                  | partial     | [Register of AI systems](registers/ai-systems/) (section "Intended use and limits" of every entry) |
 | A.10.2 Sharing responsibilities with third parties     | open        |                |
 | A.10.3 Suppliers                                       | partial     | [Register of AI systems](registers/ai-systems/) (section "Suppliers and customers" of every entry) |

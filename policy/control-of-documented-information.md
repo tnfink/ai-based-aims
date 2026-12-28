@@ -122,6 +122,38 @@ change of a report alone is not a change of the meaning of a document.
 
 ## 5. Review and approval
 
+The diagram shows the way of a document from a draft or a change to the next review. It only
+illustrates the most important rules; the text below is complete and applies.
+
+```mermaid
+flowchart TD
+    draft(["Draft of a document"])
+    change(["Change of the meaning<br/>of a document in force"])
+    review["Review by the owner"]
+    needed{"Approval needed?<br/>(key approval)"}
+    approver{"Decision of a person<br/>in one of the roles<br/>in approvers"}
+    correct["Correct the document<br/>in its branch"]
+    dropped(["Change is dropped,<br/>main branch stays valid"])
+    merge["Merge the branch<br/>into the main branch"]
+    direct["Commit directly<br/>to the main branch"]
+    active["Document is in force<br/>(status: active)"]
+    due["Next review is due<br/>(at the latest on the date<br/>in next_review)"]
+
+    draft --> review
+    change --> needed
+    review --> needed
+    needed -- yes --> approver
+    needed -- no --> direct
+    approver -- approved --> merge
+    approver -- refused --> correct
+    approver -- refused --> dropped
+    correct -- submit again --> approver
+    merge --> active
+    direct --> active
+    active --> due
+    due --> review
+```
+
 - Documents with `approval: yes` take effect only after a pull request that contains them has
   been approved on the Git server by a person in one of the roles listed in `approvers` and
   has been merged. The approval of the pull request is the approval of the document; the Git
@@ -130,6 +162,9 @@ change of a report alone is not a change of the meaning of a document.
   and the documents they approve; this comment is the approval. This applies to new documents and
   to every change of their meaning; minor changes (section 4) need no new approval, because they
   do not change what was approved.
+- If an approval is refused, the document is corrected in its branch and submitted for approval again,
+  or the change is dropped. Until an approval, the version on the main branch stays valid: a document
+  in force stays in force unchanged, and a draft stays a draft.
 - If a change also changes the key `approvers` of a document, or its key `approval` from `yes` to
   `no`, a person in one of the roles that were listed in `approvers` before the change approves it.
   "Before" is the version on the main branch, also if the document is still a draft. A new document
@@ -143,7 +178,8 @@ change of a report alone is not a change of the meaning of a document.
 - Review interval: the key `review_interval_months` in the front matter of this policy contains
   the number of months until the next review. At every review, the script
   [`review.py`](../scripts/review.py) calculates `next_review` from it; the owner may choose an
-  earlier date. The next review of an exception is at the latest on its end date.
+  earlier date. The next review of an exception is at the latest on its end date, and that
+  of an AI objective at the latest on its due date, until this date has come.
 - The owner reviews every document by the date in `next_review` at the latest; the report
   `reports/reviews.md` shows which reviews are due next (section 3). A review that
   leads to no change of the content updates `reviewed` and `next_review`. The
@@ -151,6 +187,10 @@ change of a report alone is not a change of the meaning of a document.
   effect with this approval. For a document with
   `approval: yes` it is made by pull request; for a document with `approval: no` it can be
   committed directly to the main branch.
+- The evaluation of an [AI objective](ai-policy.md#4-ai-objectives) that is in force is recorded
+  directly on the main branch without an approval, because a result does not change what was
+  approved. The first review of an objective, a change of its meaning, e.g. of its target or its due
+  date, and dropping it need the approval.
 
 ## 6. Availability and distribution
 
@@ -185,6 +225,8 @@ change of a report alone is not a change of the meaning of a document.
   changed its entry. It is then withdrawn directly on the main branch and stays in the register as
   evidence. This needs no new approval, because the approval was valid only until the end date. Ending
   an exception earlier or extending it changes its meaning and needs an approval.
+- An AI objective that is evaluated as achieved or not achieved is withdrawn in the same way and stays in
+  the register as evidence. An objective that is dropped is withdrawn, too, but this needs an approval.
 - If information must be removed completely, including from the Git history (e.g. personal
   data), the [AI Officer](roles.md#ai-officer) decides on it and documents the decision.
 

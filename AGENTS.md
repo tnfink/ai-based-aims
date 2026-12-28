@@ -146,7 +146,8 @@ repository; reference it by chapter or control number and write derived texts in
 |-----------------|----------------------------------------------------------------------------|
 | `add-ai-system` | add a new AI system to the register of AI systems; always use this skill for it |
 | `add-exception` | record an exception from a rule of the AIMS and have it approved; always use this skill for it |
-| `review-documents` | review documents and have them approved: the first approval after the setup, regular reviews, entries of registers, the extension and the end of exceptions |
+| `add-objective` | define an AI objective and have it approved; always use this skill for it |
+| `review-documents` | review documents and have them approved: the first approval after the setup, regular reviews, entries of registers, the extension and the end of exceptions, the evaluation and the end of AI objectives |
 
 ## Changing the AIMS
 

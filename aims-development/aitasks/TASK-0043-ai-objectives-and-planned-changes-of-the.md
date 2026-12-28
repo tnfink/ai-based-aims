@@ -4,7 +4,7 @@
 |-------------------|---------------------------------------------------------------|
 | **ID**            | TASK-0043 |
 | **Short description** | AI objectives |
-| **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
+| **Status**        | done <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
 | **Dependencies**  | TASK-0042, TASK-0060, TASK-0063 |
 
@@ -89,30 +89,30 @@ planning of changes of the AIMS (TASK-0062).
 
 ## Acceptance criteria
 
-- [ ] An objective can be created with all contents above; a test checks this in a temporary
+- [x] An objective can be created with all contents above; a test checks this in a temporary
       copy. Missing or invalid values are found by `python3 scripts/registers.py check`, and a due date in
       the past is refused for a new objective.
-- [ ] `reports/objectives.md` is generated and lists the objectives with their progress, due date and
+- [x] `reports/objectives.md` is generated and lists the objectives with their progress, due date and
       responsible function; a test covers it, also without any entry.
-- [ ] Tests show that `scripts/review.py done` sets the next review of an objective at the latest to its
+- [x] Tests show that `scripts/review.py done` sets the next review of an objective at the latest to its
       due date, that an objective can still be evaluated after its due date and then gets the date
       calculated from the review interval, and that a withdrawn objective is not due any more.
-- [ ] `reports/objectives.md` also contains the withdrawn objectives; a test covers it.
-- [ ] `policy/control-of-documented-information.md` states which changes of an objective need an approval
+- [x] `reports/objectives.md` also contains the withdrawn objectives; a test covers it.
+- [x] `policy/control-of-documented-information.md` states which changes of an objective need an approval
       and which do not; it is correct with and without a Git server.
-- [ ] The AIMS describes how the objectives are evaluated, made known and updated.
-- [ ] A list of examples covers the development and the use of AI systems.
-- [ ] The skill `add-objective` exists, and `review-documents` guides through the evaluation, the
+- [x] The AIMS describes how the objectives are evaluated, made known and updated.
+- [x] A list of examples covers the development and the use of AI systems.
+- [x] The skill `add-objective` exists, and `review-documents` guides through the evaluation, the
       end, the extension and the dropping of an objective.
-- [ ] The AIMS template contains no objective; a test checks this.
-- [ ] The setup asks the question and creates the issue; a test checks that the issue is well-formed and
+- [x] The AIMS template contains no objective; a test checks this.
+- [x] The setup asks the question and creates the issue; a test checks that the issue is well-formed and
       still exists after the end of the setup.
-- [ ] The decisions of the user are recorded in `aims-development/doc/architecture.md`; new
+- [x] The decisions of the user are recorded in `aims-development/doc/architecture.md`; new
       skills and registers are listed in `AGENTS.md`, section "Operating the AIMS", or at the
       place it refers to.
-- [ ] `iso42001-map.md` is updated accordingly: the status and the implementation links of every
+- [x] `iso42001-map.md` is updated accordingly: the status and the implementation links of every
       ISO/IEC 42001 requirement or Annex A control the change affects (at least 5.1, 6.2, A.6.1.2 and A.9.3).
-- [ ] `aims-development/scripts/check.sh` passes, also in an AIMS that was set up from the template
+- [x] `aims-development/scripts/check.sh` passes, also in an AIMS that was set up from the template
       (`aims-development/tests/test_setup_aims.py`).
 
 ## History
@@ -122,3 +122,5 @@ planning of changes of the AIMS (TASK-0062).
 | Timestamp                | Status | Comment       |
 |--------------------------|--------|---------------|
 | 2026-12-25T14:32+0100 | open   | Task created  |
+| 2026-12-28T17:29+0100 | in-work | Implementation started |
+| 2026-12-28T17:33+0100 | done | All acceptance criteria and the Definition of Done are fulfilled |

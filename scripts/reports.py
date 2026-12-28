@@ -233,6 +233,33 @@ def build_exceptions(report: Report, documents: list[Document]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def build_objectives(report: Report, documents: list[Document]) -> str:
+    """Build the overview of all AI objectives: the open ones first, then by their due date."""
+    lines = [
+        *header("REP-0004", report.title, "6.2, A.6.1.2, A.9.3"),
+        "All AI objectives of the organization, from the register `registers/objectives/`, the",
+        "open ones first and then by their due date. An objective is in force only if its status",
+        "is `active`. Objectives that are achieved, not achieved or dropped are `withdrawn` and",
+        "stay here as evidence. Compare the due dates with today's date to see which are overdue.",
+        "",
+        "| ID | Objective | Goal or principle | Area | AI systems | Due | Responsible | Progress "
+        "| Status |",
+        "|----|-----------|-------------------|------|------------|-----|-------------|----------"
+        "|--------|",
+    ]
+    keys = ("title", "goal", "area", "ai_systems", "due", "responsible", "progress", "status")
+    # The sorting is stable: objectives with the same due date stay sorted by path.
+    for document in sorted(
+        documents, key=lambda d: (d.meta.get("progress") != "open", cell(d.meta.get("due")))
+    ):
+        cells = [f"[{cell(document.meta.get('id'))}]({target(report.output, document)})"]
+        cells += [cell(document.meta.get(key)) for key in keys]
+        lines.append(f"| {' | '.join(cells)} |")
+    if not documents:
+        lines.append("| | No AI objective is registered. | | | | | | | |")
+    return "\n".join(lines) + "\n"
+
+
 REPORTS = [
     Report(
         output="reports/reviews.md",
@@ -254,6 +281,13 @@ REPORTS = [
         description="All exceptions from the rules of the AIMS, also the withdrawn ones.",
         inputs="registers/exceptions/*.md",
         build=build_exceptions,
+    ),
+    Report(
+        output="reports/objectives.md",
+        title="AI objectives",
+        description="All AI objectives with their due date and progress, the open ones first.",
+        inputs="registers/objectives/*.md",
+        build=build_objectives,
     ),
 ]
 

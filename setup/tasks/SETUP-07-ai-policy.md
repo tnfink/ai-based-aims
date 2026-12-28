@@ -30,6 +30,9 @@ question 2.
 4. How do the employees and the interested parties get the AI policy?
    *Proposal:* the AI Officer informs the employees after every approval; others receive it on
    request from the AI Officer
+5. Which objectives does the organization already have in mind for its use of AI? Ideas are enough;
+   "none yet" is a regular answer. The objectives are defined after the first approval.
+   *Example:* "at most 5 of 100 answers of the support chat are wrong"
 
 ## Steps
 
@@ -57,16 +60,26 @@ python3 setup/scripts/setup_aims.py set other_policies --file <file>
 python3 setup/scripts/setup_aims.py set ai_policy_communication --file <file>
 ```
 
+**Objectives:** always create an issue, so that the objectives are not forgotten. Copy
+`setup/objectives-issue.md` to a temporary file outside the repository and replace the line `<ideas>` by
+a list with the ideas of the answer, or by `None yet.` Do not create an objective.
+
+```bash
+python3 scripts/issues.py new "Define the AI objectives" --responsible "AI Officer" --body <file>
+```
+
 Delete the temporary files afterwards. Change the principles by hand in section 2 if the user
 wants it.
 
 ## Documents tailored
 
 - `policy/ai-policy.md`: the sections 1, 5 and 7, and section 2 if the user changes the principles
+- `issues/`: the issue on the AI objectives
 
 ## Completion check
 
 - The document contains no `TO-BE-SET(...)` any more.
+- `python3 scripts/issues.py check` passes. Show the user the issue on the AI objectives.
 - Show the user the whole document and ask whether the other rules in it, e.g. on exceptions and on
   contradictions with other policies, fit the organization. Make requested changes before the
   confirmation.

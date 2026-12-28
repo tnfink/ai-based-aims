@@ -63,7 +63,7 @@ evidence yet.
 
 | Task | Evidence |
 |------|----------|
-| Establishes the [AI policy](ai-policy.md), and makes sure that this policy and the AI objectives fit the strategy of the organization | Approval of the AI policy |
+| Establishes the [AI policy](ai-policy.md), and makes sure that this policy and the AI objectives fit the strategy of the organization | Approval of the AI policy and of the [AI objectives](../reports/objectives.md) |
 | Assigns the roles, and supports the role holders in their own areas of responsibility | Column *Current role holders* of this catalog and the changes of it |
 | Makes sure that the requirements of the AIMS are part of the normal business processes | - |
 | Provides the resources for the AIMS, e.g. people, time and money | - |

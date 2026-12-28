@@ -11,6 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 
 from frontmatter import read
+from tests.aims_documents import REPO_DIR
 from tests.template_copy import HAS_CHECK_TOOLS, INIT_SCRIPT, TemplateCopyTest, run
 
 SCRIPT = "setup/scripts/setup_aims.py"
@@ -240,12 +241,60 @@ class SetupAimsTest(TemplateCopyTest):
         report = (self.aims / "reports/exceptions.md").read_text(encoding="utf-8")
         self.assertRegex(report, r"EXC-0001.*Prüfung eines Werkzeugs.*\| withdrawn \|")
 
+    def approve_and_evaluate_an_objective(self):
+        """Follow the skills add-objective and review-documents until the objective is achieved."""
+        name = "registers/objectives/OBJ-0001-fewer-wrong-answers.md"
+        today = date.today().isoformat()
+        self.git("switch", "-q", "-c", "objective")
+        self.run_scripts(
+            (
+                *("registers.py", "new", "objective", "--title", "Fewer wrong answers"),
+                *("--goal", "Principle: Safety and reliability", "--area", "use"),
+                *("--ai-systems", "AIS-0001", "--due", today, "--responsible", "Head of Support"),
+            ),
+            ("review.py", "done", name),
+            ("reports.py",),
+        )
+        self.commit("Objective")
+        self.git("switch", "-q", "-")
+        self.git("merge", "-q", "--no-ff", "-m", "Approved", "objective")
+        self.assertEqual(read(self.aims / name)[0]["status"], "active")
+
+        with (self.aims / name).open("a", encoding="utf-8", newline="\n") as file:
+            file.write(f"| {today} | 4 of 100 wrong | Achieved |\n")
+        self.run_scripts(("review.py", "done", name))
+        self.replace(name, "progress: open", "progress: achieved")
+        self.replace(name, "status: active", "status: withdrawn")
+        self.run_scripts(("reports.py",), ("registers.py", "check"))
+        self.commit("Evaluate the objective")
+        report = (self.aims / "reports/objectives.md").read_text(encoding="utf-8")
+        self.assertRegex(report, r"OBJ-0001.*\| achieved \| withdrawn \|")
+
+    def create_the_issue_on_the_objectives(self):
+        """Create the issue as the setup task of the AI policy describes it."""
+        setup_task = next((self.aims / "setup/tasks").glob("*-ai-policy.md"))
+        command = re.search(
+            r'^python3 (scripts/issues\.py) new "(.+)" --responsible "(.+)" --body <file>$',
+            setup_task.read_text(encoding="utf-8"),
+            re.M,
+        )
+        text = (self.aims / "setup/objectives-issue.md").read_text(encoding="utf-8")
+        self.assertEqual(text.count("\n<ideas>\n"), 1)
+        file = self.aims.with_name("objectives.md")
+        file.write_text(text.replace("<ideas>", "- Fewer wrong answers"), encoding="utf-8")
+        for args in (
+            (command[1], "new", command[2], "--responsible", command[3], "--body", str(file)),
+            (command[1], "check"),
+        ):
+            result = self.run_command(sys.executable, *args)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def record_an_issue(self):
         file = self.aims.with_name("issue.md")
         file.write_text(ISSUE, encoding="utf-8")
         for args in (
             ("new", "Prüfung der Einträge", "--body", str(file)),
-            ("status", "ISSUE-0001", "waiting", "Waiting for the supplier"),
+            ("status", "ISSUE-0002", "waiting", "Waiting for the supplier"),
             ("check",),
         ):
             result = self.run_command(sys.executable, "scripts/issues.py", *args)
@@ -304,8 +353,20 @@ class SetupAimsTest(TemplateCopyTest):
         self.succeed("done", "SETUP-06")
         self.commit("SETUP-06: AI systems of the organization")
         self.fill_in_the_ai_policy()
+        self.create_the_issue_on_the_objectives()
         self.succeed("done", "SETUP-07")
         self.commit("SETUP-07: AI policy")
+
+    def check_the_diagram_of_the_approval(self):
+        """Check that the policy of the AIMS contains the diagram, unchanged and for every AIMS."""
+        pattern = r"^```mermaid\n.*?^```$"
+        original = (REPO_DIR / POLICY).read_text(encoding="utf-8")
+        policy = (self.aims / POLICY).read_text(encoding="utf-8")
+        section = policy.split("\n## 5. ")[1].split("\n## 6. ")[0]
+        diagrams = re.findall(pattern, section, re.M | re.S)
+        self.assertEqual(len(diagrams), 1)
+        self.assertEqual(diagrams, re.findall(pattern, original, re.M | re.S))
+        self.assertNotRegex(diagrams[0], r"(?i)(pull|merge) request|git server")
 
     def test_sets_up_the_aims(self):
         output = self.succeed("next")
@@ -336,6 +397,10 @@ class SetupAimsTest(TemplateCopyTest):
         self.check_ai_systems(AI_SYSTEMS)
         self.approve_all_documents()
         self.approve_and_end_an_exception()
+        issue = next((self.aims / "issues").glob("ISSUE-0001-*.md"))
+        self.assertEqual(issue.name, "ISSUE-0001-define-the-ai-objectives.md")
+        self.assertIn("\n- Fewer wrong answers\n", issue.read_text(encoding="utf-8"))
+        self.approve_and_evaluate_an_objective()
         self.record_an_issue()
 
         for path in self.aims.rglob("*.md"):
@@ -343,6 +408,7 @@ class SetupAimsTest(TemplateCopyTest):
                 text = path.read_text(encoding="utf-8")
                 self.assertNotRegex(text, r"setup/|check_state|Setup of the AIMS|TO-BE-SET\(")
 
+        self.check_the_diagram_of_the_approval()
         for name, text in self.git_server_texts().items():
             with self.subTest(file=name):
                 self.assertNotRegex(text, r"(?i)(no|without a) git server|storage place|--no-ff")
@@ -397,6 +463,7 @@ class SetupAimsTest(TemplateCopyTest):
             with self.subTest(file=name):
                 self.assertNotRegex(text, r"(?i)(?<!no )(?<!without a )git server")
                 self.assertNotRegex(text, r"(?i)(?<!no )(pull|merge) request|TO-BE-SET")
+        self.check_the_diagram_of_the_approval()
         for value in NO_GIT_SERVER_ANSWERS.values():
             with self.subTest(answer=value):
                 self.assertEqual(texts[POLICY].count(value), 2)  # in the table and in the text

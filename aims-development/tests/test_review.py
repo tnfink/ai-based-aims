@@ -146,6 +146,26 @@ class ReviewTest(unittest.TestCase):
                 self.add(name, status=status, next_review=end, more=f"end: {end}\n")
                 self.assertEqual(name in self.run_script("due")[1], due)
 
+    def test_the_next_review_of_an_objective_is_its_due_date_until_it_has_come(self):
+        for name, due, expected in (
+            ("soon", "2027-02-10", "2027-02-10"),
+            ("later", "2027-12-31", "2027-02-28"),
+            ("today", "2027-01-31", "2027-02-28"),
+            ("overdue", "2026-12-31", "2027-02-28"),
+        ):
+            with self.subTest(objective=name):
+                path = self.add(f"registers/objectives/{name}.md", more=f"due: {due}\n")
+                code, _, err = self.run_script("done", path)
+                self.assertEqual((code, err), (0, ""))
+                self.assertEqual(read(path)[0]["next_review"], expected)
+
+    def test_an_objective_is_due_on_its_due_date_until_it_is_withdrawn(self):
+        name = "registers/objectives/due.md"
+        for status, due in (("active", True), ("withdrawn", False)):
+            with self.subTest(status=status):
+                self.add(name, status=status, next_review="2027-01-31", more="due: 2027-01-31\n")
+                self.assertEqual(name in self.run_script("due")[1], due)
+
     def test_needs_a_review_interval(self):
         for value in ("", "0", "every 6 months", "[6]"):
             with self.subTest(value=value):

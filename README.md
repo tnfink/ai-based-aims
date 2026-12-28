@@ -32,6 +32,8 @@ documents in Git and an AI coding assistant (AICA).
 - **Register of exceptions:** an AI skill records exceptions from the rules of the AIMS with their
   reason, conditions and end date and has them approved; an overview is generated, and the end of an
   exception appears in the list of due reviews.
+- **AI objectives:** an AI skill helps to define measurable objectives for the responsible development
+  and use of AI, with examples; an overview shows their due dates and progress.
 - **Issue tracker:** problems, questions and requests from the operation of the AIMS are recorded
   as files with a state, also without another ticket system.
 - **Generated reports:** the AIMS creates reports from the meta information of its documents
@@ -144,6 +146,7 @@ Skills:
 
 - `add-ai-system`: adds an AI system to the register of an AIMS
 - `add-exception`: adds an exception from a rule of the AIMS to its register and has it approved
+- `add-objective`: helps to define an AI objective of an AIMS and has it approved
 - `review-documents`: guides through the first approval and the regular reviews of the documents
 - `add-task`, `improve-task`, `implement-task`: create, review and implement tasks
 - `review-documentation`: checks all documents in `aims-development/doc/` for consistency and

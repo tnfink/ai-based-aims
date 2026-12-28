@@ -9,6 +9,7 @@ organization. The final setup task removes it.
 | `skills/`         | the setup skill `setup-aims`                                           |
 | `automatic-checks-task.md` | text of the AI task for automatic checks on a Git server other than GitHub |
 | `no-git-server.md` | texts for an AIMS without a Git server                                |
+| `objectives-issue.md` | text of the issue that reminds the organization of its AI objectives |
 | `starter/`        | documents a new AIMS starts with, at the paths of their targets        |
 | `tasks/`          | the setup tasks                                                        |
 

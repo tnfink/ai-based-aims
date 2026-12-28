@@ -351,5 +351,115 @@ class ExceptionsTest(RegisterTestCase):
         self.assertIn("| No exception is registered. |", body)
 
 
+class ObjectivesTest(RegisterTestCase):
+    TYPE = "objective"
+    DIRECTORY = "registers/objectives"
+    ANSWERS = {
+        "title": "Fewer wrong answers",
+        "goal": "Principle: Safety and reliability",
+        "area": "use",
+        "ai_systems": None,
+        "due": "2027-12-31",
+        "responsible": "Head of Support",
+    }
+
+    def test_creates_an_objective(self):
+        path = self.create()
+        self.assertEqual(path.name, "OBJ-0001-fewer-wrong-answers.md")
+        data, body = read(path)
+        expected = self.ANSWERS | {
+            "id": "OBJ-0001",
+            "type": "objective",
+            "owner": "AI Officer",
+            "status": "draft",
+            "approval": "yes",
+            "approvers": ["Top management"],
+            "ai_systems": [],
+            "progress": "open",
+        }
+        self.assertLessEqual(expected.items(), data.items())
+        self.assertNotIn("<!--", body)
+        for section in ("Target", "Measures", "Resources", "Evaluation"):
+            self.assertIn(f"\n## {section}\n\nNot known yet.\n", body)
+        self.assertTrue(
+            body.endswith(
+                "\n\n| Date | Measured value | Conclusion |\n"
+                "|------|----------------|------------|\n"
+            )
+        )
+        self.assertEqual(self.run_script(registers, "check"), (0, "", ""))
+
+    def test_refuses_missing_and_invalid_values(self):
+        keys = [key for key in self.ANSWERS if key != "ai_systems"]
+        for key, value, message in (
+            *((key, None, f"'{key}' is missing") for key in keys),
+            ("area", "sales", "'sales' is not one of: development, use, AIMS"),
+            ("due", "2027-01-30", "'due' is in the past: 2027-01-30"),
+            ("due", "2027", "'due': not a valid date"),
+            ("ai_systems", "AIS-0001", "'AIS-0001' is not in registers/ai-systems/"),
+        ):
+            with self.subTest(key=key, value=value):
+                code, out, err = self.new(**{key: value})
+                self.assertEqual((code, out), (1, ""))
+                self.assertIn(message, err)
+                self.assertEqual(self.entries(), [])
+
+    def test_check_finds_errors_in_the_entries(self):
+        path = self.create()
+        original = path.read_text(encoding="utf-8")
+        for old, new, message in (
+            ("progress: open", "progress: late", "'late' is not one of: open, achieved"),
+            ("progress: open", "progress:", "'progress' is missing"),
+            ("due: 2027-12-31", "due: soon", "'due': not a valid date"),
+            ("goal: Principle: Safety and reliability", "goal:", "'goal' is missing"),
+            ("[Top management]", "[AI Officer]", "'AI Officer' is not one of: Top management"),
+            ("approval: yes", "approval: no", "'approval' is not 'yes'"),
+        ):
+            with self.subTest(new=new):
+                self.replace(path, old, new)
+                code, _, err = self.run_script(registers, "check")
+                self.assertEqual(code, 1)
+                self.assertIn(message, err)
+                path.write_text(original, encoding="utf-8")
+
+    def test_check_accepts_an_overdue_and_a_finished_objective(self):
+        path = self.create()
+        self.replace(path, "due: 2027-12-31", "due: 2026-12-31")
+        self.replace(path, "next_review:", "next_review: 2027-06-30")
+        self.assertEqual(registers.check_entries(self.aims), [])
+        self.replace(path, "progress: open", "progress: not achieved")
+        self.replace(path, "status: draft", "status: withdrawn")
+        self.assertEqual(registers.check_entries(self.aims), [])
+
+    def test_overview_lists_the_open_objectives_first(self):
+        finished = self.create(title="Finished", due="2027-02-01")
+        self.replace(finished, "progress: open", "progress: achieved")
+        self.replace(finished, "status: draft", "status: withdrawn")
+        self.create(title="Late")
+        self.create(title="Early", due="2027-03-01")
+        self.assertEqual(self.run_script(reports)[0], 0)
+        data, body = read(self.aims / "reports/objectives.md")
+        self.assertEqual(data["id"], "REP-0004")
+        row = (
+            "| [{0}](../registers/objectives/{0}-{1}.md) | {2} | Principle: Safety and reliability "
+            "| use |  | {3} | Head of Support | {4} |"
+        )
+        self.assertEqual(
+            [line for line in body.splitlines() if "OBJ-" in line],
+            [
+                row.format("OBJ-0003", "early", "Early", "2027-03-01", "open | draft"),
+                row.format("OBJ-0002", "late", "Late", "2027-12-31", "open | draft"),
+                row.format(
+                    "OBJ-0001", "finished", "Finished", "2027-02-01", "achieved | withdrawn"
+                ),
+            ],
+        )
+
+    def test_overview_of_an_empty_register(self):
+        self.assertEqual(self.run_script(reports)[0], 0)
+        _, body = read(self.aims / "reports/objectives.md")
+        self.assertIn("| No AI objective is registered. |", body)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -40,6 +40,11 @@ the approval of the AI Officer, or of top management if the AI Officer needs it.
 to `end`; `scripts/review.py` sets its next review at the latest to its end date. After the end, it gets
 the status `withdrawn` and stays in the register as evidence.
 
+The register of AI objectives is in `registers/objectives/`. Top management approves an objective and
+every change of its target or due date; the evaluations need no approval. `scripts/review.py` sets the
+next review at the latest to the key `due`; from this date on, the review interval applies. The key
+`progress` records the result; a finished objective gets the status `withdrawn`.
+
 ## 4. AI skills
 
 Skills use the open Agent Skills format: `skills/<name>/SKILL.md` with `name` and

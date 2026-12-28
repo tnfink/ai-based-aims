@@ -133,7 +133,7 @@ class AimsContentTest(unittest.TestCase):
         self.assertIn("Top management", data["approvers"])
 
         _, map_body = read(REPO_DIR / REQUIREMENTS_MAP)
-        for requirement in ("5.2", "A.2.2", "A.2.3", "A.2.4"):
+        for requirement in ("5.2", "6.2", "A.2.2", "A.2.3", "A.2.4"):
             with self.subTest(requirement=requirement):
                 self.assertIn(requirement, data["iso"])
                 row = next(
@@ -172,6 +172,17 @@ class AimsContentTest(unittest.TestCase):
             self.assertIn(f"](../{target})", section)
         for role in ("ai-officer", "top-management"):
             self.assertIn(f"](roles.md#{role})", section)
+
+    def test_register_of_ai_objectives(self):
+        for name in ("registers/objectives", "templates/registers/objective.md"):
+            self.assertTrue((REPO_DIR / name).exists(), name)
+        text = (REPO_DIR / AI_POLICY).read_text(encoding="utf-8")
+        section = text.split("\n## 4. AI objectives\n", 1)[1].split("\n## ", 1)[0]
+        for target in ("registers/objectives/", "reports/objectives.md"):
+            self.assertIn(f"](../{target})", section)
+        examples = (REPO_DIR / "skills/add-objective/examples.md").read_text(encoding="utf-8")
+        for area in ("development", "use", "AIMS"):
+            self.assertIn(f"(area `{area}`)", examples)
 
     def test_review_report_is_up_to_date(self):
         data, body = read(REPO_DIR / REVIEWS)

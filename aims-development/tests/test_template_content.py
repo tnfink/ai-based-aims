@@ -76,6 +76,12 @@ class TemplateContentTest(unittest.TestCase):
         overview = (REPO_DIR / "reports" / "exceptions.md").read_text(encoding="utf-8")
         self.assertIn("| No exception is registered. |", overview)
 
+    def test_the_register_of_ai_objectives_is_empty(self):
+        directory = REPO_DIR / "registers" / "objectives"
+        self.assertEqual([path.name for path in directory.iterdir()], [".gitkeep"])
+        overview = (REPO_DIR / "reports" / "objectives.md").read_text(encoding="utf-8")
+        self.assertIn("| No AI objective is registered. |", overview)
+
     def test_contains_no_issue(self):
         self.assertEqual([p.name for p in (REPO_DIR / "issues").iterdir()], [".gitkeep"])
 

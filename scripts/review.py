@@ -12,7 +12,9 @@ Usage (from any directory of the AIMS repository):
 review interval, the key `review_interval_months` in the front matter of the policy
 policy/control-of-documented-information.md. A document with the key `end`, e.g. an exception,
 applies only until this date: its next review is at the latest on it, and after it, no review is
-recorded. If one file or date is invalid, nothing is changed.
+recorded. The next review of a document with the key `due`, e.g. an AI objective, is at the latest
+on this date; from this date on, the review interval applies again. If one file or date is invalid,
+nothing is changed.
 
 The script does not approve anything: a document with `approval: yes` still needs the approval of
 a person (section 5 of the policy; skill review-documents).
@@ -137,7 +139,9 @@ def record_review(
         end = to_date(str(document.meta["end"])) if "end" in document.meta else None
         if end and end < today:
             raise ReviewError(f"{document.path}: has ended on {end}; it is not reviewed any more")
-        result[document.path] = min(next_review, end) if end else next_review
+        due = to_date(str(document.meta["due"])) if "due" in document.meta else None
+        limits = [limit for limit in (end, due if due and reviewed < due else None) if limit]
+        result[document.path] = min([next_review, *limits])
         values = {
             "status": REVIEWED_STATUS,
             "reviewed": reviewed.isoformat(),

@@ -34,6 +34,7 @@ SETUP_FILES = (
     "setup/README.md",
     "setup/automatic-checks-task.md",
     "setup/no-git-server.md",
+    "setup/objectives-issue.md",
     "setup/scripts/check_state.py",
     "setup/scripts/init_aims.py",
     "setup/scripts/setup_aims.py",

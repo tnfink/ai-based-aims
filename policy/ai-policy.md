@@ -2,7 +2,7 @@
 id: POL-0004
 type: policy
 title: AI policy
-iso: [5.2, A.2.2, A.2.3, A.2.4]
+iso: [5.2, 6.2, A.2.2, A.2.3, A.2.4]
 owner: AI Officer
 status: draft
 approval: yes
@@ -52,8 +52,22 @@ The organization commits itself to
 ## 4. AI objectives
 
 The AI objectives put this policy into practice. Every objective serves a goal of section 1 or a
-principle of section 2, does not contradict the other principles, and is measurable where this is
-practicable.
+principle of section 2, does not contradict the other principles, takes the requirements that apply into
+account, and is measurable where this is practicable.
+
+- **Definition:** every objective is an entry in the [register of AI
+  objectives](../registers/objectives/). It names the target, the measures, the resources, the
+  responsible function, the due date and how the result is evaluated. The objectives also cover the
+  responsible development and the responsible use of AI systems.
+- **Approval:** [top management](roles.md#top-management) approves every objective, and every change of
+  its target or its due date. The [AI Officer](roles.md#ai-officer) is the owner of all objectives.
+- **Communication:** after the approval, the AI Officer informs the people concerned in the same way as
+  about this policy (section 7).
+- **Evaluation:** all objectives are evaluated as part of the management review and in their regular
+  reviews, which take place at the latest on the due date. The results are recorded in the entry. The
+  report [AI objectives](../reports/objectives.md) shows the progress of all objectives.
+- **Update:** the objectives are adapted when this policy, the requirements that apply or the AI systems
+  change.
 
 ## 5. Other policies
 

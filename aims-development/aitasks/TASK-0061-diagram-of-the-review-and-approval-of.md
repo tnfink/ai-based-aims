@@ -4,7 +4,7 @@
 |-------------------|---------------------------------------------------------------|
 | **ID**            | TASK-0061 |
 | **Short description** | Diagram of the review and approval of documents |
-| **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
+| **Status**        | waiting <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
 | **Dependencies**  | TASK-0014 |
 
@@ -54,18 +54,18 @@ with the AIMS every day. A diagram shows the steps at a glance.
 
 ## Acceptance criteria
 
-- [ ] Section 5 of the policy contains the rule on a refused approval, including what it means for a
+- [x] Section 5 of the policy contains the rule on a refused approval, including what it means for a
       document in force and for a draft, and the skill `review-documents` does not contradict it.
-- [ ] Section 5 contains the diagram with both starting points and the steps above. Every step and every arrow has its rule in
+- [x] Section 5 contains the diagram with both starting points and the steps above. Every step and every arrow has its rule in
       the text of the policy, and the diagram contains neither "pull request" nor "Git server".
 - [ ] The diagram is displayed correctly on GitHub: after the push, the user opens the policy there and
       confirms that the diagram is complete and readable. Until then, the task is `waiting`.
-- [ ] The setup with and without a Git server works, and a test in
+- [x] The setup with and without a Git server works, and a test in
       `aims-development/tests/test_setup_aims.py` checks that both versions of the policy contain the
       diagram.
-- [ ] The rows of `iso42001-map.md` affected by the change are updated, if their status or links
+- [x] The rows of `iso42001-map.md` affected by the change are updated, if their status or links
       change (at least 7.5 is checked).
-- [ ] `aims-development/scripts/check.sh` passes.
+- [x] `aims-development/scripts/check.sh` passes.
 
 ## History
 
@@ -74,3 +74,5 @@ with the AIMS every day. A diagram shows the steps at a glance.
 | Timestamp                | Status | Comment       |
 |--------------------------|--------|---------------|
 | 2026-12-28T16:18+0100 | open   | Task created  |
+| 2026-12-28T17:29+0100 | in-work | Implementation started |
+| 2026-12-28T17:34+0100 | waiting | Waiting for the user's check of the diagram on GitHub after the push |

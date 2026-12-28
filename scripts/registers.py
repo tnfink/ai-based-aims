@@ -9,6 +9,8 @@ Usage (from any directory of the AIMS repository):
     python3 scripts/registers.py new exception --title NAME --rule "POL-0004, section Principles" \\
         --applies-to DEPARTMENT --ai-systems "AIS-0002" --start YYYY-MM-DD --end YYYY-MM-DD \\
         --responsible FUNCTION --approvers "AI Officer"
+    python3 scripts/registers.py new objective --title NAME --goal "Principle: Fairness" \\
+        --area use --ai-systems "AIS-0002" --due YYYY-MM-DD --responsible FUNCTION
     python3 scripts/registers.py check        Check all entries; exit with 1 if one has errors
 
 A register is a directory with one file per entry, called <ID>-<short name>.md, e.g.
@@ -27,7 +29,7 @@ import argparse
 import re
 import sys
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 from pathlib import Path
 
@@ -49,7 +51,7 @@ class Field:
     """A front matter key of an entry; CHOICES are its valid values, if limited.
 
     REFERENCE is the type of the entries whose IDs are the valid values. MAX_ITEMS limits the length
-    of a list; 0 means no limit.
+    of a list; 0 means no limit. The value of a field that is not ASKED comes from the template.
     """
 
     key: str
@@ -60,6 +62,7 @@ class Field:
     required: bool = True
     reference: str = ""
     max_items: int = 0
+    asked: bool = True
 
 
 @dataclass(frozen=True)
@@ -67,7 +70,8 @@ class Register:
     """A register: its entries are DIRECTORY/PREFIX-<NNNN>-<short name>.md, created from TEMPLATE.
 
     APPROVAL is the value that the key `approval` must have, if it is fixed. With HAS_PERIOD, an
-    entry applies from the date in `start` to the date in `end`, and is approved before it starts.
+    entry applies from the date in `start` to the date in `end`. In a new entry, the date in the key
+    NOT_PAST must not be in the past.
     """
 
     directory: str
@@ -77,11 +81,14 @@ class Register:
     fields: tuple[Field, ...]
     approval: str = ""
     has_period: bool = False
+    not_past: str = ""
 
 
 # The roles the organization itself can have for an AI system (policy/roles.md).
 ORGANIZATION_ROLES = ("AI provider", "AI producer", "AI customer", "AI partner")
 LIFE_CYCLE_STATES = ("planned", "development", "operation", "retired")
+OBJECTIVE_AREAS = ("development", "use", "AIMS")
+PROGRESS = ("open", "achieved", "not achieved", "dropped")
 # The registers by the type of their entries (front matter key `type`).
 REGISTERS = {
     "ai-system": Register(
@@ -131,6 +138,38 @@ REGISTERS = {
         ),
         approval="yes",
         has_period=True,
+        not_past="start",
+    ),
+    "objective": Register(
+        directory="registers/objectives",
+        prefix="OBJ",
+        template="templates/registers/objective.md",
+        owner="AI Officer",
+        fields=(
+            Field("title", "short name of the objective"),
+            Field("goal", "goal or principle of the AI policy that it serves"),
+            Field("area", "what it concerns", OBJECTIVE_AREAS),
+            Field(
+                "ai_systems",
+                "IDs of the AI systems it concerns, separated by commas; empty if none or all",
+                is_list=True,
+                required=False,
+                reference="ai-system",
+            ),
+            Field("due", "date by which it is to be achieved (YYYY-MM-DD)", is_date=True),
+            Field("responsible", "function that works on the objective"),
+            Field("progress", "progress of the objective", PROGRESS, asked=False),
+            Field(
+                "approvers",
+                "role that approves it",
+                ("Top management",),
+                is_list=True,
+                max_items=1,
+                asked=False,
+            ),
+        ),
+        approval="yes",
+        not_past="due",
     ),
 }
 
@@ -210,9 +249,10 @@ def next_id(aims_dir: Path, register: Register) -> str:
 def new_entry(aims_dir: Path, entry_type: str, values: dict[str, Value], today: date) -> Path:
     """Create an entry with VALUES in the register of ENTRY_TYPE and return its path."""
     register = REGISTERS[entry_type]
-    errors = entry_errors(aims_dir, register, values)
-    if register.has_period and (start := valid_date(values.get("start"))) and start < today:
-        errors.append(f"'start' is in the past, but the entry is approved in advance: {start}")
+    asked = replace(register, fields=tuple(field for field in register.fields if field.asked))
+    errors = entry_errors(aims_dir, asked, values)
+    if (day := valid_date(values.get(register.not_past))) and day < today:
+        errors.append(f"'{register.not_past}' is in the past: {day}")
     if errors:
         raise RegisterError("; ".join(errors))
 
@@ -296,7 +336,7 @@ def parser() -> argparse.ArgumentParser:
     types = new.add_subparsers(dest="type", required=True)
     for entry_type, register in REGISTERS.items():
         entry = types.add_parser(entry_type, help=f"new entry in {register.directory}/")
-        for field in register.fields:
+        for field in (field for field in register.fields if field.asked):
             choices = f": {', '.join(field.choices)}" if field.choices else ""
             entry.add_argument(
                 f"--{field.key.replace('_', '-')}", dest=field.key, help=field.help + choices
@@ -318,7 +358,7 @@ def main(
             print(finding, file=sys.stderr)
         return 1 if findings else 0
     values: dict[str, Value] = {}
-    for field in REGISTERS[args.type].fields:
+    for field in (field for field in REGISTERS[args.type].fields if field.asked):
         value = (getattr(args, field.key) or "").strip()
         items = [item.strip() for item in value.split(",") if item.strip()]
         values[field.key] = items if field.is_list else value
