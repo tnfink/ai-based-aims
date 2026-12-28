@@ -34,8 +34,8 @@ words; read the standard itself for the requirements. Keep the map up to date wi
 | 4.2 Interested parties and their expectations          | implemented | [Context of the organization](policy/context-of-the-organization.md) |
 | 4.3 Scope of the AIMS                                  | implemented | [Context of the organization](policy/context-of-the-organization.md) |
 | 4.4 Establishing and running the AIMS                  | partial     | [Context of the organization](policy/context-of-the-organization.md) |
-| 5.1 Commitment of top management                       | open        |                |
-| 5.2 AI policy                                          | open        |                |
+| 5.1 Commitment of top management                       | partial     | [Tasks of top management](policy/roles.md#tasks-of-top-management), [AI policy](policy/ai-policy.md) |
+| 5.2 AI policy                                          | implemented | [AI policy](policy/ai-policy.md) |
 | 5.3 Roles, responsibilities and authorities            | partial     | [Role catalog](policy/roles.md) |
 | 6.1.1 Planning for risks and opportunities             | open        |                |
 | 6.1.2 Assessing AI risks                               | open        |                |
@@ -62,9 +62,9 @@ words; read the standard itself for the requirements. Keep the map up to date wi
 
 | Requirement                                            | Status      | Implementation |
 |--------------------------------------------------------|-------------|----------------|
-| A.2.2 Documented AI policy                             | open        |                |
-| A.2.3 Consistency with other policies                  | open        |                |
-| A.2.4 Regular review of the AI policy                  | open        |                |
+| A.2.2 Documented AI policy                             | partial     | [AI policy](policy/ai-policy.md) |
+| A.2.3 Consistency with other policies                  | implemented | [AI policy](policy/ai-policy.md) (section 5) |
+| A.2.4 Regular review of the AI policy                  | implemented | [AI policy](policy/ai-policy.md) (section 8) |
 | A.3.2 Assigned AI roles                                | partial     | [Role catalog](policy/roles.md), [overview of the AI systems](reports/ai-systems.md) (responsible for each AI system) |
 | A.3.3 Raising concerns about AI                        | open        |                |
 | A.4.2 Documenting the resources of AI systems          | partial     | [Register of AI systems](registers/ai-systems/), [overview of the AI systems](reports/ai-systems.md), [template of an entry](templates/registers/ai-system.md), [skill to add an AI system](skills/add-ai-system/SKILL.md) |

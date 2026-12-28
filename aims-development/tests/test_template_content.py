@@ -33,6 +33,7 @@ EXPECTED_PLACEHOLDERS = {
         "scope_boundaries",
         "scope_exclusions",
     ],
+    "policy/ai-policy.md": ["ai_goals", "other_policies", "ai_policy_communication"],
     "policy/roles.md": ["ai_officer_holder", "top_management_holder"],
 }
 
@@ -57,6 +58,11 @@ class TemplateContentTest(unittest.TestCase):
         for number, anchor in links:
             with self.subTest(section=number):
                 self.assertEqual(anchor, headings[number])
+
+    def test_the_ai_policy_has_six_principles(self):
+        text = (REPO_DIR / "policy" / "ai-policy.md").read_text(encoding="utf-8")
+        principles = text.split("\n## 2. Principles\n", 1)[1].split("\n## ", 1)[0]
+        self.assertEqual(len(re.findall(r"^- \*\*.+:\*\* ", principles, re.M)), 6)
 
     def test_the_register_of_ai_systems_is_empty(self):
         self.assertEqual(list((REPO_DIR / "registers" / "ai-systems").glob("*.md")), [])

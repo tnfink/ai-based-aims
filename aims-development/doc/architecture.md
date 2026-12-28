@@ -120,6 +120,22 @@ added the states' checks and the initialization script, TASK-0032 the setup.
   together in one table, because the skill asks one topic at a time, which takes too long for
   several AI systems. The list comes from the conversation and the context of the organization;
   no notes are stored for it. An organization can have no AI systems.
+- **AI policy and commitment of top management (TASK-0042, user decisions, 2026-12-28):**
+  `policy/ai-policy.md` is a complete standard text with six principles, which the organization
+  confirms or changes. Only what differs in every organization is a placeholder: the goals, the other
+  policies and the communication.
+  - *Setup:* a setup task of its own after the AI systems, because the policy depends on them and on
+    the context of the organization.
+  - *Tasks of top management:* a table with the evidence in `policy/roles.md`, so that the AI policy
+    stays short and can be given to interested parties without internal details. It names only
+    evidence that exists; later tasks add more.
+  - *Exceptions:* the AI Officer approves them in advance, with a reason and an end date. They get a
+    register of their own (TASK-0060). Discussed: the issue tracker; dropped, because an exception is
+    a decision that is valid for a certain time and not work to be finished. Also discussed: one
+    directory for all important events; dropped, because incidents need other information (TASK-0049).
+  - *Review:* the policy only lists the triggers for a review outside the interval and links to the
+    policy "Control of documented information" for the rest. A diagram belongs there (TASK-0061).
+  - *No new AIMS skill:* `review-documents` covers the review and the approval.
 - **AIMS without a Git server (TASK-0039, user decisions, 2026-12-25):** "no Git server" is a
   regular answer in the setup. The documents contain the texts for a Git server.
   `setup/no-git-server.md` lists every passage on the Git server and pull requests with its

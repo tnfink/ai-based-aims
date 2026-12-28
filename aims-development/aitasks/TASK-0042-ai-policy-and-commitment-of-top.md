@@ -4,7 +4,7 @@
 |-------------------|---------------------------------------------------------------|
 | **ID**            | TASK-0042 |
 | **Short description** | AI policy and commitment of top management |
-| **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
+| **Status**        | done <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
 | **Dependencies**  | TASK-0020, TASK-0023 |
 
@@ -74,20 +74,20 @@ of AI systems (TASK-0046), the communication plan of the whole AIMS and the awar
 
 ## Acceptance criteria
 
-- [ ] `policy/ai-policy.md` contains the contents above; its owner is the AI Officer, its approver is
+- [x] `policy/ai-policy.md` contains the contents above; its owner is the AI Officer, its approver is
       top management, and a test checks both.
-- [ ] The AI policy contains the six principles, the rule on exceptions and the triggers for a review
+- [x] The AI policy contains the six principles, the rule on exceptions and the triggers for a review
       outside the interval.
-- [ ] `policy/roles.md` describes the tasks of top management and where the evidence is found.
-- [ ] The new setup task asks the four questions above.
-- [ ] The setup fills in the new documents and leaves no placeholder; the first approval in the setup
+- [x] `policy/roles.md` describes the tasks of top management and where the evidence is found.
+- [x] The new setup task asks the four questions above.
+- [x] The setup fills in the new documents and leaves no placeholder; the first approval in the setup
       test includes the AI policy.
-- [ ] The decisions of the user are recorded in `aims-development/doc/architecture.md`; new
+- [x] The decisions of the user are recorded in `aims-development/doc/architecture.md`; new
       skills and registers are listed in `AGENTS.md`, section "Operating the AIMS", or at the
       place it refers to.
-- [ ] `iso42001-map.md` is updated accordingly: the status and the implementation links of every
+- [x] `iso42001-map.md` is updated accordingly: the status and the implementation links of every
       ISO/IEC 42001 requirement or Annex A control the change affects (at least 5.1, 5.2, A.2.2, A.2.3 and A.2.4).
-- [ ] `aims-development/scripts/check.sh` passes, also in an AIMS that was set up from the template
+- [x] `aims-development/scripts/check.sh` passes, also in an AIMS that was set up from the template
       (`aims-development/tests/test_setup_aims.py`).
 
 ## History
@@ -97,3 +97,5 @@ of AI systems (TASK-0046), the communication plan of the whole AIMS and the awar
 | Timestamp                | Status | Comment       |
 |--------------------------|--------|---------------|
 | 2026-12-25T14:32+0100 | open   | Task created  |
+| 2026-12-28T16:22+0100 | in-work | Implementation started |
+| 2026-12-28T16:23+0100 | done | All acceptance criteria and the Definition of Done are fulfilled |

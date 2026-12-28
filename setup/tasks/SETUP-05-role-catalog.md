@@ -24,7 +24,8 @@ are personal data and hard to remove from the Git history. The user may still gi
    *Proposal:* a function, e.g. "Managing directors"
 3. Which role approves which documents?
    *Proposal:* Top management approves the role catalog and the context of the organization; the
-   AI Officer approves all other documents.
+   AI Officer approves all other documents. Top management always approves the AI policy
+   (ISO/IEC 42001, chapter 5.2); this is already entered.
 4. Does the AIMS need further roles now?
    *Proposal:* none; they can be added later with the processes. For a further role, ask for its
    name, its responsibilities and who holds it.

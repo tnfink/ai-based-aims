@@ -2,7 +2,7 @@
 id: POL-0002
 type: policy
 title: Role catalog
-iso: [5.3, A.3.2]
+iso: [5.1, 5.3, A.3.2]
 owner: AI Officer
 status: draft
 approval: yes
@@ -15,7 +15,8 @@ next_review:
 This catalog defines the roles of the AI management system (AIMS) with their responsibilities
 and authorities, and who currently holds them (ISO/IEC 42001, chapter 5.3, and
 Annex A control A.3.2). It also contains the roles the organization itself can have for an AI
-system (chapter 4.1). It is the only place where AIMS roles are defined.
+system (chapter 4.1), and the tasks of top management for the AIMS (chapter 5.1). It is the only
+place where AIMS roles are defined.
 
 ## Rules
 
@@ -53,3 +54,18 @@ system (chapter 4.1). It is the only place where AIMS roles are defined.
 | <a id="ai-producer"></a>AI producer | Role of the organization for an AI system: designs, develops, tests, deploys or operates the AI system. | |
 | <a id="ai-customer"></a>AI customer | Role of the organization for an AI system: uses an AI system, or a product or service based on AI, that another organization provides. | |
 | <a id="ai-partner"></a>AI partner | Role of the organization for an AI system: supports the AI system of another organization, e.g. integrates it into other systems or supplies data for it. | |
+
+## Tasks of top management
+
+[Top management](#top-management) is committed to the AIMS and shows this by what it does. The
+column *Evidence* names where this can be seen; a cell with "-" means that the AIMS contains no
+evidence yet.
+
+| Task | Evidence |
+|------|----------|
+| Establishes the [AI policy](ai-policy.md), and makes sure that this policy and the AI objectives fit the strategy of the organization | Approval of the AI policy |
+| Assigns the roles, and supports the role holders in their own areas of responsibility | Column *Current role holders* of this catalog and the changes of it |
+| Makes sure that the requirements of the AIMS are part of the normal business processes | - |
+| Provides the resources for the AIMS, e.g. people, time and money | - |
+| Tells the organization why the AIMS is important and why its rules must be followed | Communication of the AI policy ([section 7](ai-policy.md#7-communication)) |
+| Makes sure that the AIMS achieves its intended results, supports everybody who contributes to it, and promotes its improvement | - |

@@ -79,7 +79,8 @@ class RoleCatalogTest(unittest.TestCase):
         self.assertGreater(checked, 0, "no document with owner or approvers found")
 
     def test_links_to_roles_point_to_existing_anchors(self):
-        anchors = {anchor for anchor, _ in self.rows}
+        headings = re.findall(r"^## (.+)$", CATALOG.read_text(encoding="utf-8"), re.M)
+        anchors = {anchor for anchor, _ in self.rows} | {role_id(name) for name in headings}
         checked = 0
         for path in aims_documents():
             for target in LINK.findall(path.read_text(encoding="utf-8")):

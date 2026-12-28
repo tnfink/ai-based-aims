@@ -99,7 +99,7 @@ used by several processes, e.g. policies and registers, have directories of thei
 
 | Directory or file | Content |
 |-------------------|---------|
-| [`policy/`](../policy/) | Policies that apply to the whole AIMS: this document, [Control of documented information](control-of-documented-information.md) and the [role catalog](roles.md) |
+| [`policy/`](../policy/) | Policies that apply to the whole AIMS: this document, the [AI policy](ai-policy.md), [Control of documented information](control-of-documented-information.md) and the [role catalog](roles.md) |
 | [`processes/`](../processes/) | One subdirectory per AIMS process with its description and its records |
 | [`registers/`](../registers/) | Registers: lists that the organization keeps up to date, one subdirectory per register and one file per entry, e.g. the [AI systems](../registers/ai-systems/) |
 | [`issues/`](../issues/) | Issue tracker: problems, questions and requests from the operation of the AIMS that have to be solved, one file per issue with its state; not the external and internal issues of section 2 |

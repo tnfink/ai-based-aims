@@ -62,6 +62,12 @@ ROLE_ANSWERS = {
     "ai_officer_holder": "Head of Quality",
     "top_management_holder": "Managing directors",
 }
+AI_POLICY = "policy/ai-policy.md"
+AI_POLICY_ANSWERS = {
+    "ai_goals": "The organization wants to answer questions faster.\n\nIt also wants to learn.",
+    "other_policies": "| Data protection | Chats contain personal data | It regulates the data |",
+    "ai_policy_communication": "- Employees: intranet\n- Interested parties: on request",
+}
 REGISTER = "registers/ai-systems"
 AI_SYSTEMS = {
     "Support chat": (
@@ -120,6 +126,10 @@ class SetupAimsTest(TemplateCopyTest):
             else:
                 self.succeed("set", key, value)
 
+    def fill_in_the_ai_policy(self):
+        for key, value in AI_POLICY_ANSWERS.items():
+            self.succeed(*self.set_lines(key, f"{value}\n"))
+
     def replace(self, name, old, new):
         file = self.aims / name
         text = file.read_text(encoding="utf-8")
@@ -168,7 +178,7 @@ class SetupAimsTest(TemplateCopyTest):
             path for d in ("policy", REGISTER) for path in (self.aims / d).glob("*.md")
         ]
         aims_documents.append(self.aims / "iso42001-map.md")
-        for approval, count in (("no", len(AI_SYSTEMS)), ("yes", 4)):
+        for approval, count in (("no", len(AI_SYSTEMS)), ("yes", 5)):
             files = [path for path in aims_documents if read(path)[0]["approval"] == approval]
             self.assertEqual(len(files), count)
             if approval == "yes":
@@ -253,11 +263,14 @@ class SetupAimsTest(TemplateCopyTest):
             self.record_the_ai_systems()
         self.succeed("done", "SETUP-06")
         self.commit("SETUP-06: AI systems of the organization")
+        self.fill_in_the_ai_policy()
+        self.succeed("done", "SETUP-07")
+        self.commit("SETUP-07: AI policy")
 
     def test_sets_up_the_aims(self):
         output = self.succeed("next")
         self.assertIn("The state is now 'in-setup'.", output)
-        self.assertIn("(0 of 7 done): SETUP-01", output)
+        self.assertIn("(0 of 8 done): SETUP-01", output)
         self.assertIn("## Questions", output)
         self.assertEqual(self.agents()[0]["aims_state"], "in-setup")
         self.assertNotIn("The state is now", self.succeed("next"))
@@ -266,7 +279,7 @@ class SetupAimsTest(TemplateCopyTest):
         data, body = self.agents()
         self.assertEqual(data["organization"], NAME)
         self.assertIn(f"# AGENTS.md: AI management system of {NAME}\n", body)
-        self.assertIn("(6 of 7 done): SETUP-07", self.succeed("next"))
+        self.assertIn("(7 of 8 done): SETUP-08", self.succeed("next"))
         in_setup = self.aims.with_name("in-setup")
         shutil.copytree(self.aims, in_setup, symlinks=True)
 
@@ -279,7 +292,7 @@ class SetupAimsTest(TemplateCopyTest):
         self.assertIn(SOURCE_SECTION, body)
         self.assertIn("\n## Operating the AIMS\n", body)
         self.commit("Finish the setup of the AIMS")
-        self.assertEqual(self.git("rev-list", "--count", "HEAD"), "8")
+        self.assertEqual(self.git("rev-list", "--count", "HEAD"), "9")
         self.check_ai_systems(AI_SYSTEMS)
         self.approve_all_documents()
         self.record_an_issue()
@@ -438,6 +451,16 @@ class SetupAimsTest(TemplateCopyTest):
         self.assertRegex(text, r"\|-+\|-+\|\n\| EU AI Act ")
         self.assertRegex(text, r"\|-+\|-+\|-+\|\n\| Customers ")
 
+    def test_fills_in_the_ai_policy(self):
+        self.succeed("next")
+        self.fill_in_the_ai_policy()
+        text = (self.aims / AI_POLICY).read_text(encoding="utf-8")
+        self.assertNotIn("TO-BE-SET", text)
+        for key, value in AI_POLICY_ANSWERS.items():
+            with self.subTest(key=key):
+                self.assertIn(f"\n{value}\n", text)
+        self.assertRegex(text, r"\|-+\|-+\|-+\|\n\| Data protection ")
+
     def test_tailors_the_role_catalog(self):
         self.succeed("next")
         self.tailor_the_role_catalog()
@@ -515,7 +538,7 @@ class SetupAimsTest(TemplateCopyTest):
         self.succeed("next")
         self.assertRefused("unknown setup task", "done", "SETUP-99")
         self.assertRefused("still open: SETUP-01", "done", "SETUP-02")
-        self.assertRefused("the final setup task", "done", "SETUP-07")
+        self.assertRefused("the final setup task", "done", "SETUP-08")
         self.succeed("done", "SETUP-01")
         self.assertRefused("already done", "done", "SETUP-01")
 

@@ -27,8 +27,13 @@ class TemplateCopyTest(unittest.TestCase):
         cls.addClassCleanup(tmp.cleanup)
         cls.source = Path(tmp.name).resolve()
         cls.use(cls, cls.source)
-        # A Git configuration independent of the developer's.
-        cls.config.write_text("[user]\n\tname = Test\n\temail = test@example.com\n", "utf-8")
+        # A Git configuration independent of the developer's, without the automatic maintenance: it
+        # runs in the background after a commit and deletes files while a test copies them.
+        cls.config.write_text(
+            "[user]\n\tname = Test\n\temail = test@example.com\n"
+            "[maintenance]\n\tauto = false\n[gc]\n\tauto = 0\n",
+            "utf-8",
+        )
         cls.prepare()
 
     @classmethod

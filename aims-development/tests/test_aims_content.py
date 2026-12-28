@@ -36,6 +36,7 @@ STATUS_VALUES = {"open", "partial", "implemented", "verified"}
 POLICY = "policy/control-of-documented-information.md"
 ROLE_CATALOG = "policy/roles.md"
 CONTEXT = "policy/context-of-the-organization.md"
+AI_POLICY = "policy/ai-policy.md"
 REVIEWS = "reports/reviews.md"
 AI_SYSTEMS = "reports/ai-systems.md"
 # Meta information keys of every AIMS document (aims-development/doc/architecture.md, topic 3).
@@ -121,6 +122,23 @@ class AimsContentTest(unittest.TestCase):
                     line for line in map_body.splitlines() if line.startswith(f"| {chapter} ")
                 )
                 self.assertIn(f"]({CONTEXT})", row)
+
+    def test_ai_policy(self):
+        data, _ = read(REPO_DIR / AI_POLICY)
+        self.assertEqual(data["id"], "POL-0004")
+        self.assertTrue(META_KEYS <= data.keys(), META_KEYS - data.keys())
+        self.assertEqual(data["owner"], "AI Officer")
+        self.assertApprovers(data)
+        self.assertIn("Top management", data["approvers"])
+
+        _, map_body = read(REPO_DIR / REQUIREMENTS_MAP)
+        for requirement in ("5.2", "A.2.2", "A.2.3", "A.2.4"):
+            with self.subTest(requirement=requirement):
+                self.assertIn(requirement, data["iso"])
+                row = next(
+                    line for line in map_body.splitlines() if line.startswith(f"| {requirement} ")
+                )
+                self.assertIn(f"]({AI_POLICY})", row)
 
     def test_the_policy_describes_the_structure(self):
         _, body = read(REPO_DIR / CONTEXT)
