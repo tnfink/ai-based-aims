@@ -19,47 +19,71 @@ understand what the script does and what the result is without reading its code.
 
 Make `scripts/reports.py` more usable for a human using the command line:
 
-- **Output of every run:** print one line per report with its path and its result, also if nothing
-  changed, and a short summary at the end. Example (the wording may differ):
+- **Output of every run:** print one line per report with its result, path and title, also if nothing
+  changed, and a short summary at the end. A report that did not exist before counts as updated.
+  Example:
 
   ```text
-  unchanged  reports/reviews.md     Documents due for review
-  updated    reports/ai-systems.md  AI systems
+  unchanged: reports/reviews.md (Documents due for review)
+  updated: reports/ai-systems.md (AI systems)
   2 reports: 1 updated, 1 unchanged
   ```
 
-- **Output of `--check`:** also one line per report (up to date or outdated) and a summary. If a
-  report is outdated, name the command that updates it.
+- **Output of `--check`:** also one line per report and a summary. If a report is outdated, name the
+  command that updates it. Example:
+
+  ```text
+  up to date: reports/reviews.md (Documents due for review)
+  outdated: reports/ai-systems.md (AI systems)
+  2 reports: 1 outdated, 1 up to date
+  To update them, run: python3 scripts/reports.py
+  ```
+
 - **Help text:** `--help` lists every generated report with its path and one sentence on its content,
-  and explains the exit codes (0, 1 and 2). The list is created from `REPORTS`, so that a new report
-  appears in the help text and in the output without further changes; extend the class `Report` by
-  what is needed for it.
+  and explains the exit codes:
+  - 0: all reports are up to date, or were updated
+  - 1: only with `--check`: at least one report is outdated
+  - 2: an error in a document or a wrong option; no report was written
+- **One source:** the list in the help text and the lines of the output are created from `REPORTS`, so
+  that a new report appears in both without further changes. Extend the class `Report` by a title and
+  a description. The title is also the title in the report itself; it must exist only once in the
+  code, so the build functions use the one of the entry.
 - **Errors:** if a document prevents creating the reports, the message still names the document and
-  the problem, and it also says that no report was written.
+  the problem, and it also says that no report was written. This is true, because all reports are
+  built before the first one is written.
 
 Constraints:
 
 - The exit codes, the content of the reports and the rule that an unchanged report is not rewritten
   stay as they are: the pre-commit hook, the skills, the setup and the tests rely on them.
-- Messages on outdated reports and errors stay on the standard error output. The pre-commit hook
-  hides the standard output, so a commit prints nothing new.
-- Plain text without colors, so that the output is readable in every terminal and in log files.
+- **Output streams:** errors, the lines `outdated: ...` and the command that updates the reports go to
+  the standard error output, everything else to the standard output. If all reports are up to date,
+  the standard error output stays empty. The pre-commit hook hides the standard output, so a commit
+  prints nothing new.
+- Plain text without colors, so that the output is readable in every terminal and in log files, and in
+  UTF-8 on every system, as in `scripts/registers.py`.
+- Update the texts that explain how to add a report: the comment at the beginning of the script, the
+  section "Generated reports" of `AGENTS.md` and `aims-development/doc/architecture.md`, topic 12.
 
 Out of scope: new reports, options to create single reports, and the output of the other AIMS
-scripts (`scripts/registers.py`, `scripts/review.py`).
+scripts (`scripts/registers.py`, `scripts/review.py`, `scripts/issues.py`).
 
 ## Acceptance criteria
 
-- [ ] `python3 scripts/reports.py` prints one line with path and result for every report and a
-      summary, both if reports were updated and if all are unchanged; tests cover both cases.
-- [ ] `python3 scripts/reports.py --check` prints the result for every report and a summary; for an
-      outdated report, it names the command that updates it. Tests cover both cases.
+- [ ] `python3 scripts/reports.py` prints one line with result, path and title for every report and the
+      summary. Tests cover a run that updates reports and one in which all are unchanged.
+- [ ] `python3 scripts/reports.py --check` prints the result for every report and the summary; if a
+      report is outdated, it names the command that updates it. Tests cover both cases, including the
+      output streams.
 - [ ] `python3 scripts/reports.py --help` lists every report in `REPORTS` with its path and its
-      content, and explains the exit codes; a test checks that no report is missing.
+      description, and explains the three exit codes; a test compares it with `REPORTS`.
 - [ ] An error in a document leads to a message that names the document and says that no report was
-      written; a test covers it.
-- [ ] The exit codes and the content of the generated reports are unchanged.
-- [ ] A commit in which the pre-commit hook updates a report prints no output of `reports.py`.
+      written; a test covers it, also with `--check`, and checks that no report file was created.
+- [ ] The exit codes are unchanged, and `git diff reports/` is empty after running the new version on the
+      unchanged documents.
+- [ ] A test in `aims-development/tests/test_aims_content.py` (`PreCommitHookTest`) shows that a commit in
+      which the hook updates a report prints no output of `reports.py`.
+- [ ] The texts on adding a report name the title and the description.
 - [ ] `iso42001-map.md` is checked, and updated if the change affects a requirement.
 - [ ] `aims-development/scripts/check.sh` passes.
 
