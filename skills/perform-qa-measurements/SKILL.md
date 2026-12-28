@@ -36,7 +36,7 @@ fills in its command.
 | QA-13 | M4 Standard-library-only check       | `python3 -m unittest discover -s aims-development/tests -t aims-development -p test_stdlib_only.py` | exit code 0, "OK" (also part of QA-7) | active |
 | QA-14 | M5 Security rules in Ruff            | `ruff check`       | exit code 0 (the `S` rules are part of QA-8) | active |
 | QA-15 | M6 CI on GitHub Actions              | `gh run list --workflow checks.yml --branch main --limit 1 --json status,conclusion,headSha,url` | `conclusion` is `success` | active |
-| QA-16 | M8 Mermaid syntax check              | -                  | -                              | planned (TASK-0064) |
+| QA-16 | M8 Mermaid syntax check              | `python3 aims-development/scripts/check_diagrams.py` | exit code 0, "0 with errors" | active |
 
 QA-15 reads the last CI run on the main branch of the repository's own GitHub remote; it does
 not start one. Report the commit it ran for (`headSha`) and whether it is the current commit

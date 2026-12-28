@@ -10,6 +10,7 @@
 #   tests of the scripts      aims-development/scripts/test.sh
 #   consistency checks        aims-development/scripts/check-consistency.sh
 #   unit tests                python3 -m unittest discover (aims-development/tests/)
+#   diagrams                  aims-development/scripts/check_diagrams.py (needs mermaidx)
 #   state of the AIMS         setup/scripts/check_state.py (until setup/ is removed)
 #   lint                      ruff check
 #   format                    ruff format --check
@@ -64,6 +65,7 @@ $out
 step "Tests of the scripts" aims-development/scripts/test.sh
 step "Consistency checks" aims-development/scripts/check-consistency.sh
 step "Unit tests" python3 -m unittest discover -s aims-development/tests -t aims-development
+step "Diagrams" python3 aims-development/scripts/check_diagrams.py
 # Exists only until the end of the setup (setup/README.md).
 if [ -e setup/scripts/check_state.py ]; then
     step "State of the AIMS" python3 setup/scripts/check_state.py

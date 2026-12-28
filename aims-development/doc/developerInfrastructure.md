@@ -14,6 +14,7 @@ is needed, add it to this document first, so the whole team installs it.
 | Python | 3.12            | Language of the AIMS scripts and their tests               | `python3 --version` |
 | Git    | 2.20            | Version control                                            | `git --version`     |
 | Ruff   | 0.17.6          | Static quality check of the Python code (lint and format)  | `ruff --version`    |
+| mermaidx | 0.11.4        | Syntax check of the Mermaid diagrams (QA-16)               | `mermaidx --version` |
 
 ### Bash
 
@@ -56,6 +57,18 @@ stable release, as findings can differ between versions. The CI uses exactly thi
 - **macOS:** `brew install ruff`, or `pipx install ruff==0.17.6` for exactly this version.
 - **Linux / Windows:** `pipx install ruff==0.17.6` (see the
   [Ruff installation guide](https://docs.astral.sh/ruff/installation/)).
+
+### mermaidx
+
+[mermaidx](https://github.com/MohammadRaziei/mermaidx) (MIT license) runs the original Mermaid library
+without Node.js and without a browser. Version 0.11.4 is the version the check was set up with. The CI
+uses exactly this version: change `MERMAIDX_VERSION` in `.github/workflows/checks.yml` together with it.
+The project marks itself as beta; the user accepted this in TASK-0014.
+
+- **All systems:** `pipx install mermaidx==0.11.4`.
+- **Macs with an Intel processor:** there is no ready-made package of the component `quickjs-ng` (state
+  2026-12-28), so `pipx` has to build it with a C compiler, e.g. of the Xcode Command Line Tools
+  (`xcode-select --install`). This has not been tested.
 
 ## Optional tools
 

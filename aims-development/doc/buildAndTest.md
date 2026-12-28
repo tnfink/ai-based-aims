@@ -21,6 +21,7 @@ every failed step, and exits with 1 if a step failed. Run it before every commit
 | Tests of the scripts  | `aims-development/scripts/test.sh` | The Bash scripts in `aims-development/scripts/` |
 | Consistency checks    | `aims-development/scripts/check-consistency.sh` | Scripts, task files, skills and Markdown links  |
 | Unit tests            | `python3 -m unittest discover -s aims-development/tests -t aims-development` | The AIMS scripts, e.g. the report runner, and the AIMS documents in the main directory (tests in `aims-development/tests/`), and that the Python code imports only the standard library (QA-13) |
+| Diagrams              | `python3 aims-development/scripts/check_diagrams.py` | The syntax of all Mermaid diagrams in the Markdown files (QA-16) |
 | Lint                  | `ruff check`                    | Static quality check of the Python code, including the security rules `S` (QA-14) |
 | Format                | `ruff format --check`           | Formatting of the Python code                   |
 
@@ -28,6 +29,9 @@ The option `-t` is needed because `aims-development` is not a valid name of a Py
 package is `tests`. To run only one test file, add e.g. `-p test_reports.py`.
 
 To fix formatting findings, run `ruff format` (this changes files).
+
+A finding in a diagram names the file and the line where the diagram starts. The line in the message of
+Mermaid can be wrong, e.g. if a bracket is not closed.
 
 ## Checks on GitHub (CI)
 
@@ -51,8 +55,8 @@ gh run list --workflow checks.yml --branch main --limit 1
 gh run view <run ID> --log-failed
 ```
 
-The workflow uses the versions set in its variables `PYTHON_VERSION` and `RUFF_VERSION`; keep them
-equal to the versions in `aims-development/doc/developerInfrastructure.md`. The workflow only
+The workflow uses the versions set in its variables `PYTHON_VERSION`, `RUFF_VERSION` and
+`MERMAIDX_VERSION`; keep them equal to the versions in `aims-development/doc/developerInfrastructure.md`. The workflow only
 reads the repository.
 
 The workflow is part of every AIMS created from the template. An organization that does not

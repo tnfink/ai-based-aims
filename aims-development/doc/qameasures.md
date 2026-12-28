@@ -45,8 +45,16 @@ because `mermaid-cli` needs Node.js. It is now done with [mermaidx](https://gith
 library, so its result should be close to that of the Git server, for all diagram types. The check is
 mandatory everywhere, so that errors are found before the push. Accepted disadvantages: one more tool
 for everybody who runs the checks, also in every AIMS; mermaidx is marked as beta, is mainly maintained
-by one person and has no command that only checks. The tools were compared by their documentation;
-TASK-0064 starts with a trial. Alternatives discussed:
+by one person and has no command that only checks, so the check draws the diagrams and discards the
+pictures.
+
+*Trial (TASK-0064, 2026-12-28):* mermaidx 0.11.4 on macOS (Apple processor, Python 3.15) draws all diagrams
+of the repository, in about 1 to 2 seconds each. It ends with an error for an unknown diagram type, a
+bracket that is not closed, an arrow without a target and a wrong arrow (`->`). The line in the message can
+be wrong: for a bracket that is not closed, it is the end of the diagram. The check therefore names the
+line where the diagram starts.
+
+Alternatives discussed:
 
 - *No automatic check:* no new tool, but an error is missed if nobody looks at the diagram.
 - *`mermaid-cli` only on GitHub:* the official tool, but it needs Node.js and a browser, and errors show

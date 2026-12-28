@@ -69,8 +69,9 @@ with skills and scripts. The context and constraints of the AIMS are described i
 `aims-development/doc/context.md`.
 
 **Tech stack:** Python 3.12 or later with the standard library only (AIMS scripts), Markdown
-with a front matter subset for all AIMS documents, Git; `unittest` for the tests and Ruff for
-the static quality check. There is no build step. The commands to test and check are in
+with a front matter subset for all AIMS documents, Git; `unittest` for the tests, Ruff for
+the static quality check and mermaidx for the syntax check of the diagrams. There is no build
+step. The commands to test and check are in
 [`aims-development/doc/buildAndTest.md`](aims-development/doc/buildAndTest.md).
 
 Keep this section and `README.md` up to date.

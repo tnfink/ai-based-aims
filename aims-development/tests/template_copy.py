@@ -11,7 +11,7 @@ from pathlib import Path
 from tests.aims_documents import REPO_DIR
 
 INIT_SCRIPT = "setup/scripts/init_aims.py"
-CHECK_TOOLS = ("bash", "python3", "ruff")
+CHECK_TOOLS = ("bash", "python3", "ruff", "mermaidx")
 HAS_CHECK_TOOLS = all(shutil.which(tool) for tool in CHECK_TOOLS)
 
 

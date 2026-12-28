@@ -4,7 +4,7 @@
 |-------------------|---------------------------------------------------------------|
 | **ID**            | TASK-0064 |
 | **Short description** | Check the syntax of the Mermaid diagrams (QA measure M8) |
-| **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
+| **Status**        | waiting <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
 | **Dependencies**  | TASK-0014 |
 
@@ -81,19 +81,19 @@ Out of scope: checking the layout or the content of the diagrams, creating pictu
 
 ## Acceptance criteria
 
-- [ ] The result of the trial is recorded in `aims-development/doc/qameasures.md`: version, systems, the
+- [x] The result of the trial is recorded in `aims-development/doc/qameasures.md`: version, systems, the
       kinds of errors that are found and the time per diagram.
-- [ ] `aims-development/scripts/check.sh` checks every `mermaid` block of the repository and passes.
-- [ ] With a syntax error in a diagram, `check.sh` fails and names the file, the line and the error, without
+- [x] `aims-development/scripts/check.sh` checks every `mermaid` block of the repository and passes.
+- [x] With a syntax error in a diagram, `check.sh` fails and names the file, the line and the error, without
       a traceback (tried with the real mermaidx).
-- [ ] Without mermaidx, `check.sh` fails and says how to install it.
-- [ ] Automated tests cover a valid diagram, an invalid diagram, several blocks in one file (one of them
+- [x] Without mermaidx, `check.sh` fails and says how to install it.
+- [x] Automated tests cover a valid diagram, an invalid diagram, several blocks in one file (one of them
       indented), a `mermaid` block inside another code block, a repository without diagrams and the missing
       tool; they pass without mermaidx.
-- [ ] The check of the standard library (QA-13) includes the new script.
-- [ ] mermaidx is listed in `aims-development/doc/developerInfrastructure.md` with the same version as in
+- [x] The check of the standard library (QA-13) includes the new script.
+- [x] mermaidx is listed in `aims-development/doc/developerInfrastructure.md` with the same version as in
       `.github/workflows/checks.yml`.
-- [ ] A set-up AIMS passes `check.sh` with the new step (`aims-development/tests/test_setup_aims.py`), and
+- [x] A set-up AIMS passes `check.sh` with the new step (`aims-development/tests/test_setup_aims.py`), and
       its documents name mermaidx where they name Ruff.
 - [ ] After the push, all three jobs of the workflow on GitHub pass. Until then, the task is `waiting`.
 
@@ -104,3 +104,5 @@ Out of scope: checking the layout or the content of the diagrams, creating pictu
 | Timestamp                | Status | Comment       |
 |--------------------------|--------|---------------|
 | 2026-12-28T17:22+0100 | open   | Task created  |
+| 2026-12-28T17:45+0100 | in-work | Implementation started |
+| 2026-12-28T17:47+0100 | waiting | Waiting for a GitHub run in which all three jobs pass |

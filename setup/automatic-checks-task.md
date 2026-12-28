@@ -10,7 +10,7 @@ this server runs the checks, errors in the AIMS are only found if somebody runs
   (`policy/control-of-documented-information.md`, section 2) that runs
   `aims-development/scripts/check.sh` on Linux for every push to the main branch and every merge
   request (pull request). If a check fails, the pipeline fails.
-- The pipeline uses Python and Ruff in the versions named in
+- The pipeline uses Python, Ruff and mermaidx in the versions named in
   `aims-development/doc/developerInfrastructure.md`. It also needs Git and Bash. Add the tools and
   images the pipeline uses to this document.
 - Ask the user before the implementation:

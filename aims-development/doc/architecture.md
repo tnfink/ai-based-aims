@@ -315,8 +315,8 @@ new document.
 **Decision:** all documents of the AIMS follow these conventions:
 
 - Markdown with relative links between documents; Mermaid diagrams in fenced `mermaid` blocks
-  (confirmed by the user in TASK-0014, 2026-12-28; alternatives below). TASK-0064 adds an
-  automatic check of their syntax (QA-16 in `aims-development/doc/qameasures.md`).
+  (confirmed by the user in TASK-0014, 2026-12-28; alternatives below). Their syntax is
+  checked automatically (QA-16 in `aims-development/doc/qameasures.md`).
 - Every document starts with a YAML front matter, restricted to a simple subset: only flat
   `key: value` pairs and lists in the form `[a, b]`, so that scripts can read it with Python
   without additional libraries. Example:
@@ -740,7 +740,8 @@ must be right for the template developers, who make most commits.
 
 ## 10. Build tool, test framework and static quality check
 
-These tools are only needed for the development of aica-ai-ms, not by the organizations.
+These tools are needed for the development of aica-ai-ms and to run the checks in an AIMS, but not to
+read or use the AIMS documents.
 
 **Decision:**
 
@@ -754,6 +755,11 @@ These tools are only needed for the development of aica-ai-ms, not by the organi
   result.
 - **Static quality check:** Ruff (MIT license) for linting and formatting, a developer-only
   tool installed e.g. with Homebrew or `pipx`. TASK-0006 fixes its version (a stable release).
+- **Syntax check of the diagrams (TASK-0014, TASK-0064, user decisions, 2026-12-28):**
+  `aims-development/scripts/check_diagrams.py` draws every Mermaid diagram with mermaidx (MIT license),
+  a required tool like Ruff, and reports the errors. The script is written in Python (topic 5) and calls
+  mermaidx as a command, so it needs only the standard library. The alternatives and the reasons are in
+  `aims-development/doc/qameasures.md`.
 - **CI (TASK-0013, user decisions, 2026-12-24):** the GitHub Actions workflow
   `.github/workflows/checks.yml` runs `aims-development/scripts/check.sh` on Linux and macOS and
   the unit tests on Windows, all with Python 3.12, for every push and pull request. It has only

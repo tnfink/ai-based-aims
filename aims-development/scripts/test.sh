@@ -401,7 +401,7 @@ test_check_all() {
     make_check_all_repo "$repo"
     check "check.sh passes when all steps pass" env PATH="$repo/bin:$PATH" "$repo/$DEV/scripts/check.sh"
     out="$(PATH="$repo/bin:$PATH" "$repo/$DEV/scripts/check.sh")"
-    check_equal "check.sh prints one OK line per step" "5" "$(printf '%s\n' "$out" | grep -c '^OK ')"
+    check_equal "check.sh prints one OK line per step" "6" "$(printf '%s\n' "$out" | grep -c '^OK ')"
 
     mkdir -p "$repo/setup/scripts" && touch "$repo/setup/scripts/check_state.py"
     out="$(PATH="$repo/bin:$PATH" "$repo/$DEV/scripts/check.sh")"
@@ -412,6 +412,7 @@ test_check_all() {
     printf '#!/usr/bin/env bash\necho "lint finding in $*"\nexit 1\n' > "$repo/bin/ruff"
     check_fails "check.sh fails when a step fails" env PATH="$repo/bin:$PATH" "$repo/$DEV/scripts/check.sh"
     out="$(PATH="$repo/bin:$PATH" "$repo/$DEV/scripts/check.sh")"
+    check_contains "check.sh checks the diagrams" "$out" "OK    Diagrams"
     check_contains "check.sh reports the failed step" "$out" "FAIL  Lint"
     check_contains "check.sh runs the steps after a failure" "$out" "FAIL  Format"
     check_contains "check.sh keeps the earlier steps" "$out" "OK    Unit tests"

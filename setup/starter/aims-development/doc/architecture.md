@@ -79,8 +79,8 @@ created from the AIMS template aica-ai-ms and is not updated from it automatical
 
 ## 10. Tests and static quality check
 
-There is no build step. Tests use `unittest`, the static quality check is Ruff, and
-`aims-development/scripts/check.sh` runs everything (see
+There is no build step. Tests use `unittest`, the static quality check is Ruff,
+mermaidx checks the syntax of the Mermaid diagrams, and `aims-development/scripts/check.sh` runs everything (see
 `aims-development/doc/buildAndTest.md`). On GitHub, the workflow
 `.github/workflows/checks.yml` runs the checks for every push and pull request; an AIMS that is
 not on GitHub does not need it and can delete it.

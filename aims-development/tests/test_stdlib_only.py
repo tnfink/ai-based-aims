@@ -11,12 +11,12 @@ from pathlib import Path
 
 REPO_DIR = Path(__file__).resolve().parent.parent.parent
 # setup/scripts/ exists only until the end of the setup.
-CHECKED_DIRS = ["scripts", "setup/scripts", "aims-development/tests"]
+CHECKED_DIRS = ["scripts", "setup/scripts", "aims-development/scripts", "aims-development/tests"]
 # The scripts (e.g. frontmatter, reports, init_aims) and the helpers of the tests may be imported
 # everywhere.
-OWN_MODULES = {
-    path.stem for d in ("scripts", "setup/scripts") for path in (REPO_DIR / d).glob("*.py")
-} | {"tests"}
+OWN_MODULES = {path.stem for d in CHECKED_DIRS[:3] for path in (REPO_DIR / d).glob("*.py")} | {
+    "tests"
+}
 
 
 def non_stdlib_imports(path: Path, own: set[str] = OWN_MODULES) -> list[str]:
@@ -39,7 +39,7 @@ def python_files() -> list[Path]:
 class StdlibOnlyTest(unittest.TestCase):
     def test_project_imports_only_the_standard_library(self):
         files = python_files()
-        self.assertTrue(files)
+        self.assertIn(REPO_DIR / "aims-development" / "scripts" / "check_diagrams.py", files)
         if (REPO_DIR / "setup").is_dir():
             self.assertIn(REPO_DIR / "setup" / "scripts" / "init_aims.py", files)
         for path in files:
