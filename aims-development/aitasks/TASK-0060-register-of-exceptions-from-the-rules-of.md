@@ -57,16 +57,20 @@ possible.
 
 **Life of an exception**
 
-1. *Draft:* `registers.py new exception` creates it with `status: draft`. It refuses a start date in
+1. *Draft:* `registers.py new exception` creates it with `status: draft`, in the branch of its approval
+   (section 4 of `policy/control-of-documented-information.md`), so that an exception that is refused
+   never gets into the main branch. It refuses a start date in
    the past, because an exception is approved in advance.
 2. *Approval:* like every document with `approval: yes` (section 5 of
    `policy/control-of-documented-information.md`), with and without a Git server. Before the merge, the
    skill checks that the start date has not passed; otherwise the start date is moved.
 3. *Review:* `scripts/review.py done` sets `next_review` for an exception to the earlier one of its end
-   date and the date calculated from the review interval.
+   date and the date calculated from the review interval. The end date may be the day of the review
+   itself, e.g. for an exception of one day; after the end date, `done` is refused.
 4. *Extension:* a later end date in the same entry. It needs a new approval before the old end date.
 5. *End:* after its end date, the exception no longer applies, even if nobody has changed the entry.
-   The entry is then set to `status: withdrawn`, which removes it from the due reviews; it stays in the
+   The entry is then set to `status: withdrawn` by hand, after the user has confirmed it.
+   This removes it from the due reviews; it stays in the
    register as evidence. This needs no approval, because the approval was valid only until the end date.
    Ending an exception earlier is a change of its meaning and needs an approval.
 
@@ -78,7 +82,8 @@ title, rule, for whom, AI systems, start, end, responsible function and status, 
 first. It also contains the withdrawn ones, because an auditor must be able to see them. It does not
 depend on the current date (topic 12).
 
-**Checks** of `registers.py check`: a missing or invalid date, an end before the start, a reference to an
+**Checks** of `registers.py check`: a missing or invalid date, an end before the start, a `next_review`
+after the end (e.g. after an exception was shortened by hand), a reference to an
 AI system that does not exist, a missing required value, and an approving role other than the two
 above.
 
@@ -108,7 +113,8 @@ timeline of all events.
       management, and refuses a start date in the past. Tests cover this and every error listed under
       "Checks"; the tests of the register of AI systems still pass.
 - [ ] A test shows that `scripts/review.py done` sets `next_review` to the end date of a short exception
-      and to the calculated date of a long one, that an exception is due on its end date, and that a
+      and to the calculated date of a long one, that it accepts an exception that ends on the day of the
+      review and refuses one that has ended, that an exception is due on its end date, and that a
       withdrawn one is not due any more.
 - [ ] `reports/exceptions.md` shows all exceptions, including the withdrawn ones, with the contents above;
       a test covers it, also without any entry.
