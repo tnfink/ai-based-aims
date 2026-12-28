@@ -23,7 +23,7 @@ that do not apply.
 - **One source:** avoid a second list to be maintained by hand. Propose to the user how the
   statement and `iso42001-map.md` fit together, e.g. extend the map or generate the statement
   from the map and the risks.
-- **Comparison with the risk treatment:** the controls named in the mitigation activities
+- **Comparison with the risk treatment:** the controls named in the risks
   (TASK-0041) are compared with the statement: a control that is needed must not be excluded.
 - **Approval:** the statement and the plan for the risk treatment, including the remaining
   risks, are approved by the management role the user decides on.
@@ -43,7 +43,7 @@ that do not apply.
 
 - [ ] The statement covers all 38 controls of Annex A and can contain additional controls.
 - [ ] A check finds a control without a decision or reason, and an excluded control that a
-      mitigation activity uses; tests check each case.
+      risk names; tests check each case.
 - [ ] There is only one place to maintain for each piece of information.
 - [ ] The approval of the statement and of the remaining risks is described.
 - [ ] The decisions of the user are recorded in `aims-development/doc/architecture.md`; new

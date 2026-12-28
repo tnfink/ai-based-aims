@@ -22,7 +22,7 @@ removed, so that the same problem does not happen again.
 - **Nonconformities and corrective actions:** a process and records for every deviation: what
   happened, immediate reaction, cause, whether it can occur elsewhere, corrective action,
   responsible role, due date and check of the effect. Decide with the user whether these
-  actions and the mitigation activities of TASK-0041 have the same form, and whether they are
+  actions have the same form as the mitigation activities of TASK-0041, which are issues, and whether they are
   tracked with the issue tracker of TASK-0058.
   *Example from the second trial setup (TASK-0054):* the entry of an AI system that sorts job
   applications says that applicants are not told about the use of AI, but the context document lists
