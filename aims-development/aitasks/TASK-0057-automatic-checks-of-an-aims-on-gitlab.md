@@ -1,9 +1,9 @@
-# TASK-0057: Automatic checks of an AIMS on GitLab
+# TASK-0057: Setup offers a task for automatic checks on the Git server
 
 | Field             | Value                                                         |
 |-------------------|---------------------------------------------------------------|
 | **ID**            | TASK-0057 |
-| **Short description** | Automatic checks of an AIMS on GitLab |
+| **Short description** | Setup offers a task for automatic checks on the Git server |
 | **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
 | **Dependencies**  | none |
@@ -15,34 +15,58 @@ The template contains a workflow that checks every change on GitHub
 where this workflow has no effect: errors in the AIMS documents are only found if somebody runs the
 checks locally. This also affects changes approved by merge request.
 
+A pipeline for GitLab in the template would have to be maintained and tested on a server that the
+template does not use. Instead, the setup offers to create an AI task, with which the organization
+sets up its own pipeline later and tests it on its own server (decided by the user on 2026-12-28).
+
 ## Task description
 
-- Add a GitLab pipeline that runs the same checks as the GitHub workflow on Linux,
-  `aims-development/scripts/check.sh`, for every push to the main branch and every merge request.
-- Use Python and Ruff in the versions of `aims-development/doc/developerInfrastructure.md`, and add
-  the tools and images the pipeline needs there.
-- Like the GitHub workflow, the pipeline must work in the template and in every state of an AIMS, and
-  an organization that does not use GitLab can delete it.
-- Update the places that describe the checks on the Git server: the table in
-  `policy/context-of-the-organization.md` ("Structure of the AIMS"),
-  `aims-development/doc/buildAndTest.md`, `aims-development/doc/qameasures.md`, both architecture
-  documents (topic 10 and `setup/starter/`), and the skill `perform-qa-measurements`, if it is to read
-  the result.
-- Decide with the user before the implementation:
-  - whether the setup removes the files of the Git server that is not used;
-  - on which GitLab server the pipeline is tested, because the template is on GitHub.
-- Out of scope: other Git servers; macOS and Windows on GitLab.
+- **Question in `setup/tasks/SETUP-03-documented-information.md`:** if the organization uses a Git
+  server other than GitHub (e.g. GitLab), offer to create an AI task to set up automatic checks when
+  the AIMS is `operational`. Explain in one sentence what they are good for. On GitHub, the workflow
+  already exists; without a Git server, there is nothing to offer. Do not ask in these two cases.
+- **Creating the task:** after a "yes", the AI creates the task with
+  `aims-development/scripts/tasks.sh new ... --body FILE`. The text of the sections is in a file in
+  `setup/`, so that the AI does not have to invent it; the AI only fills in the name of the Git server.
+  The task belongs to the commit of `SETUP-03` and stays when `setup/` is removed.
+- **Content of the created task:** it describes the goal and contains no finished pipeline:
+  - run `aims-development/scripts/check.sh` on Linux for every push to the main branch and every pull
+    request (merge request);
+  - use Python and Ruff in the versions of `aims-development/doc/developerInfrastructure.md`;
+  - ask the user which runners the Git server provides;
+  - test on the Git server that the pipeline passes, and that it fails if a check fails;
+  - describe the pipeline in the structure table of `policy/context-of-the-organization.md`, in
+    `aims-development/doc/buildAndTest.md` and in `aims-development/doc/architecture.md`;
+  - ask the user whether the unused workflow `.github/workflows/checks.yml` is deleted, together with
+    the texts that describe it.
+
+  It fulfills `aims-development/doc/aiTaskDefinitionOfReady.md` and refers only to files that exist
+  after the end of the setup.
+- **End of the setup:** `SETUP-07` tells the user which AI tasks are open, if there are any, and that
+  the AI implements them when asked, e.g. "implement TASK-0001".
+- **Tests that stay in every AIMS** must also pass if the organization has added its pipeline and
+  deleted the GitHub workflow. Check in particular the test of the structure table in
+  `aims-development/tests/test_aims_content.py`, and correct it if necessary.
+- **Documentation:** record the decision and the reason in `aims-development/doc/architecture.md`
+  (topic 10), and mention the offer where `aims-development/doc/buildAndTest.md` says that the GitHub
+  workflow can be deleted, in a form that is also correct in an AIMS that is set up.
+- Out of scope: a pipeline for GitLab or another Git server in the template; reading its result with
+  the skill `perform-qa-measurements`, which reports QA-15 as *not run* outside GitHub, as before.
 
 ## Acceptance criteria
 
-- [ ] The decisions listed above are agreed with the user and recorded in
-      `aims-development/doc/architecture.md`.
-- [ ] The pipeline has run successfully on a GitLab server for a push and for a merge request, and
-      it fails if a check fails.
-- [ ] The documents listed above describe the pipeline.
+- [ ] `SETUP-03` contains the offer with its condition, and the steps to create the task.
+- [ ] A test in `aims-development/tests/test_setup_aims.py` creates the task from the text in `setup/`
+      in a temporary copy: it is well-formed (`tasks.sh check`), contains no placeholder, and still
+      exists after the end of the setup, where `aims-development/scripts/check.sh` passes.
+- [ ] A setup without the task still works, with and without a Git server.
+- [ ] `SETUP-07` tells the user about open AI tasks.
+- [ ] The tests that stay in every AIMS pass in a copy without `.github/workflows/checks.yml` and its
+      row in the structure table.
+- [ ] `aims-development/doc/architecture.md` contains the decision and its reason.
 - [ ] The rows of `iso42001-map.md` affected by the change are updated, if their status or links
       change.
-- [ ] `aims-development/scripts/check.sh` passes, also in an AIMS that was set up from the template.
+- [ ] `aims-development/scripts/check.sh` passes.
 
 ## History
 
