@@ -4,7 +4,7 @@
 |-------------------|---------------------------------------------------------------|
 | **ID**            | TASK-0014 |
 | **Short description** | Re-evaluate Mermaid for diagrams and its syntax check |
-| **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
+| **Status**        | done <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none|
 | **Dependencies**  | TASK-0007 |
 
@@ -39,12 +39,12 @@ Related: TASK-0008 (export) also has to handle diagrams.
 
 ## Acceptance criteria
 
-- [ ] The user has decided on the diagram solution after a comparison of Mermaid with at least
+- [x] The user has decided on the diagram solution after a comparison of Mermaid with at least
       one alternative; `aims-development/doc/architecture.md` records the decision, the
       alternatives and the rationale.
-- [ ] The user has decided whether and with which tool the diagram syntax is checked;
+- [x] The user has decided whether and with which tool the diagram syntax is checked;
       `aims-development/doc/qameasures.md` records the decision, the alternatives and the rationale.
-- [ ] For each resulting piece of work (syntax check, adaptation to another diagram solution) a
+- [x] For each resulting piece of work (syntax check, adaptation to another diagram solution) a
       task exists, created with the skill `add-task`.
 
 ## History
@@ -54,3 +54,5 @@ Related: TASK-0008 (export) also has to handle diagrams.
 | Timestamp                | Status | Comment       |
 |--------------------------|--------|---------------|
 | 2026-11-25T20:55+0100 | open   | Task created  |
+| 2026-12-28T17:11+0100 | in-work | Implementation started |
+| 2026-12-28T17:23+0100 | done | All acceptance criteria and the Definition of Done are fulfilled |

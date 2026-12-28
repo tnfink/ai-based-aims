@@ -310,7 +310,9 @@ new document.
 
 **Decision:** all documents of the AIMS follow these conventions:
 
-- Markdown with relative links between documents; Mermaid diagrams in fenced `mermaid` blocks.
+- Markdown with relative links between documents; Mermaid diagrams in fenced `mermaid` blocks
+  (confirmed by the user in TASK-0014, 2026-12-28; alternatives below). TASK-0064 adds an
+  automatic check of their syntax (QA-16 in `aims-development/doc/qameasures.md`).
 - Every document starts with a YAML front matter, restricted to a simple subset: only flat
   `key: value` pairs and lists in the form `[a, b]`, so that scripts can read it with Python
   without additional libraries. Example:
@@ -480,10 +482,20 @@ new document.
 - *Header table as in the task files of this project:* proven and parseable with Bash, but not
   recognized as metadata by export tools and more fragile to edit.
 - *No metadata, conventions only:* minimal, but scripts can hardly check the consistency.
+- *Other formats for diagrams* (TASK-0014):
+  - *PlantUML:* many diagram types, but GitHub does not show it in Markdown files, a self-managed
+    GitLab only after an administrator has enabled it, and it needs Java. GPL license.
+  - *D2 or Graphviz:* good automatic layout, but GitHub does not show them in Markdown files, so every
+    change needs an additional tool that creates an image.
+  - *Images (SVG):* shown almost everywhere, also offline and in most exports, but hard to edit by hand
+    and by the AI, and changes are hard to review in Git.
 
 **Rationale:** front matter: *proposed by the AI, accepted by the user*. It is rendered by
 GitHub and GitLab, usable by export tools, and checkable by scripts without additional
-libraries. One file per register entry (user): smaller files save context and tokens.
+libraries. One file per register entry (user): smaller files save context and tokens. Mermaid:
+*proposed by the AI, accepted by the user*. GitHub and GitLab show it without an additional tool, it is
+text that the AI can edit and Git can compare, and it has a permissive license (MIT). Accepted
+disadvantages: little control over the layout, and programs without Mermaid show only the source text.
 
 ## 4. AI skills: format and compatibility
 
