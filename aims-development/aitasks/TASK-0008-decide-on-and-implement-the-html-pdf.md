@@ -4,7 +4,7 @@
 |-------------------|---------------------------------------------------------------|
 | **ID**            | TASK-0008 |
 | **Short description** | HTML export of the AIMS |
-| **Status**        | waiting <!-- One of: open, in-work, waiting, done, aborted -->   |
+| **Status**        | done <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none|
 | **Dependencies**  | TASK-0005, TASK-0006 |
 
@@ -131,8 +131,9 @@ or development files, and exporting automatically, e.g. with every commit.
       occurs twice, and nothing is loaded from the internet (test).
 - [x] Tests check every error named in the task description: the message, the exit code 2, and that an
       existing export stays unchanged.
-- [ ] The Mermaid diagram of the policy "Control of documented information" is complete and readable in
+- [x] The Mermaid diagram of the policy "Control of documented information" is complete and readable in
       the HTML file and in a PDF printed from it; the user has confirmed the look of both.
+      Result: confirmed by the user on 2026-12-29.
 - [x] `git status` does not show an export written to the default place.
 - [x] Pandoc is listed as an optional tool in `aims-development/doc/developerInfrastructure.md`, and
       `aims-development/scripts/check.sh` passes with and without Pandoc,
@@ -150,3 +151,4 @@ or development files, and exporting automatically, e.g. with every commit.
 | 2026-11-25T16:11+0100 | open   | Task created  |
 | 2026-12-29T16:09+0100 | in-work | Implementation started |
 | 2026-12-29T16:14+0100 | waiting | Waiting for the user's check of the look of the export (HTML file and PDF) |
+| 2026-12-29T18:10+0100 | done | All acceptance criteria and the Definition of Done are fulfilled |
