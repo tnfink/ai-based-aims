@@ -49,7 +49,8 @@ by one person and has no command that only checks, so the check draws the diagra
 pictures.
 
 *Trial (TASK-0064, 2026-12-28):* mermaidx 0.11.4 on macOS (Apple processor, Python 3.15) draws all diagrams
-of the repository, in about 1 to 2 seconds each. It ends with an error for an unknown diagram type, a
+of the repository, in about 1 to 2 seconds each; the check also passes on Linux (GitHub Actions, Python
+3.12). It ends with an error for an unknown diagram type, a
 bracket that is not closed, an arrow without a target and a wrong arrow (`->`). The line in the message can
 be wrong: for a bracket that is not closed, it is the end of the diagram. The check therefore names the
 line where the diagram starts.

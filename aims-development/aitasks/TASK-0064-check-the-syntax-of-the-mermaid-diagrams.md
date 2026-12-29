@@ -4,7 +4,7 @@
 |-------------------|---------------------------------------------------------------|
 | **ID**            | TASK-0064 |
 | **Short description** | Check the syntax of the Mermaid diagrams (QA measure M8) |
-| **Status**        | waiting <!-- One of: open, in-work, waiting, done, aborted -->   |
+| **Status**        | done <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
 | **Dependencies**  | TASK-0014 |
 
@@ -95,7 +95,9 @@ Out of scope: checking the layout or the content of the diagrams, creating pictu
       `.github/workflows/checks.yml`.
 - [x] A set-up AIMS passes `check.sh` with the new step (`aims-development/tests/test_setup_aims.py`), and
       its documents name mermaidx where they name Ruff.
-- [ ] After the push, all three jobs of the workflow on GitHub pass. Until then, the task is `waiting`.
+- [x] After the push, all three jobs of the workflow on GitHub pass. Until then, the task is `waiting`.
+      *Result:* passed on all three systems, see the
+      [run for commit `69be9db`](https://github.com/tnfink/ai-based-aims/actions/runs/52340560078).
 
 ## History
 
@@ -106,3 +108,4 @@ Out of scope: checking the layout or the content of the diagrams, creating pictu
 | 2026-12-28T17:22+0100 | open   | Task created  |
 | 2026-12-28T17:45+0100 | in-work | Implementation started |
 | 2026-12-28T17:47+0100 | waiting | Waiting for a GitHub run in which all three jobs pass |
+| 2026-12-28T18:12+0100 | done | All acceptance criteria and the Definition of Done are fulfilled |
