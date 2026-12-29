@@ -79,7 +79,7 @@ repeated in a header of the body.
 | `owner`       | Role of the [role catalog](roles.md) responsible for the content and its review    |
 | `status`      | `draft` (not yet in force), `active` (in force) or `withdrawn` (no longer in force) |
 | `approval`    | `yes` if the document and its changes need an approval, `no` otherwise             |
-| `approvers`   | Roles of the [role catalog](roles.md) allowed to approve the document as a list (e.g. `[AI Officer]`); any one of them may approve. Required with at least one role if `approval: yes`; empty or absent if `approval: no` |
+| `approvers`   | Roles of the [role catalog](roles.md) allowed to approve the document as a list (e.g. `[AI Officer]`); any one of them may approve, with the exception of accepted high risks (section 5). Required with at least one role if `approval: yes`; empty or absent if `approval: no` |
 | `reviewed`    | Date of the last review (`YYYY-MM-DD`); empty if it has never been reviewed        |
 | `next_review` | Date of the next planned review (`YYYY-MM-DD`); empty means the first review is due |
 
@@ -179,7 +179,8 @@ flowchart TD
   the number of months until the next review. At every review, the script
   [`review.py`](../scripts/review.py) calculates `next_review` from it; the owner may choose an
   earlier date. The next review of an exception is at the latest on its end date, and that
-  of an AI objective at the latest on its due date, until this date has come.
+  of an AI objective at the latest on its due date, until this date has come. The class of a risk
+  determines its next evaluation, which is never later than the review interval allows.
 - The owner reviews every document by the date in `next_review` at the latest; the report
   `reports/reviews.md` shows which reviews are due next (section 3). A review that
   leads to no change of the content updates `reviewed` and `next_review`. The
@@ -191,6 +192,11 @@ flowchart TD
   directly on the main branch without an approval, because a result does not change what was
   approved. The first review of an objective, a change of its meaning, e.g. of its target or its due
   date, and dropping it need the approval.
+- A [risk](../processes/ai-risk-management/ai-risk-management.md) is approved by its risk owner, i.e. the
+  function in the key `responsible` of its entry; if a high risk is accepted, the risk owner and top
+  management must both approve it. If the risk owner changes, the function named on the main branch
+  before the change approves it. An evaluation that changes neither the class nor the handling of the
+  risk is recorded directly on the main branch without an approval. The process describes the details.
 
 ## 6. Availability and distribution
 

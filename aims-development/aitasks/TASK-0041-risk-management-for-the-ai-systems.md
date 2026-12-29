@@ -4,7 +4,7 @@
 |-------------------|---------------------------------------------------------------|
 | **ID**            | TASK-0041 |
 | **Short description** | Risk management for the AI systems |
-| **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
+| **Status**        | done <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
 | **Dependencies**  | TASK-0025, TASK-0042, TASK-0043, TASK-0058, TASK-0060, TASK-0063 |
 
@@ -123,36 +123,36 @@ the AI system impact assessment (6.1.4, A.5; TASK-0044), and asking for risks du
 
 ## Acceptance criteria
 
-- [ ] The process document defines the numbers 1 to 3 for probability and damage, the class for all nine
+- [x] The process document defines the numbers 1 to 3 for probability and damage, the class for all nine
       combinations, and for every class the handling, the acceptance and the evaluation interval, as
       decided by the user.
-- [ ] The process describes how risks are identified, classified, handled, approved and evaluated again; it
+- [x] The process describes how risks are identified, classified, handled, approved and evaluated again; it
       names the sources and a role of the role catalog for every step.
-- [ ] The role "Risk owner" is in the role catalog, and every risk names the function that holds it.
-- [ ] The register of risks exists with its template and without real entries.
-- [ ] A script derives the class; a test checks all nine combinations and that values other than
+- [x] The role "Risk owner" is in the role catalog, and every risk names the function that holds it.
+- [x] The register of risks exists with its template and without real entries.
+- [x] A script derives the class; a test checks all nine combinations and that values other than
       1, 2 and 3 are refused, and that a class changed by hand is reported.
-- [ ] A test evaluates a risk again after a finished activity with a lower probability: the class
+- [x] A test evaluates a risk again after a finished activity with a lower probability: the class
       and `next_review` change, and the former evaluation is still visible in the risk.
-- [ ] A test shows that a shorter general review interval applies instead of the interval of the class.
-- [ ] Tests check that a risk that names neither an AI system nor the AIMS itself, or that names an
+- [x] A test shows that a shorter general review interval applies instead of the interval of the class.
+- [x] Tests check that a risk that names neither an AI system nor the AIMS itself, or that names an
       unknown AI system, objective or issue, is reported as an error, and that a risk of the AIMS itself
       without an AI system is accepted.
-- [ ] `scripts/issues.py` accepts an optional due date and refuses an invalid one; a test covers it.
-- [ ] The overview of the risks (sorted by class) is generated and up to date after every commit;
+- [x] `scripts/issues.py` accepts an optional due date and refuses an invalid one; a test covers it.
+- [x] The overview of the risks (sorted by class) is generated and up to date after every commit;
       `reports/reviews.md` lists the next evaluation of every risk that is not withdrawn.
-- [ ] The policy "Control of documented information" states which evaluations need no approval; it is
+- [x] The policy "Control of documented information" states which evaluations need no approval; it is
       correct with and without a Git server.
-- [ ] The skill `manage-risks` is listed in `AGENTS.md`, section "Operating the AIMS".
-- [ ] The setup creates the issue "Assess the AI risks".
-- [ ] In an AIMS that was set up from the template, a risk of an AI system and a risk of the AIMS itself
+- [x] The skill `manage-risks` is listed in `AGENTS.md`, section "Operating the AIMS".
+- [x] The setup creates the issue "Assess the AI risks".
+- [x] In an AIMS that was set up from the template, a risk of an AI system and a risk of the AIMS itself
       are each created, handled by an activity and evaluated again; afterwards
       `aims-development/scripts/check.sh` passes (`aims-development/tests/test_setup_aims.py`).
-- [ ] The decisions of the user are recorded in `aims-development/doc/architecture.md`.
-- [ ] `iso42001-map.md` is updated accordingly: the status and the implementation links of every
+- [x] The decisions of the user are recorded in `aims-development/doc/architecture.md`.
+- [x] `iso42001-map.md` is updated accordingly: the status and the implementation links of every
       ISO/IEC 42001 requirement or Annex A control the change affects (at least 6.1.1, 6.1.2,
       6.1.3, 8.2 and 8.3); requirements that are only partly covered are not `implemented`.
-- [ ] `aims-development/scripts/check.sh` passes.
+- [x] `aims-development/scripts/check.sh` passes.
 
 ## History
 
@@ -161,3 +161,5 @@ the AI system impact assessment (6.1.4, A.5; TASK-0044), and asking for risks du
 | Timestamp                | Status | Comment       |
 |--------------------------|--------|---------------|
 | 2026-12-25T14:24+0100 | open   | Task created  |
+| 2026-12-28T17:50+0100 | in-work | Implementation started |
+| 2026-12-28T17:59+0100 | done | All acceptance criteria and the Definition of Done are fulfilled |

@@ -140,6 +140,8 @@ added the states' checks and the initialization script, TASK-0032 the setup.
   - *AI objectives* (TASK-0043): the setup task asks only for ideas and always creates an issue with
     them, whose text is in `setup/objectives-issue.md`. Good objectives need time and the approved AI
     policy, but they must not be forgotten. The final setup task names the open issues.
+  - *AI risks* (TASK-0041): no question, but the same setup task always creates an issue for the
+    assessment of the risks, with the text in `setup/risks-issue.md`.
 - **AIMS without a Git server (TASK-0039, user decisions, 2026-12-25):** "no Git server" is a
   regular answer in the setup. The documents contain the texts for a Git server.
   `setup/no-git-server.md` lists every passage on the Git server and pull requests with its
@@ -262,7 +264,7 @@ files in `aims-development/` (topic 1, TASK-0052) and, until the end of the setu
 ```
 AGENTS.md                 rules for the AI
 policy/                   AI policy, context, scope, roles and responsibilities
-processes/<process>/      one directory per AIMS process (e.g. ai-risk-assessment,
+processes/<process>/      one directory per AIMS process (e.g. ai-risk-management,
                           ai-impact-assessment, internal-audit, management-review,
                           incident-handling): procedure, records
 registers/                cross-cutting registers: AI system inventory, exceptions, risks,
@@ -275,6 +277,7 @@ skills/                   AIMS skills
 scripts/                  scripts for consistent access to the AIMS (e.g. the report runner
                           reports.py, topic 12, registers.py for the register entries and
                           issues.py for the issues, topic 3, file_names.py for their short names,
+                          risks.py and risk_criteria.py for the risks,
                           and the front matter reader frontmatter.py, topic 5)
 reports/                  generated reports, e.g. reviews.md (topic 12); never edited by hand
 .githooks/                Git hooks of the AIMS: the pre-commit hook updates the reports
@@ -327,12 +330,12 @@ new document.
   type: risk
   title: Bias in applicant scoring
   iso: [6.1.2, A.5.2]
-  owner: AI Officer
+  owner: Risk owner
   status: active
   approval: yes
-  approvers: [AI Officer]
+  approvers: [Risk owner]
   reviewed: 2026-11-25
-  next_review: 2027-11-25
+  next_review: 2027-02-25
   ---
   ```
 
@@ -489,6 +492,33 @@ new document.
     the AI policy; the key `responsible` names the function that works on the objective.
   - *Skill:* `add-objective` helps to word a measurable objective and contains examples in a file of its
     own, which is read only when needed; `review-documents` guides through the evaluation.
+- **Risk management** (TASK-0041, user decisions, 2026-12-25 and 2026-12-28): the process
+  `processes/ai-risk-management/ai-risk-management.md` contains the criteria and the steps in one
+  document, approved by top management; `registers/risks/`, prefix `RISK-`, contains the risks of the AI
+  systems and of the AIMS itself. The opportunities have a task of their own (TASK-0066), because risk
+  classes do not apply to them.
+  - *Criteria:* probability and damage from 1 to 3; the highest damage for the organization, individuals or
+    society counts. The product gives the class: low (1, 2), medium (3, 4) or high (6, 9), so severe damage
+    is never low. The classes are evaluated every 12, 6 or 3 months; a shorter review interval of the
+    policy applies instead.
+  - *Handling:* `mitigate`, `avoid`, `transfer` or `accept`.
+  - *Risk owner:* every risk has one, who is responsible and approves the classification, the handling and
+    the remaining risk. It is a role of the catalog, as the AI system owner, and the key `responsible` names
+    its holder. Accepting a high risk also needs the approval of top management: here, both roles in
+    `approvers` must approve. Discussed: approval by the AI Officer for low and medium risks; dropped,
+    because the risk owner is responsible.
+  - *Approval:* for a new risk and a change of the class or the handling; an evaluation without such a
+    change needs none.
+  - *Derived values:* `scripts/risk_criteria.py` derives the class and the approving roles, and
+    `registers.py check` finds values changed by hand. `scripts/risks.py evaluate` records an evaluation in
+    the table of the entry and says whether an approval is needed; `review.py done` refuses risks, so that
+    no evaluation is recorded without its result. The intervals are keys in the front matter of the process,
+    and a test compares its tables with the script.
+  - *Mitigation activities* are issues with an optional due date (key `due`), because people carry them out
+    and there should be only one place for such work. Discussed: a register of its own, or a part of the
+    risk; an activity can serve several risks.
+  - *Skill:* one skill, `manage-risks`, creates and evaluates risks, because `review-documents` is already
+    long. The typical sources of risks are in a file of their own, which is read only when needed.
 - **Issue tracker** (TASK-0058, user decision, 2026-12-28): a very simple issue tracker for the
   operation of the AIMS in `issues/`, very similar to the AI tasks, but separated from them in its own
   directory with its own script, because the AI tasks change the AIMS and do not belong to it.
@@ -501,8 +531,8 @@ new document.
     test runs in every AIMS, finds it.
   - *Not a document:* an issue is a work item without review and approval; `issues/` is in
     `EXCLUDED_DIRS` (topic 12). The policy "Control of documented information" states the exception.
-  - No skill and no report for now, to keep it simple. TASK-0041 and TASK-0049 decide whether
-    mitigation activities and corrective actions are tracked as issues.
+  - No skill and no report for now, to keep it simple. Mitigation activities are issues
+    (TASK-0041); TASK-0049 decides this for corrective actions.
 - ISO/IEC 42001 is referenced only by chapter or control number (e.g. `6.1.2`, `A.5.2`), never
   by its text (see `aims-development/doc/context.md`).
 
@@ -849,7 +879,8 @@ need a review, sorted by `next_review`, withdrawn documents left out) and
 `reports/ai-systems.md` (overview of the register of AI systems, TASK-0025).
 `reports/exceptions.md` (TASK-0060) also contains the withdrawn exceptions, because an auditor must be
 able to see them. `reports/objectives.md` (TASK-0043) lists all AI objectives, the open ones first and
-then by their due date.
+then by their due date. `reports/risks.md` (TASK-0041) lists all risks, the highest class first. It also
+reads the issues, to show the open activities of every risk.
 
 - **Report runner:** one entry script, `scripts/reports.py`, creates all reports. It keeps a
   list of reports (output file, title, description, input files, build function) and a list of

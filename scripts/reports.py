@@ -31,6 +31,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from frontmatter import FrontMatterError, Value, parse
+from issues import issue_files
+from risk_criteria import score
 
 AIMS_DIR = Path(__file__).resolve().parent.parent
 # Directories (relative to the AIMS) whose files are never inputs of a report: the generated
@@ -63,7 +65,7 @@ class Report:
     """A generated report: OUTPUT is built by BUILD from the documents matching INPUTS.
 
     TITLE is the title in the report and in the messages to the user; DESCRIPTION is one sentence
-    on the content for the help text.
+    on the content for the help text. WITH_ISSUES adds the issues to the documents.
     """
 
     output: str
@@ -71,6 +73,7 @@ class Report:
     description: str
     inputs: str
     build: Callable[[Report, list[Document]], str]
+    with_issues: bool = False
 
 
 def input_files(aims_dir: Path, pattern: str) -> list[str]:
@@ -260,6 +263,68 @@ def build_objectives(report: Report, documents: list[Document]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def read_issues(aims_dir: Path) -> list[Document]:
+    """Return the issues; they are no documents and therefore excluded from read_documents."""
+    issues = []
+    for path in issue_files(aims_dir):
+        source = path.relative_to(aims_dir).as_posix()
+        try:
+            meta, _ = parse(path.read_text(encoding="utf-8"), source)
+        except FrontMatterError as error:
+            raise ReportError(str(error)) from error
+        issues.append(Document(source, meta))
+    return issues
+
+
+def build_risks(report: Report, documents: list[Document]) -> str:
+    """Build the overview of all risks, the highest class first and the withdrawn ones last."""
+    lines = [
+        *header("REP-0005", report.title, "6.1.2, 6.1.3, 8.2, 8.3"),
+        "All risks of the AI systems and of the AIMS itself, from the register `registers/risks/`,",
+        "the highest class first and the withdrawn ones last. The classes are defined in the",
+        "process [AI risk management](../processes/ai-risk-management/ai-risk-management.md). The",
+        "open activities are the issues of the risk in `issues/` that are not finished, with their",
+        "due date.",
+        "",
+        "| ID | Risk | Concerns | Class | Probability | Damage | Handling | Risk owner "
+        "| Open activities | Next evaluation | Status |",
+        "|----|------|----------|-------|-------------|--------|----------|------------"
+        "|-----------------|-----------------|--------|",
+    ]
+    open_issues = {
+        str(d.meta.get("id")): f"{d.meta.get('id')}" + (f" (due {due})" if due else "")
+        for d in documents
+        if d.meta.get("type") == "issue" and d.meta.get("state") not in ("done", "aborted")
+        for due in [cell(d.meta.get("due"))]
+    }
+    risks = [document for document in documents if document.meta.get("type") == "risk"]
+
+    def order(document: Document) -> tuple[bool, int]:
+        meta = document.meta
+        number = score(meta.get("probability"), meta.get("damage"))
+        return meta.get("status") == "withdrawn", -number
+
+    # The sorting is stable: risks with the same numbers stay sorted by path.
+    for document in sorted(risks, key=order):
+        meta = document.meta
+        activities = meta.get("activities") or []
+        concerns = meta.get("ai_systems") or meta.get("concerns")
+        cells = [
+            f"[{cell(meta.get('id'))}]({target(report.output, document)})",
+            cell(meta.get("title")),
+            cell(concerns),
+            *(cell(meta.get(k)) for k in ("risk_class", "probability", "damage", "handling")),
+            cell(meta.get("responsible")),
+            ", ".join(open_issues[a] for a in activities if a in open_issues),
+            cell(meta.get("next_review")),
+            cell(meta.get("status")),
+        ]
+        lines.append(f"| {' | '.join(cells)} |")
+    if not risks:
+        lines.append("| | No risk is registered. | | | | | | | | | |")
+    return "\n".join(lines) + "\n"
+
+
 REPORTS = [
     Report(
         output="reports/reviews.md",
@@ -289,6 +354,14 @@ REPORTS = [
         inputs="registers/objectives/*.md",
         build=build_objectives,
     ),
+    Report(
+        output="reports/risks.md",
+        title="AI risks",
+        description="All risks with their class, handling and activities, highest class first.",
+        inputs="registers/risks/*.md",
+        build=build_risks,
+        with_issues=True,
+    ),
 ]
 
 
@@ -296,7 +369,10 @@ def outdated_reports(aims_dir: Path) -> dict[str, str]:
     """Return the new content of every report whose file is missing or differs."""
     outdated = {}
     for report in REPORTS:
-        content = report.build(report, read_documents(aims_dir, report.inputs))
+        documents = read_documents(aims_dir, report.inputs)
+        if report.with_issues:
+            documents += read_issues(aims_dir)
+        content = report.build(report, documents)
         path = aims_dir / report.output
         if not path.is_file() or path.read_text(encoding="utf-8") != content:
             outdated[report.output] = content

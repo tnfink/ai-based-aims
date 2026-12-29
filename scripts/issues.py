@@ -5,7 +5,7 @@ Usage (from any directory of the AIMS repository):
 
     python3 scripts/issues.py list [STATE]     List all issues, or only those with this state
     python3 scripts/issues.py new TITLE --body FILE [--responsible FUNCTION] [--link URL]
-        [--deps IDS]                           Create an issue with the next free ID
+        [--deps IDS] [--due YYYY-MM-DD]        Create an issue with the next free ID
     python3 scripts/issues.py status ID STATE [COMMENT]
                                                Change the state and record it in the History
     python3 scripts/issues.py check            Check all issues; exit with 1 if one has errors
@@ -32,7 +32,7 @@ import argparse
 import re
 import sys
 from collections import Counter
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 
 from file_names import slug
@@ -42,11 +42,13 @@ AIMS_DIR = Path(__file__).resolve().parent.parent
 DIRECTORY = "issues"
 STATES = ("open", "in-work", "waiting", "done", "aborted")
 STATES_WITH_REASON = ("waiting", "aborted")
+# The keys every issue has; the key `due` is optional.
 KEYS = ("id", "type", "title", "state", "responsible", "link", "dependencies")
 SECTIONS = ("Description", "Acceptance criteria", "History")
 FILE_NAME = re.compile(r"(ISSUE-\d{4,})(-[a-z0-9-]+)?\.md")
 ISSUE_ID = re.compile(r"(?:ISSUE-)?(\d+)")
 FENCE = re.compile(r"\s*(```|~~~)")
+DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 CRITERION = re.compile(r"- \[ \] *\S")
 ISSUE = """\
 ---
@@ -57,6 +59,7 @@ state: open
 responsible: {responsible}
 link: {link}
 dependencies: [{dependencies}]
+due: {due}
 ---
 # {id}: {title}
 
@@ -115,6 +118,14 @@ def one_line(name: str, value: str) -> str:
     return value
 
 
+def is_date(value: Value) -> bool:
+    """Return whether VALUE is a date of the form YYYY-MM-DD."""
+    try:
+        return bool(isinstance(value, str) and DATE.fullmatch(value) and date.fromisoformat(value))
+    except ValueError:
+        return False
+
+
 def headings(lines: list[str]) -> list[tuple[int, str]]:
     """Return the line index and the text of every "## " heading outside of code blocks."""
     found, fence = [], ""
@@ -160,7 +171,7 @@ def timestamp() -> str:
 
 
 def new_issue(
-    aims_dir: Path, title: str, body: str, responsible: str, link: str, deps: str
+    aims_dir: Path, title: str, body: str, responsible: str, link: str, deps: str, due: str = ""
 ) -> Path:
     """Create an issue and return its path."""
     values: dict[str, Value] = {
@@ -168,7 +179,10 @@ def new_issue(
         "responsible": one_line("--responsible", responsible),
         "link": one_line("--link", link),
         "dependencies": [find_issue(aims_dir, d.strip())[0] for d in deps.split(",") if d.strip()],
+        "due": due.strip(),
     }
+    if values["due"] and not is_date(values["due"]):
+        raise IssueError(f"--due is not a valid date (YYYY-MM-DD): {due}")
     if not values["title"]:
         raise IssueError("the title is missing")
     check_body(body)
@@ -177,7 +191,7 @@ def new_issue(
     fields = values | {"dependencies": ", ".join(values["dependencies"])}
     text = ISSUE.format(id=issue_id, body=body.strip(), timestamp=timestamp(), **fields)
     # An empty value leaves a space at the end of the line.
-    text = re.sub(r"^(responsible|link): $", r"\1:", text, count=2, flags=re.M)
+    text = re.sub(r"^(responsible|link|due): $", r"\1:", text, count=3, flags=re.M)
     # Reading the issue back finds values that the front matter cannot hold.
     try:
         data, _ = parse(text, "the new issue")
@@ -271,6 +285,8 @@ def issue_errors(path: Path, known_ids: set[str]) -> list[str]:
         errors.append("the heading is not '# <id>: <title>' with the values of the front matter")
     if data.get("state", STATES[0]) not in STATES:
         errors.append(f"'state': '{data['state']}' is not one of: {', '.join(STATES)}")
+    if (due := data.get("due")) and not is_date(due):
+        errors.append(f"'due' is not a valid date (YYYY-MM-DD): {due}")
     dependencies = data.get("dependencies", [])
     if not isinstance(dependencies, list):
         errors.append("'dependencies' must be a list, e.g. [ISSUE-0001]")
@@ -316,6 +332,7 @@ def parser() -> argparse.ArgumentParser:
     new.add_argument("--responsible", default="", metavar="FUNCTION", help="function or role")
     new.add_argument("--link", default="", metavar="URL", help="ticket in another system")
     new.add_argument("--deps", default="", metavar="IDS", help="issues to be solved first")
+    new.add_argument("--due", default="", metavar="DATE", help="date by which it is to be solved")
     status = commands.add_parser("status", help="change the state of an issue")
     status.add_argument("id", metavar="ID", help="e.g. ISSUE-0003 or 3")
     status.add_argument("state", choices=STATES, metavar="STATE", help=", ".join(STATES))
@@ -334,7 +351,8 @@ def main(argv: list[str] | None = None, aims_dir: Path = AIMS_DIR) -> int:
                 body = sys.stdin.read()
             else:
                 body = Path(args.body).read_text(encoding="utf-8")
-            path = new_issue(aims_dir, args.title, body, args.responsible, args.link, args.deps)
+            options = (args.responsible, args.link, args.deps, args.due)
+            path = new_issue(aims_dir, args.title, body, *options)
             print(path.relative_to(aims_dir).as_posix())
         elif args.command == "status":
             print(change_state(aims_dir, args.id, args.state, args.comment))

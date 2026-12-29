@@ -14,7 +14,7 @@ policy/control-of-documented-information.md. A document with the key `end`, e.g.
 applies only until this date: its next review is at the latest on it, and after it, no review is
 recorded. The next review of a document with the key `due`, e.g. an AI objective, is at the latest
 on this date; from this date on, the review interval applies again. If one file or date is invalid,
-nothing is changed.
+nothing is changed. Risks are evaluated with scripts/risks.py instead, which records the result.
 
 The script does not approve anything: a document with `approval: yes` still needs the approval of
 a person (section 5 of the policy; skill review-documents).
@@ -31,6 +31,7 @@ from pathlib import Path
 
 from frontmatter import FrontMatterError, read
 from reports import DATE, Document, ReportError, cell, read_documents
+from risk_criteria import CLASSES, PROCESS, interval_key
 
 AIMS_DIR = Path(__file__).resolve().parent.parent
 POLICY = "policy/control-of-documented-information.md"
@@ -60,11 +61,11 @@ def add_months(start: date, months: int) -> date:
     return date(year, month, min(start.day, calendar.monthrange(year, month)[1]))
 
 
-def review_interval(aims_dir: Path) -> int:
-    """Return the review interval of the policy in months."""
-    value = read(aims_dir / POLICY)[0].get(INTERVAL_KEY)
+def interval(aims_dir: Path, name: str = POLICY, key: str = INTERVAL_KEY) -> int:
+    """Return the number of months in KEY of the document NAME, by default the review interval."""
+    value = read(aims_dir / name)[0].get(key)
     if not isinstance(value, str) or not INTERVAL.fullmatch(value):
-        raise ReviewError(f"{POLICY}: '{INTERVAL_KEY}' is not a whole number of months: {value}")
+        raise ReviewError(f"{name}: '{key}' is not a whole number of months: {value}")
     return int(value)
 
 
@@ -110,12 +111,20 @@ def reviewed_text(path: Path, name: str, values: dict[str, str]) -> str:
 
 
 def record_review(
-    aims_dir: Path, files: list[Path], reviewed: date, today: date, next_review: date | None = None
+    aims_dir: Path,
+    files: list[Path],
+    reviewed: date,
+    today: date,
+    next_review: date | None = None,
+    evaluation: bool = False,
 ) -> dict[str, date]:
-    """Record the review of FILES on the date REVIEWED and return the next review of each."""
+    """Record the review of FILES on the date REVIEWED and return the next review of each.
+
+    Risks are only accepted with EVALUATION, i.e. from scripts/risks.py.
+    """
     if reviewed > today:
         raise ReviewError(f"the date of the review is in the future: {reviewed}")
-    latest = add_months(reviewed, review_interval(aims_dir))
+    latest = add_months(reviewed, interval(aims_dir))
     next_review = next_review or latest
     if not reviewed < next_review <= latest:
         raise ReviewError(
@@ -141,6 +150,14 @@ def record_review(
             raise ReviewError(f"{document.path}: has ended on {end}; it is not reviewed any more")
         due = to_date(str(document.meta["due"])) if "due" in document.meta else None
         limits = [limit for limit in (end, due if due and reviewed < due else None) if limit]
+        if document.meta.get("type") == "risk":
+            if not evaluation:
+                raise ReviewError(f"{document.path}: evaluate a risk with scripts/risks.py")
+            class_name = str(document.meta.get("risk_class"))
+            if class_name not in CLASSES:
+                raise ReviewError(f"{document.path}: 'risk_class' is invalid: {class_name}")
+            months = interval(aims_dir, PROCESS, interval_key(class_name))
+            limits.append(add_months(reviewed, months))
         result[document.path] = min([next_review, *limits])
         values = {
             "status": REVIEWED_STATUS,

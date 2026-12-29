@@ -25,14 +25,15 @@ are personal data and hard to remove from the Git history. The user may still gi
 3. Which role approves which documents?
    *Proposal:* Top management approves the role catalog and the context of the organization; the
    AI Officer approves all other documents. Top management always approves the AI policy
-   (ISO/IEC 42001, chapter 5.2); this is already entered.
+   (ISO/IEC 42001, chapter 5.2) and the process AI risk management; this is already entered.
 4. Does the AIMS need further roles now?
    *Proposal:* none; they can be added later with the processes. For a further role, ask for its
    name, its responsibilities and who holds it.
 
 Do not ask about the roles AI provider, AI producer, AI customer and AI partner: the
 organization itself holds them. Do not ask for the holder of the role AI system owner either. The
-setup task for the AI systems asks for both, separately for each AI system.
+setup task for the AI systems asks for both, separately for each AI system. The risk owners are named
+only during operation, separately for each risk.
 
 ## Steps
 
@@ -52,7 +53,7 @@ setup task for the AI systems asks for both, separately for each AI system.
 
 3. Change the key `approvers` by hand in the front matter of the documents for which the user
    chose another role, e.g. `approvers: [Top management]`. The documents with `approval: yes`
-   are in `policy/`, and `iso42001-map.md`.
+   are in `policy/` and `processes/`, and `iso42001-map.md`.
 
 ## Documents tailored
 

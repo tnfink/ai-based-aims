@@ -45,6 +45,11 @@ every change of its target or due date; the evaluations need no approval. `scrip
 next review at the latest to the key `due`; from this date on, the review interval applies. The key
 `progress` records the result; a finished objective gets the status `withdrawn`.
 
+The register of risks is in `registers/risks/`; `processes/ai-risk-management/ai-risk-management.md`
+describes the process and the criteria. `scripts/risk_criteria.py` derives the risk class and the approving
+roles, and `scripts/risks.py` records an evaluation and calculates the next one from the intervals in the
+front matter of the process. The mitigation activities are issues in `issues/`.
+
 ## 4. AI skills
 
 Skills use the open Agent Skills format: `skills/<name>/SKILL.md` with `name` and

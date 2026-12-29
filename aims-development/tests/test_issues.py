@@ -81,6 +81,7 @@ class IssuesTest(unittest.TestCase):
                 "responsible": "",
                 "link": "",
                 "dependencies": [],
+                "due": "",
             },
         )
         self.assertTrue(body.startswith(f"# ISSUE-0001: {TITLE}\n\n## Description\n"))
@@ -110,6 +111,15 @@ class IssuesTest(unittest.TestCase):
         self.assertTrue(old.is_file())
         self.assertEqual(self.run_script("check"), (0, "", ""))
 
+    def test_the_due_date_is_optional(self):
+        path = self.create("Dated", "--due", "2027-02-28")
+        self.assertEqual(read(path)[0]["due"], "2027-02-28")
+        self.assertEqual(self.run_script("check"), (0, "", ""))
+        # Issues created before the due date was introduced do not have the key.
+        text = path.read_text(encoding="utf-8")
+        path.write_text(text.replace("due: 2027-02-28\n", ""), encoding="utf-8")
+        self.assertEqual(self.run_script("check"), (0, "", ""))
+
     def test_reads_the_body_from_the_standard_input(self):
         with mock.patch("sys.stdin", io.StringIO(BODY)):
             code, out, _ = self.run_script("new", "From stdin", "--body", "-")
@@ -126,6 +136,8 @@ class IssuesTest(unittest.TestCase):
             ("cannot be stored", ("[a]",), BODY),
             ("issue ISSUE-0009 not found", ("T", "--deps", "1,ISSUE-0009"), BODY),
             ("invalid issue ID 'x'", ("T", "--deps", "x"), BODY),
+            ("--due is not a valid date", ("T", "--due", "2027-02-30"), BODY),
+            ("--due is not a valid date", ("T", "--due", "20270228"), BODY),
             ('"## Description" is missing', ("T",), criteria),
             ('"## Acceptance criteria" is missing', ("T",), "## Description\n\nText\n"),
             ('"Description" is empty', ("T",), f"## Description\n\n{criteria}"),
@@ -204,6 +216,7 @@ class IssuesTest(unittest.TestCase):
             ("'closed' is not one of", "state: open", "state: closed"),
             ("'type' is not 'issue'", "type: issue", "type: task"),
             ("'ISSUE-0009' does not exist", "dependencies: []", "dependencies: [ISSUE-0009]"),
+            ("'due' is not a valid date", "\ndue:", "\ndue: soon"),
             ("must be a list", "dependencies: []", "dependencies: none"),
             ('"Description" is missing', "## Description", "## Text"),
             ('"Acceptance criteria" is missing', "## Acceptance criteria", "## Text"),

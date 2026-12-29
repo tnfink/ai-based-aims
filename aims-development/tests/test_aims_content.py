@@ -37,6 +37,7 @@ POLICY = "policy/control-of-documented-information.md"
 ROLE_CATALOG = "policy/roles.md"
 CONTEXT = "policy/context-of-the-organization.md"
 AI_POLICY = "policy/ai-policy.md"
+PROCESS = "processes/ai-risk-management/ai-risk-management.md"
 REVIEWS = "reports/reviews.md"
 AI_SYSTEMS = "reports/ai-systems.md"
 EXCEPTIONS = "reports/exceptions.md"
@@ -183,6 +184,18 @@ class AimsContentTest(unittest.TestCase):
         examples = (REPO_DIR / "skills/add-objective/examples.md").read_text(encoding="utf-8")
         for area in ("development", "use", "AIMS"):
             self.assertIn(f"(area `{area}`)", examples)
+
+    def test_risk_management(self):
+        for name in ("registers/risks", "templates/registers/risk.md"):
+            self.assertTrue((REPO_DIR / name).exists(), name)
+        text = (REPO_DIR / PROCESS).read_text(encoding="utf-8")
+        for target in (POLICY, CONTEXT, AI_POLICY, "registers/risks/", "reports/risks.md"):
+            self.assertIn(f"](../../{target}", text)
+        steps = text.split("\n## 2. Steps\n", 1)[1].split("\n## ", 1)[0]
+        self.assertEqual(len(re.findall(r"^\| \d\. ", steps, re.M)), 7)
+        self.assertIn("\n## 7. Relations to other parts of the AIMS\n", text)
+        policy = (REPO_DIR / POLICY).read_text(encoding="utf-8")
+        self.assertIn(f"](../{PROCESS})", policy.split("\n## 5. ")[1].split("\n## 6. ")[0])
 
     def test_review_report_is_up_to_date(self):
         data, body = read(REPO_DIR / REVIEWS)

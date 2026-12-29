@@ -11,6 +11,9 @@ Usage (from any directory of the AIMS repository):
         --responsible FUNCTION --approvers "AI Officer"
     python3 scripts/registers.py new objective --title NAME --goal "Principle: Fairness" \\
         --area use --ai-systems "AIS-0002" --due YYYY-MM-DD --responsible FUNCTION
+    python3 scripts/registers.py new risk --title NAME --concerns "AI systems" \\
+        --ai-systems "AIS-0002" --objectives "OBJ-0001" --probability 2 --damage 3 \\
+        --handling mitigate --controls "A.6.2.4" --activities "ISSUE-0003" --responsible FUNCTION
     python3 scripts/registers.py check        Check all entries; exit with 1 if one has errors
 
 A register is a directory with one file per entry, called <ID>-<short name>.md, e.g.
@@ -29,13 +32,17 @@ import argparse
 import re
 import sys
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 from datetime import date
 from pathlib import Path
 
 from file_names import slug
 from frontmatter import FrontMatterError, Value, parse
+from issues import DIRECTORY as ISSUES
+from issues import file_id, issue_files
 from review import ReviewError, to_date
+from risk_criteria import CONCERNS, HANDLINGS, NUMBERS, derived_values
 
 AIMS_DIR = Path(__file__).resolve().parent.parent
 INSTRUCTION = re.compile(r"<!--.*?-->\n*", re.S)
@@ -50,8 +57,9 @@ class RegisterError(Exception):
 class Field:
     """A front matter key of an entry; CHOICES are its valid values, if limited.
 
-    REFERENCE is the type of the entries whose IDs are the valid values. MAX_ITEMS limits the length
-    of a list; 0 means no limit. The value of a field that is not ASKED comes from the template.
+    REFERENCE is the type of the entries whose IDs are the valid values, or "issue". PATTERN is a
+    regular expression that every value must match. MAX_ITEMS limits the length of a list; 0 means
+    no limit. The value of a field that is not ASKED comes from the template or is derived.
     """
 
     key: str
@@ -61,6 +69,7 @@ class Field:
     is_date: bool = False
     required: bool = True
     reference: str = ""
+    pattern: str = ""
     max_items: int = 0
     asked: bool = True
 
@@ -71,7 +80,8 @@ class Register:
 
     APPROVAL is the value that the key `approval` must have, if it is fixed. With HAS_PERIOD, an
     entry applies from the date in `start` to the date in `end`. In a new entry, the date in the key
-    NOT_PAST must not be in the past.
+    NOT_PAST must not be in the past. DERIVE returns the values that follow from the others, and
+    CHECK returns what is wrong with the combination of the values.
     """
 
     directory: str
@@ -82,6 +92,17 @@ class Register:
     approval: str = ""
     has_period: bool = False
     not_past: str = ""
+    derive: Callable[[dict[str, Value]], dict[str, Value]] = lambda data: {}
+    check: Callable[[dict[str, Value]], list[str]] = lambda data: []
+
+
+def concerns_errors(data: dict[str, Value]) -> list[str]:
+    """Return an error if a risk does not concern either AI systems or the AIMS itself."""
+    if data.get("concerns") == "AI systems" and not data.get("ai_systems"):
+        return ["'concerns' is 'AI systems', but 'ai_systems' names none"]
+    if data.get("concerns") == "AIMS" and data.get("ai_systems"):
+        return ["'concerns' is 'AIMS', but 'ai_systems' names an AI system"]
+    return []
 
 
 # The roles the organization itself can have for an AI system (policy/roles.md).
@@ -171,6 +192,53 @@ REGISTERS = {
         approval="yes",
         not_past="due",
     ),
+    "risk": Register(
+        directory="registers/risks",
+        prefix="RISK",
+        template="templates/registers/risk.md",
+        owner="Risk owner",
+        fields=(
+            Field("title", "short name of the risk"),
+            Field("concerns", "what the risk concerns", CONCERNS),
+            Field(
+                "ai_systems",
+                "IDs of the AI systems it concerns, separated by commas; empty for the AIMS",
+                is_list=True,
+                required=False,
+                reference="ai-system",
+            ),
+            Field(
+                "objectives",
+                "IDs of the AI objectives it endangers, separated by commas",
+                is_list=True,
+                required=False,
+                reference="objective",
+            ),
+            Field("probability", "probability from 1 (low) to 3 (high)", NUMBERS),
+            Field("damage", "potential damage from 1 (low) to 3 (high)", NUMBERS),
+            Field("risk_class", "class derived from probability and damage", asked=False),
+            Field("handling", "how the risk is handled", HANDLINGS),
+            Field(
+                "controls",
+                "numbers of the related Annex A controls, separated by commas",
+                is_list=True,
+                required=False,
+                pattern=r"A\.\d+(\.\d+)+",
+            ),
+            Field(
+                "activities",
+                "IDs of the issues with the mitigation activities, separated by commas",
+                is_list=True,
+                required=False,
+                reference="issue",
+            ),
+            Field("responsible", "function that is the risk owner"),
+            Field("approvers", "roles that approve it", is_list=True, asked=False),
+        ),
+        approval="yes",
+        derive=derived_values,
+        check=concerns_errors,
+    ),
 }
 
 
@@ -180,8 +248,15 @@ def split_name(register: Register, path: Path) -> tuple[str, str]:
     return (match[1], match[2] or "") if match else ("", "")
 
 
+def directory_of(entry_type: str) -> str:
+    """Return the directory of the entries of ENTRY_TYPE, which can also be "issue"."""
+    return ISSUES if entry_type == "issue" else REGISTERS[entry_type].directory
+
+
 def entry_ids(aims_dir: Path, entry_type: str) -> set[str]:
     """Return the IDs of all entries of ENTRY_TYPE, also of the withdrawn ones."""
+    if entry_type == "issue":
+        return {issue_id for path in issue_files(aims_dir) if (issue_id := file_id(path))}
     register = REGISTERS[entry_type]
     paths = (aims_dir / register.directory).glob("*.md")
     return {entry_id for path in paths if (entry_id := split_name(register, path)[0])}
@@ -201,10 +276,17 @@ def value_error(aims_dir: Path, field: Field, value: Value | None) -> str:
         if field.choices and item not in field.choices:
             return f"'{field.key}': '{item}' is not one of: {', '.join(field.choices)}"
         if field.reference and item not in known:
-            return f"'{field.key}': '{item}' is not in {REGISTERS[field.reference].directory}/"
+            return f"'{field.key}': '{item}' is not in {directory_of(field.reference)}/"
+        if field.pattern and not re.fullmatch(field.pattern, item):
+            return f"'{field.key}': invalid value: {item}"
         if field.is_date and not valid_date(item):
             return f"'{field.key}': not a valid date (YYYY-MM-DD): {item}"
     return ""
+
+
+def as_text(value: Value) -> str:
+    """Return VALUE for a message; the items of a list are separated by commas."""
+    return ", ".join(value) if isinstance(value, list) else value
 
 
 def valid_date(value: Value | None) -> date | None:
@@ -235,6 +317,7 @@ def period_errors(data: dict[str, Value]) -> list[str]:
 def entry_errors(aims_dir: Path, register: Register, data: dict[str, Value]) -> list[str]:
     """Return what is wrong with the values of an entry of REGISTER."""
     errors = [e for f in register.fields if (e := value_error(aims_dir, f, data.get(f.key)))]
+    errors += register.check(data)
     return errors + (period_errors(data) if register.has_period else [])
 
 
@@ -257,7 +340,7 @@ def new_entry(aims_dir: Path, entry_type: str, values: dict[str, Value], today: 
         raise RegisterError("; ".join(errors))
 
     entry_id = next_id(aims_dir, register)
-    meta = {"id": entry_id, **values}
+    meta = {"id": entry_id, **values, **register.derive(values)}
     text = INSTRUCTION.sub("", (aims_dir / register.template).read_text(encoding="utf-8"))
     for key, value in meta.items():
         line = f"{key}: [{', '.join(value)}]" if isinstance(value, list) else f"{key}: {value}"
@@ -306,13 +389,14 @@ def check_entries(aims_dir: Path) -> list[str]:
                     f"{source}: the short name is missing; expected file name: "
                     f"{entry_id}-{expected_name}.md"
                 )
-            expected = {"type": entry_type, "owner": register.owner}
+            expected: dict[str, Value] = {"type": entry_type, "owner": register.owner}
             if entry_id:
                 expected["id"] = entry_id
             if register.approval:
                 expected["approval"] = register.approval
+            expected |= register.derive(data)
             findings += [
-                f"{source}: '{key}' is not '{value}'"
+                f"{source}: '{key}' is not '{as_text(value)}'"
                 for key, value in expected.items()
                 if data.get(key) != value
             ]

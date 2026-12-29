@@ -83,7 +83,8 @@ belongs, e.g. before you add a document. The policies are in `policy/`, the regi
   `approvers` approves the pull request, and this is the approval of the document.
 - Commit directly to the main branch: minor changes that do not change the meaning of a
   document (e.g. typos, wording, formatting, broken links) and every change, including
-  reviews, of documents with `approval: no`. Explain the reason in the commit message.
+  reviews, of documents with `approval: no`. The same applies to an evaluation of a risk that changes
+  neither its class nor its handling. Explain the reason in the commit message.
 - Registers keep one file per entry, named `<ID>-<short name>.md`; refer to an entry by its ID.
   `python3 scripts/registers.py check` checks all entries.
 - Reference ISO/IEC 42001 only by chapter or control number (e.g. `6.1.2`, `A.5.2`). Never
@@ -104,7 +105,8 @@ belongs, e.g. before you add a document. The policies are in `policy/`, the regi
   creates a complete issue, `list [STATE]` shows the issues, `status ID STATE [COMMENT]` changes the
   state (`open`, `in-work`, `waiting`, `done`, `aborted`; `waiting` and `aborted` need a
   reason) and `check` checks all issues. Edit only the sections "Description" and "Acceptance
-  criteria" and the keys `responsible`, `link` and `dependencies` by hand.
+  criteria" and the keys `responsible`, `link`, `dependencies` and `due` (optional date) by
+  hand.
 - Set an issue to `done` only when its acceptance criteria are fulfilled and ticked. Solved issues
   are not deleted.
 - Never write confidential information or names of persons into an issue; `responsible` is a
@@ -147,6 +149,7 @@ repository; reference it by chapter or control number and write derived texts in
 | `add-ai-system` | add a new AI system to the register of AI systems; always use this skill for it |
 | `add-exception` | record an exception from a rule of the AIMS and have it approved; always use this skill for it |
 | `add-objective` | define an AI objective and have it approved; always use this skill for it |
+| `manage-risks` | find, record, classify, handle and evaluate risks; always use this skill for them |
 | `review-documents` | review documents and have them approved: the first approval after the setup, regular reviews, entries of registers, the extension and the end of exceptions, the evaluation and the end of AI objectives |
 
 ## Changing the AIMS

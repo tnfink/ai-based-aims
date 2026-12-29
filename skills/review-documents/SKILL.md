@@ -7,7 +7,9 @@ description: Review and approve the documents of the AIMS. Use when the user ask
 
 Guides the organization through the reviews of its AIMS documents: the first approval after the
 setup, the regular reviews, and the reviews of register entries, including the approval, the
-extension and the end of exceptions (section 5) and the evaluation of AI objectives (section 6). The rules are in
+extension and the end of exceptions (section 5) and the evaluation of AI objectives (section 6). For
+the evaluation of risks (`registers/risks/`), use the skill `manage-risks`; `review.py done` refuses
+them. The rules are in
 `policy/control-of-documented-information.md`, sections 4 and 5; read them first. Not possible
 before the AIMS is `operational` (key `aims_state` in `AGENTS.md`).
 
@@ -64,7 +66,9 @@ Use one branch for all documents, even if their approvers differ.
    review with the same commands as in step 3. The new status takes effect only with the merge.
 2. Show the user the changes, and commit them together with `reports/` after their confirmation.
 3. Prepare a table with every document, the roles in its `approvers` and their holders. For every
-   document, one person in one of these roles must approve. If the branch changes `approvers`, or
+   document, one person in one of these roles must approve. For a risk, all roles
+   in `approvers` of the branch must approve; the risk owner is the function in `responsible` (on the
+   main branch, if the branch changes it). For all other documents: if the branch changes `approvers`, or
    `approval` from `yes` to `no`, the table contains the roles of the version on the main branch
    (`git show main:<file>`): they approve the change, also for a draft.
 

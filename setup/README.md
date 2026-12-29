@@ -10,6 +10,7 @@ organization. The final setup task removes it.
 | `automatic-checks-task.md` | text of the AI task for automatic checks on a Git server other than GitHub |
 | `no-git-server.md` | texts for an AIMS without a Git server                                |
 | `objectives-issue.md` | text of the issue that reminds the organization of its AI objectives |
+| `risks-issue.md`  | text of the issue that reminds the organization of the assessment of its AI risks |
 | `starter/`        | documents a new AIMS starts with, at the paths of their targets        |
 | `tasks/`          | the setup tasks                                                        |
 

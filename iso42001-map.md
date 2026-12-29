@@ -37,9 +37,9 @@ words; read the standard itself for the requirements. Keep the map up to date wi
 | 5.1 Commitment of top management                       | partial     | [Tasks of top management](policy/roles.md#tasks-of-top-management), [AI policy](policy/ai-policy.md), [overview of the AI objectives](reports/objectives.md) |
 | 5.2 AI policy                                          | implemented | [AI policy](policy/ai-policy.md) |
 | 5.3 Roles, responsibilities and authorities            | partial     | [Role catalog](policy/roles.md) |
-| 6.1.1 Planning for risks and opportunities             | open        |                |
-| 6.1.2 Assessing AI risks                               | open        |                |
-| 6.1.3 Treating AI risks, Statement of Applicability    | open        |                |
+| 6.1.1 Planning for risks and opportunities             | partial     | [AI risk management](processes/ai-risk-management/ai-risk-management.md) (risks), [register of risks](registers/risks/), [overview of the AI risks](reports/risks.md) |
+| 6.1.2 Assessing AI risks                               | implemented | [AI risk management](processes/ai-risk-management/ai-risk-management.md), [register of risks](registers/risks/), [overview of the AI risks](reports/risks.md), [skill for risks](skills/manage-risks/SKILL.md) |
+| 6.1.3 Treating AI risks, Statement of Applicability    | partial     | [AI risk management](processes/ai-risk-management/ai-risk-management.md) (sections 4 and 5), [register of risks](registers/risks/), [overview of the AI risks](reports/risks.md), activities in the [issue tracker](issues/) |
 | 6.1.4 Assessing the impact of AI systems               | open        |                |
 | 6.2 AI objectives and how to reach them                | implemented | [AI policy](policy/ai-policy.md) (section 4), [register of AI objectives](registers/objectives/), [overview of the AI objectives](reports/objectives.md), [skill for AI objectives](skills/add-objective/SKILL.md) |
 | 6.3 Planning changes to the AIMS                       | open        |                |
@@ -49,8 +49,8 @@ words; read the standard itself for the requirements. Keep the map up to date wi
 | 7.4 Communication                                      | open        |                |
 | 7.5 Managing documents and records                     | implemented | [Control of documented information](policy/control-of-documented-information.md), [report runner](scripts/reports.py) (review report), [script to record reviews](scripts/review.py), [skill for reviews and approvals](skills/review-documents/SKILL.md) |
 | 8.1 Planning and controlling operations                | open        |                |
-| 8.2 Carrying out AI risk assessments                   | open        |                |
-| 8.3 Carrying out AI risk treatment                     | open        |                |
+| 8.2 Carrying out AI risk assessments                   | implemented | [AI risk management](processes/ai-risk-management/ai-risk-management.md) (section 6), [register of risks](registers/risks/), [overview of the AI risks](reports/risks.md), [script to evaluate risks](scripts/risks.py), [skill for risks](skills/manage-risks/SKILL.md) |
+| 8.3 Carrying out AI risk treatment                     | implemented | [AI risk management](processes/ai-risk-management/ai-risk-management.md) (sections 4 and 6), [register of risks](registers/risks/), [overview of the AI risks](reports/risks.md), activities in the [issue tracker](issues/), [skill for risks](skills/manage-risks/SKILL.md) |
 | 8.4 Carrying out AI system impact assessments          | open        |                |
 | 9.1 Monitoring, measuring and evaluating               | open        |                |
 | 9.2 Internal audits                                    | open        |                |
