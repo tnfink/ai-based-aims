@@ -20,18 +20,15 @@ systems.
 
 ## 2. Ask for the information
 
-Ask one topic at a time and use what the user has already said. Propose answers that fit the
+Ask in two messages and use what the user has already said. Propose answers that fit the
 context and mark them as proposals; never invent an answer.
 
-1. Name, purpose and description
-2. Roles of the organization for the AI system, life cycle state, and who is responsible
-3. Intended use and limits
-4. Resources: data, tools and models, system and computing resources, people
-5. Suppliers and customers
-6. Related documents
+1. Required: name, purpose, roles of the organization for the AI system, life cycle state, and who is
+   responsible
+2. Everything else: description, intended use and limits, resources (data, tools and models, system and
+   computing resources, people), suppliers and customers, related documents
 
-The topics 1 (without the description) and 2 are required. Everything else may stay "Not known
-yet."; do not press the user for it.
+What the user does not know in the second message stays "Not known yet."; do not press the user for it.
 
 ## 3. Create the entry
 

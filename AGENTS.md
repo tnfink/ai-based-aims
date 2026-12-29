@@ -36,6 +36,15 @@ The domain, the problems solved and the features of the application are describe
 stack, and a reference to `aims-development/doc/buildAndTest.md` for the build and test
 commands).
 
+## Working in this repository
+
+These rules apply to all work, unless a skill has the user confirm a commit or a push:
+
+- Commit and push only when the user asks for it. Do not propose a push after every change.
+- Other sessions or persons may work in the same directory. Run `git status` before you edit and before you
+  commit, commit only your own changes, and never discard or overwrite changes that are not yours. For longer
+  parallel work, propose a separate `git worktree` to the user.
+
 ## Setup of the AIMS
 
 This section and the directory `setup/` exist only until the end of the setup; the final setup
@@ -83,17 +92,22 @@ belongs, e.g. before you add a document. The policies are in `policy/`, the regi
   `approvers` approves the pull request, and this is the approval of the document.
 - Commit directly to the main branch: minor changes that do not change the meaning of a
   document (e.g. typos, wording, formatting, broken links) and every change, including
-  reviews, of documents with `approval: no`. The same applies to an evaluation of a risk that changes
-  neither its class nor its handling, and to a repeated impact assessment of an AI system without a
-  change of the rating or the result. Explain the reason in the commit message.
+  reviews, of documents with `approval: no`. The same applies to the evaluations and withdrawals that
+  need no approval according to the policy (sections 5 and 8), e.g. of risks, AI objectives, impact
+  assessments and ended exceptions. Explain the reason in the commit message.
 - Registers keep one file per entry, named `<ID>-<short name>.md`; refer to an entry by its ID. Each AI
   system has a directory of its own, `registers/ai-systems/<ID>-<short name>/`, with its entry and, in one
   subdirectory per kind, the records that belong only to this AI system.
   `python3 scripts/registers.py check` checks all entries.
 - Reference ISO/IEC 42001 only by chapter or control number (e.g. `6.1.2`, `A.5.2`). Never
   copy text of the standard into the AIMS.
+- Never write confidential information into the AIMS, including its issues: the Git history keeps everything
+  permanently. For the same reason, write functions or roles instead of names of persons, except where the
+  organization wants a name for the holder of a role or the person responsible for an AI system, or where a
+  merge message records an approval.
 - Change the AIMS through its scripts in `scripts/` wherever a script exists.
-- Update the requirements map [`iso42001-map.md`](iso42001-map.md) with every change of the AIMS. It
+- Update the requirements map [`iso42001-map.md`](iso42001-map.md) when a document, process, skill,
+  script or register is added or changed, but not for single entries of a register. It
   contains the status and the implementation of every control; the decisions which controls apply are only in
   the [statement of applicability](policy/statement-of-applicability.md).
 
@@ -103,26 +117,19 @@ belongs, e.g. before you add a document. The policies are in `policy/`, the regi
   during its operation and has to be solved, e.g. a contradiction found in a review. If you find such
   a problem and it is not solved right away, propose an issue to the user.
 - An issue is about the operation of the AIMS. A change of the AIMS itself (its structure, skills,
-  scripts and tooling) is a development task in `aims-development/aitasks/`. The issues in section 2
-  of the policy [Context of the organization](policy/context-of-the-organization.md) are something
-  else: circumstances that influence the AIMS.
-- Always use the script; `python3 scripts/issues.py --help` explains it with an example. `new`
-  creates a complete issue, `list [STATE]` shows the issues, `status ID STATE [COMMENT]` changes the
-  state (`open`, `in-work`, `waiting`, `done`, `aborted`; `waiting` and `aborted` need a
-  reason) and `check` checks all issues. Edit only the sections "Description" and "Acceptance
-  criteria" and the keys `responsible`, `link`, `dependencies` and `due` (optional date) by
-  hand.
+  scripts and tooling) is a development task in `aims-development/aitasks/`.
+- Always use the script; `python3 scripts/issues.py --help` explains it with an example. Edit only the
+  sections "Description" and "Acceptance criteria" and the keys `responsible`, `link`, `dependencies` and
+  `due` by hand.
 - Set an issue to `done` only when its acceptance criteria are fulfilled and ticked. Solved issues
   are not deleted.
-- Never write confidential information or names of persons into an issue; `responsible` is a
-  function or role. The Git history keeps everything permanently.
 - Issues are not documents: they need no review and no approval. Commit them directly to the main
   branch.
 
 ### Generated reports
 
-- `scripts/reports.py` creates all reports in `reports/` from the front matter of the
-  documents, e.g. `reports/reviews.md`: all documents that need a review, sorted by the date
+- `scripts/reports.py` creates all reports in `reports/` from the documents and
+  issues of the AIMS, e.g. `reports/reviews.md`: all documents that need a review, sorted by the date
   of their next review. `python3 scripts/reports.py --check` only checks whether the reports
   are up to date. Never edit the reports by hand.
 - The pre-commit hook in `.githooks/` runs the script and adds the reports to every commit.
@@ -132,8 +139,6 @@ belongs, e.g. before you add a document. The policies are in `policy/`, the regi
   of them), so that the committed reports match the committed documents.
 - Merges on the Git server do not run the hook. If two branches conflict in a report, resolve
   the conflict by running `python3 scripts/reports.py` and committing the result.
-- To add a report, add a build function and an entry with its title and description to the list
-  `REPORTS` in `scripts/reports.py`; `--help` lists all reports. Directories without AIMS documents belong to `EXCLUDED_DIRS`.
 
 ### Export
 
@@ -195,8 +200,9 @@ alpha, beta or release candidate) needs the user's explicit decision, recorded i
 ### Architecture
 
 Every implementation must follow the software architecture in
-[`aims-development/doc/architecture.md`](aims-development/doc/architecture.md). Read it before
-working on a task; a deviation needs the user's decision, recorded there.
+[`aims-development/doc/architecture.md`](aims-development/doc/architecture.md). Before
+working on a task, read its section "Terms", list its headings (`grep '^## '`) and read every topic the task
+touches; if in doubt, read the topic. A deviation needs the user's decision, recorded there.
 
 ### Skills for changing the AIMS
 
@@ -224,14 +230,9 @@ do not put skills into `.claude/skills` directly (see
   `aims-development/scripts/test.sh`, the AIMS scripts by the unit tests: add tests for every
   new script or command, and run them after every change to a script.
 - **Tasks:** a task file is the specification of the work. Create, review and implement tasks
-  with the skills above. Handle tasks with `aims-development/scripts/tasks.sh`
-  (`aims-development/scripts/tasks.sh help` shows all commands): always create a complete task
-  in one call with `aims-development/scripts/tasks.sh new "Short description" [--deps IDS]
-  [--link URL] --body FILE`; `FILE` (or `-` for standard input) contains the sections. The
-  script assigns the ID and adds the title, the header table and the History; never choose an ID
-  or create a task file yourself. It reads the `ID`, `Status`, `Dependencies` and
-  `Short description` rows of the header table, so keep their format intact (dependencies as a
-  comma-separated list of task IDs, or `none`).
+  with the skills above, and handle them with `aims-development/scripts/tasks.sh`
+  (`aims-development/scripts/tasks.sh help` shows all commands). Never choose an ID or create a task
+  file yourself. The script reads the header table, so keep its format intact.
 - **Task status** is kept in the task file and is one of:
   - `open`: not started yet
   - `in-work`: currently being worked on
@@ -240,10 +241,8 @@ do not put skills into `.claude/skills` directly (see
   - `done`: completed, all acceptance criteria and the Definition of Done are met
   - `aborted`: will not be done (note the reason)
 
-  Always change the status with `aims-development/scripts/tasks.sh status ID STATE [COMMENT]`
-  (e.g. `... status TASK-0003 waiting "Waiting for the user's ratings"`),
-  never by editing the task file: the script records the change with a timestamp in the task's
-  **History** and requires a reason for `waiting` and `aborted`.
+  Always change the status with `aims-development/scripts/tasks.sh status ID STATE [COMMENT]`,
+  never by editing the task file: the script also records the change in the task's **History**.
 - **Task numbers never change:** a task keeps its ID for its whole life, because commits,
   external links and other tasks refer to it. Only the setup tasks (TASK-0001 to TASK-0007) are
   numbered in the order they are done. For all later tasks, the order is given by their

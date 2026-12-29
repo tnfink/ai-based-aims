@@ -46,7 +46,7 @@ Rules:
 - Write acceptance criteria as a checklist (`- [ ] ...`), one verifiable condition per line.
   Prefer criteria that can be checked by a command, a test or an inspection. Do not repeat
   criteria that apply to every task; they are defined in
-  `aims-development/doc/aiTaskDefinitionOfDone.md` (e.g. that the documentation is updated) and
+  `aims-development/doc/aiTaskDefinitionOfDone.md` (e.g. that `check.sh` passes and the documentation is updated) and
   checked by `implement-task`.
 - If the task changes the AIMS content (the AIMS documents, skills and scripts in the main
   directory, see the section "Operating the AIMS" of `AGENTS.md`), add the acceptance

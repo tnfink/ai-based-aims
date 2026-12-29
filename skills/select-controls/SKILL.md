@@ -9,8 +9,7 @@ Fills in and maintains `policy/statement-of-applicability.md`; read it first, it
 before the AIMS is `operational` (key `aims_state` in `AGENTS.md`), because documents cannot be approved before.
 
 **The user decides.** Propose decisions and reasons, marked as proposals. Never invent facts about the
-organization, never approve anything, and never write names of persons or confidential information into the
-statement: the Git history keeps them permanently.
+organization and never approve anything.
 
 - First statement, or a complete review: sections 1 to 3
 - A single control: section 4
@@ -72,6 +71,10 @@ them and set it to `done` with `python3 scripts/issues.py status`.
 
 Every change of a decision or a reason needs the approval of top management: create a branch, make the change, and
 continue with section 3.
+
+**As long as the statement is a draft,** only make the change, e.g. in the branch of the risk that needs it, and
+run `python3 scripts/controls.py check`. Leave out section 3: `review.py` refuses a statement with undecided
+controls, and top management approves the change with the first statement.
 
 - **A risk needs an excluded control:** `registers.py check` reports this. Change the control to `included` with the
   risk as the reason, in the same branch as the risk.

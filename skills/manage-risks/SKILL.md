@@ -10,8 +10,7 @@ it contains the criteria. Not possible before the AIMS is `operational` (key `ai
 because documents cannot be approved before.
 
 **The user decides.** Propose risks, numbers and measures with your reasons, marked as proposals. Never
-invent facts about the organization, never approve anything, and never write names of persons or
-confidential information into an entry or an issue: the Git history keeps them permanently.
+invent facts about the organization and never approve anything.
 
 - New risks: sections 1 to 4
 - A risk is due, or something important has changed: section 5

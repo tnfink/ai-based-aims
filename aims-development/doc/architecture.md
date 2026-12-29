@@ -117,7 +117,7 @@ added the states' checks and the initialization script, TASK-0032 the setup.
 - **AI systems in the setup (TASK-0053, user decisions, 2026-12-25 and 2026-12-26):** a setup task
   after the role catalog records the AI systems with the skill `add-ai-system`, so that the
   questions exist only once. It asks only for the required information, for all AI systems
-  together in one table, because the skill asks one topic at a time, which takes too long for
+  together in one table, because the skill asks about every AI system separately, which takes too long for
   several AI systems. The list comes from the conversation and the context of the organization;
   no notes are stored for it. An organization can have no AI systems.
 - **AI policy and commitment of top management (TASK-0042, user decisions, 2026-12-28):**
@@ -634,6 +634,11 @@ and call scripts for every step that changes the AIMS instead of editing the fil
 `setup/skills/*/SKILL.md` and this reference (TASK-0032; first planned in QA-5). `AGENTS.md`
 lists the skills for operating the AIMS and the skills for changing it in two separate tables.
 
+**Rules in one place (user decisions, 2026-12-29):** rules that apply to all work, e.g. on commits, parallel
+sessions and confidential information, are only in `AGENTS.md`; the skills do not repeat them. Parts of a
+skill that are needed only in some cases are in files of their own in its directory, which `SKILL.md` names
+(e.g. `skills/review-documents/exceptions.md`), so that they are read only then.
+
 ## 5. Scripts for consistent access to the AIMS
 
 **Decision:** all scripts of the AIMS and of its setup (e.g. the initialization script, changes
@@ -979,8 +984,9 @@ one. It shows the date of the next assessment, not whether it is overdue.
 adapts their relative links, also those to templates, which are otherwise not part of a report.
 
 - **Report runner:** one entry script, `scripts/reports.py`, creates all reports. It keeps a
-  list of reports (output file, title, description, input files, build function) and a list of
-  excluded directories without AIMS documents: `reports/`, so a report never depends on itself, the
+  list of reports (`REPORTS`: output file, title, description, input files, build function; a new report
+  is added there) and a list of
+  excluded directories without AIMS documents (`EXCLUDED_DIRS`): `reports/`, so a report never depends on itself, the
   issues in `issues/`, the development files in `aims-development/`, the setup files in `setup/` and
   the templates in `templates/`. Every run builds all reports but writes a file only if its content
   changed; `--check` writes nothing and fails if a report is outdated.

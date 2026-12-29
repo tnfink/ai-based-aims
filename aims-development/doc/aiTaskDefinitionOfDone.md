@@ -6,6 +6,7 @@ it can be marked as `done`**, in addition to the task's own acceptance criteria.
 
 ## Criteria
 
+- [ ] **All tests and checks pass:** `aims-development/scripts/check.sh` ends with exit code 0.
 - [ ] **The documentation is updated.** All documentation affected by the task reflects the new
       state of the project: the technical documentation in `aims-development/doc/`, `README.md`, and
       the AI docs (`AGENTS.md`, skills in `skills/`) if the task changes the structure, conventions

@@ -17,7 +17,7 @@ Read these documents completely; together they are the *AI specifications*:
 
 - `AGENTS.md` and `CLAUDE.md` (and any other instruction files for AI assistants, e.g.
   `.github/copilot-instructions.md` or `.cursor/rules/`, if they exist),
-- every skill: `skills/*/SKILL.md` and the files a skill refers to,
+- every skill (`git ls-files '*SKILL.md'`) and the files a skill refers to,
 - the documents the AI must follow by rule: `aims-development/doc/aiTaskDefinitionOfReady.md`,
   `aims-development/doc/aiTaskDefinitionOfDone.md`,
   `aims-development/doc/developerInfrastructure.md`, `aims-development/doc/architecture.md` (if

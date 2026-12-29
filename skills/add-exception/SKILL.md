@@ -35,8 +35,7 @@ Ask for everything that the user has not said yet, in one message:
 - which function is responsible for keeping the conditions
 - whether the AI Officer needs the exception: then top management approves it
 
-Never invent an answer, and never write names of persons or confidential information into the entry: the
-Git history keeps them permanently.
+Never invent an answer.
 
 ## 3. Create the entry
 
@@ -64,5 +63,5 @@ Git history keeps them permanently.
 ## 4. Have it approved
 
 Show the user the entry. After their confirmation, continue in the same branch with the skill
-`review-documents`, step 4 (review, commit, approval, merge) and its section on exceptions. Tell the
+`review-documents`, step 4 (review, commit, approval, merge) and its file `exceptions.md`. Tell the
 user that the exception applies only after the merge and from its start date on.

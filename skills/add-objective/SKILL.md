@@ -43,9 +43,6 @@ Check the objective before you create it, and tell the user what does not fit:
   wrong" is. If measuring is not practicable, it says how the result can be recognized.
 - The responsible function can influence the result, and the resources are realistic.
 
-Never write names of persons or confidential information into the entry: the Git history keeps them
-permanently.
-
 ## 3. Create the entry
 
 1. The working tree must be clean and the main branch up to date. Create the branch of the approval, e.g.
@@ -71,8 +68,8 @@ permanently.
 ## 4. Have it approved
 
 Show the user the entry. After their confirmation, continue in the same branch with the skill
-`review-documents`, step 4 (review, commit, approval by top management, merge) and its section on AI
-objectives. The objective is in force only after the merge.
+`review-documents`, step 4 (review, commit, approval by top management, merge) and its file
+`objectives.md`. The objective is in force only after the merge.
 
 Afterwards, remind the user that the AI Officer informs the people concerned in the way described in
 section 7 of the AI policy. If an issue asked for the objectives and its acceptance criteria are

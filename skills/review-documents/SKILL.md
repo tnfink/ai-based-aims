@@ -7,7 +7,7 @@ description: Review and approve the documents of the AIMS. Use when the user ask
 
 Guides the organization through the reviews of its AIMS documents: the first approval after the
 setup, the regular reviews, and the reviews of register entries, including the approval, the
-extension and the end of exceptions (section 5) and the evaluation of AI objectives (section 6). For
+extension and the end of exceptions and the evaluation of AI objectives (section 5). For
 the evaluation of risks (`registers/risks/`), use the skill `manage-risks`, and for impact
 assessments of AI systems the skill `assess-impacts`; `review.py done` refuses both. The rules are in
 `policy/control-of-documented-information.md`, sections 4 and 5; read them first. Not possible
@@ -105,81 +105,19 @@ If an approval is refused, make the requested changes in the branch and ask for 
 or drop the change: take the document out of the branch. Until an approval, the version on the main
 branch stays valid: a document in force stays in force unchanged, and a draft stays a draft.
 
-## 5. Exceptions (`registers/exceptions/`)
+## 5. Exceptions and AI objectives
 
-An exception applies from `start` to `end`, both days included. Its owner is the AI Officer. The
-script `review.py` sets its next review at the latest to its end date.
+Before you approve, review, change or end one of these entries, read the file with its rules:
 
-**Approval of a new exception:** the skill `add-exception` has already created the entry in a branch of
-its own. Continue there with step 4. The approver is the role in `approvers`. Directly before the merge,
-check that `start` has not passed: an exception is approved in advance. Otherwise move `start` and, if
-the user wants it, `end`, record the review again and ask for the approval again. If the exception is
-refused, delete the branch without merging it.
+- an exception (`registers/exceptions/`): [`exceptions.md`](exceptions.md)
+- an AI objective (`registers/objectives/`): [`objectives.md`](objectives.md)
 
-**When an exception is due,** compare `end` with today's date.
-
-*Its end date has not passed yet:* ask the user what applies:
-
-- **Continue until the end date:** if `end` is later than today, this is a regular review: check that the
-  reason and the conditions still hold, and continue with step 4. If `end` is today, there is nothing
-  to change; the exception is ended from tomorrow on.
-- **Extend:** set a later `end` and continue with step 4. The new approval is needed before the old end
-  date has passed. If it comes too late, create a new exception with the skill `add-exception`.
-- **End earlier:** set an earlier `end`, at the earliest today, and continue with step 4, because this
-  needs an approval.
-
-*Its end date has passed:* the exception no longer applies, and `review.py done` refuses it. After the
-user has confirmed it, set `status: withdrawn` by hand directly on the main branch, run
-`python3 scripts/reports.py` and `python3 scripts/registers.py check`, and commit the entry together with
-`reports/`. This needs no approval. Never delete the entry: it is evidence.
-
-## 6. AI objectives (`registers/objectives/`)
-
-The owner of every objective is the AI Officer; the key `responsible` names the function that works on
-it. The script `review.py` sets the next review at the latest to the due date (`due`).
-
-**Approval of a new objective:** the skill `add-objective` has already created the entry in a branch of its
-own. Continue there with step 4.
-
-**Evaluation of an objective in force** (`status: active`), when it is due or whenever the user wants it.
-It needs no approval and is made directly on the main branch:
-
-1. Ask the user for the measured value or the result, and where it comes from. Never invent or estimate
-   one.
-2. Discuss with the user what follows: is the objective on track, do the measures work, and does the
-   objective still fit the AI policy, the requirements that apply and the AI systems?
-3. Add a row to the table in the section "Evaluation" with the date, the measured value and the
-   conclusion. Never change or delete earlier rows.
-4. Run `python3 scripts/review.py done <file>`.
-5. If the objective is finished, set `progress` to `achieved` or `not achieved` and `status: withdrawn` by
-   hand. An objective that is not achieved but still wanted stays `open` and is extended, see below.
-6. Run `python3 scripts/reports.py` and `python3 scripts/registers.py check`, show the user the changes, and
-   commit them after their confirmation.
-
-**Changes that need the approval of top management:** make them in a branch and continue with step 4.
-
-- **Extend or change:** change `due`, the target or other contents, and give the reason in the commit
-  message.
-- **Drop:** record the review with `review.py done`, then set `progress: dropped` and `status: withdrawn` by
-  hand, and add a row with the reason to the table of the evaluations.
-
-Never delete an objective: it is evidence. After an approval, remind the user that the AI Officer informs
-the people concerned (section 7 of the AI policy).
-
-## 7. Check and report
+## 6. Check and report
 
 **After every merge,** with or without a Git server, run `python3 scripts/registers.py check` on the
 main branch. Two branches can have created the same ID: Git merges both files without a warning,
-because their names differ. If an ID is used twice, correct it after the user has confirmed it:
-
-1. Find out which of the entries was merged last, e.g. with
-   `git log --first-parent -m --oneline -- <file>`. This entry gets a new ID, the other one keeps its ID.
-2. The new ID is the highest ID of the register plus one. Rename the file with `git mv`, keep its short
-   name, and change the key `id`.
-3. Search for the old ID in the whole repository. Correct the references that mean the renumbered
-   entry; if this is not clear, ask the user.
-4. Run `python3 scripts/reports.py` and the check again, and commit everything together directly to the
-   main branch. This needs no approval, because the meaning of the entry does not change.
+because their names differ. If an ID is used twice, follow
+[`duplicate-ids.md`](duplicate-ids.md).
 
 **Then** run `python3 scripts/review.py due` on the main branch. Tell the user which documents are in force
 now, when their next review is, and which documents are still due and why.

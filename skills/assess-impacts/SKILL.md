@@ -1,6 +1,6 @@
 ---
 name: assess-impacts
-description: Assess the impacts of an AI system on individuals, groups and society, and have the assessment approved. Use when the user asks for an impact assessment, wants to know whom an AI system can harm or benefit, wants to use a new AI system or change one, retires an AI system, or when an impact assessment is due again. For the handling of risks, use manage-risks.
+description: Assess the impacts of an AI system on individuals, groups and society, and have the assessment approved. Use when the user asks for an impact assessment, wants to know whom an AI system can harm or benefit, asks whether an AI system may be used, changes or retires one, or when an impact assessment is due again. To register a new AI system, use add-ai-system first; for the handling of risks, use manage-risks.
 ---
 
 # assess-impacts
@@ -10,8 +10,7 @@ Not possible before the AIMS is `operational` (key `aims_state` in `AGENTS.md`),
 approved before.
 
 **The user decides.** Propose answers, consequences and numbers with your reasons, marked as proposals. Never
-invent facts, never approve anything, and never write names of persons or confidential information into an
-assessment: the Git history keeps them permanently.
+invent facts and never approve anything.
 
 - First assessment, important change: sections 1 to 4
 - The assessment is due again: section 5
