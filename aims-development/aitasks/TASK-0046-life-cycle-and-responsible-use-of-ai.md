@@ -23,8 +23,8 @@ organization develops and for those it only uses.
 - **Process for the responsible use:** what must be checked and approved before an AI system is
   used, rules for the use, and human oversight.
 - **Fitting the organization:** an organization that only uses AI systems of others needs much
-  less. Structure the process, so that parts that do not apply can be left out during the
-  setup, consistently with the statement of applicability.
+  less. Structure the process, so that parts that do not apply can be left out after the
+  statement of applicability (TASK-0045) is approved, consistently with it (user decision, 2026-12-29).
 - **Control of the operation:** describe how the organization makes sure that the processes are
   followed, how changes of an AI system are controlled, and that a change can lead to a new
   evaluation of its risks.
