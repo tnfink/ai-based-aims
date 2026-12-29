@@ -5,13 +5,14 @@ description: Add an AI system of the organization to the register of AI systems.
 
 # add-ai-system
 
-Creates an entry in `registers/ai-systems/` with the user. Not possible in the state
+Creates an entry in `registers/ai-systems/` with the user: a directory for the AI system that contains the
+entry and later the records that belong only to this AI system. Not possible in the state
 `template-development` (key `aims_state` in `AGENTS.md`): the AIMS template contains no real AI
 systems.
 
 ## 1. Read the context
 
-- `templates/registers/ai-system.md`: all fields with their instructions
+- `templates/registers/ai-system/ai-system.md`: all fields with their instructions
 - `reports/ai-systems.md`: the existing entries. If the AI system is already registered, tell the
   user and do not create a second entry.
 - `policy/context-of-the-organization.md` and the role holders in `policy/roles.md`: the basis for

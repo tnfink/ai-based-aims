@@ -202,7 +202,12 @@ def build_ai_systems(report: Report, documents: list[Document]) -> str:
         "|----|------|---------|---------------------------|------------------|-------------|",
     ]
     keys = ("title", "purpose", "organization_roles", "life_cycle_state", "responsible")
-    listed = [document for document in documents if document.meta.get("status") != "withdrawn"]
+    # The pattern also matches the other records in the directories of the AI systems.
+    listed = [
+        document
+        for document in documents
+        if document.meta.get("type") == "ai-system" and document.meta.get("status") != "withdrawn"
+    ]
     for document in listed:
         cells = [f"[{cell(document.meta.get('id'))}]({target(report.output, document)})"]
         cells += [cell(document.meta.get(key)) for key in keys]

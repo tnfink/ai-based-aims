@@ -26,7 +26,7 @@ from datetime import date
 from pathlib import Path
 
 from frontmatter import FrontMatterError, Value, read
-from registers import REGISTERS, split_name
+from registers import REGISTERS, entry_files, split_name
 from reports import ReportError
 from review import ReviewError, record_review, reviewed_text, to_date
 from risk_criteria import HANDLINGS, NUMBERS, derived_values
@@ -42,7 +42,7 @@ class RiskError(Exception):
 def find_risk(aims_dir: Path, risk_id: str) -> Path:
     """Return the file of the risk RISK_ID."""
     register = REGISTERS["risk"]
-    paths = sorted((aims_dir / register.directory).glob("*.md"))
+    paths = entry_files(aims_dir, register)
     found = [path for path in paths if split_name(register, path)[0] == risk_id]
     if len(found) != 1:
         raise RiskError(f"{len(found)} risks with the ID '{risk_id}' in {register.directory}/")

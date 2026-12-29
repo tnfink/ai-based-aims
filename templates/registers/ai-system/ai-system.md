@@ -14,7 +14,7 @@ life_cycle_state:
 responsible:
 ---
 <!--
-Template of an entry in registers/ai-systems/. Create entries with
+Template of an entry in registers/ai-systems/<ID>-<short name>/. Create entries with
 `python3 scripts/registers.py new ai-system`: the script fills in the front matter and the heading
 and removes all instructions like this one. Relative links are valid here and in an entry.
 

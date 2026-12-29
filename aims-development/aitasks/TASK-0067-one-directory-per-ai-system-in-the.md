@@ -4,7 +4,7 @@
 |-------------------|---------------------------------------------------------------|
 | **ID**            | TASK-0067 |
 | **Short description** | One directory per AI system in the register |
-| **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
+| **Status**        | done <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
 | **Dependencies**  | TASK-0025, TASK-0063 |
 
@@ -58,21 +58,21 @@ exists; the check names the new paths for this.
 
 ## Acceptance criteria
 
-- [ ] `python3 scripts/registers.py new ai-system` creates
+- [x] `python3 scripts/registers.py new ai-system` creates
       `registers/ai-systems/<ID>-<short name>/<ID>-<short name>.md`; a test covers it, also for a title of
       which no short name is left.
-- [ ] Tests check that the next ID, references from other entries (e.g. of risks) and the report on the AI
+- [x] Tests check that the next ID, references from other entries (e.g. of risks) and the report on the AI
       systems work with the new structure, and that a further Markdown file in a subdirectory of an AI system
       is not taken for an AI system.
-- [ ] Tests check that `registers.py check` reports an entry in the old place with its expected new path, a
+- [x] Tests check that `registers.py check` reports an entry in the old place with its expected new path, a
       directory whose name does not match its entry, and a directory without an entry.
-- [ ] The relative links of the template are valid in the template and in a new entry; a test or the
+- [x] The relative links of the template are valid in the template and in a new entry; a test or the
       consistency check covers both.
-- [ ] No text outside of `aims-development/aitasks/` names the old path of the template or describes the
+- [x] No text outside of `aims-development/aitasks/` names the old path of the template or describes the
       old structure as the valid one (check with `grep`).
-- [ ] The decisions of the user are recorded in `aims-development/doc/architecture.md`.
-- [ ] The links in `iso42001-map.md` are correct; the status of the requirements does not change.
-- [ ] `aims-development/scripts/check.sh` passes, also in an AIMS that was set up from the template
+- [x] The decisions of the user are recorded in `aims-development/doc/architecture.md`.
+- [x] The links in `iso42001-map.md` are correct; the status of the requirements does not change.
+- [x] `aims-development/scripts/check.sh` passes, also in an AIMS that was set up from the template
       (`aims-development/tests/test_setup_aims.py`).
 
 ## History
@@ -82,3 +82,5 @@ exists; the check names the new paths for this.
 | Timestamp                | Status | Comment       |
 |--------------------------|--------|---------------|
 | 2026-12-29T15:22+0100 | open   | Task created  |
+| 2026-12-29T15:23+0100 | in-work | Implementation started |
+| 2026-12-29T15:26+0100 | done | All acceptance criteria and the Definition of Done are fulfilled |

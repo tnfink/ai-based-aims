@@ -25,7 +25,8 @@ ANSWERS = {
     "responsible": "Head of Sales",
 }
 EXCEPTIONS = "registers/exceptions"
-FILE = "AIS-0001-uebersetzer-1-plus-pro.md"
+NAME = "AIS-0001-uebersetzer-1-plus-pro"
+FILE = f"{NAME}/{NAME}.md"
 EXCEPTION_FILE = "EXC-0001-test-of-a-new-tool.md"
 TODAY = date(2027, 1, 31)
 EXCEPTION = {
@@ -75,6 +76,14 @@ class RegisterTestCase(unittest.TestCase):
         self.assertEqual(text.count(old), 1, old)
         path.write_text(text.replace(old, new), encoding="utf-8")
 
+    def move(self, path, name):
+        """Move the entry PATH to NAME in the register of AI systems, without an empty directory."""
+        target = self.aims / DIRECTORY / name
+        target.parent.mkdir(exist_ok=True)
+        path.rename(target)
+        if not any(path.parent.iterdir()):
+            path.parent.rmdir()
+
     def entries(self):
         return sorted(path.name for path in (self.aims / self.DIRECTORY).glob("*"))
 
@@ -84,7 +93,7 @@ class RegistersTest(RegisterTestCase):
         path = self.create()
         self.assertEqual(path, self.aims / DIRECTORY / FILE)
         data, body = read(path)
-        template, template_body = read(self.aims / "templates/registers/ai-system.md")
+        template, template_body = read(self.aims / "templates/registers/ai-system/ai-system.md")
         self.assertEqual(data.keys(), template.keys())
         expected = ANSWERS | {
             "id": "AIS-0001",
@@ -104,10 +113,10 @@ class RegistersTest(RegisterTestCase):
     def test_assigns_consecutive_ids_also_after_a_withdrawal(self):
         self.create()
         second = self.create(title="Second")
-        self.assertEqual(self.entries(), [FILE, "AIS-0002-second.md"])
+        self.assertEqual(self.entries(), [NAME, "AIS-0002-second"])
         self.replace(second, "status: draft", "status: withdrawn")
         self.create(title="Third")
-        self.assertEqual(self.entries(), [FILE, "AIS-0002-second.md", "AIS-0003-third.md"])
+        self.assertEqual(self.entries(), [NAME, "AIS-0002-second", "AIS-0003-third"])
         self.assertEqual(registers.check_entries(self.aims), [])
 
     def test_refuses_missing_and_invalid_values(self):
@@ -162,21 +171,77 @@ class RegistersTest(RegisterTestCase):
         self.assertIn("translator.md: the name is not AIS-<NNNN>-<short name>.md", findings)
 
     def test_the_file_name_is_only_the_id_if_nothing_is_left_of_the_title(self):
-        self.assertEqual(self.create(title="日本").name, "AIS-0001.md")
+        path = self.create(title="日本")
+        self.assertEqual(path, self.aims / DIRECTORY / "AIS-0001/AIS-0001.md")
         self.assertEqual(registers.check_entries(self.aims), [])
 
     def test_check_finds_a_missing_short_name(self):
-        path = self.create()
-        path.rename(path.with_name("AIS-0001.md"))
+        self.move(self.create(), "AIS-0001/AIS-0001.md")
         self.assertEqual(
             registers.check_entries(self.aims),
             [
-                "registers/ai-systems/AIS-0001.md: the short name is missing; "
-                f"expected file name: {FILE}"
+                f"{DIRECTORY}/AIS-0001/AIS-0001.md: the short name is missing; "
+                f"expected path: {DIRECTORY}/{FILE}"
             ],
         )
         # The next ID takes entries with and without a short name into account.
         self.assertEqual(self.create(title="Second").name, "AIS-0002-second.md")
+
+    def test_check_finds_an_entry_in_the_old_place(self):
+        path = self.create()
+        for old, reason in (
+            (f"{NAME}.md", "the entry has no directory of its own"),
+            (
+                "AIS-0001.md",
+                "the short name is missing and the entry has no directory of its own",
+            ),
+        ):
+            with self.subTest(name=old):
+                self.move(path, old)
+                path = self.aims / DIRECTORY / old
+                self.assertEqual(
+                    registers.check_entries(self.aims),
+                    [f"{DIRECTORY}/{old}: {reason}; expected path: {DIRECTORY}/{FILE}"],
+                )
+        # Until it is moved, it is still found: its ID is not used again, and the report shows it.
+        self.assertEqual(self.create(title="Second").name, "AIS-0002-second.md")
+        self.assertEqual(registers.entry_ids(self.aims, "ai-system"), {"AIS-0001", "AIS-0002"})
+        self.assertEqual(self.run_script(reports)[0], 0)
+        report = (self.aims / "reports/ai-systems.md").read_text(encoding="utf-8")
+        self.assertIn("(../registers/ai-systems/AIS-0001.md)", report)
+
+    def test_check_finds_wrong_and_empty_directories(self):
+        path = self.create()
+        path.parent.rename(path.parent.with_name("chat"))
+        (self.aims / DIRECTORY / "AIS-0002-empty/impact-assessments").mkdir(parents=True)
+        self.assertEqual(
+            registers.check_entries(self.aims),
+            [
+                f"{DIRECTORY}/AIS-0002-empty: the directory contains no entry",
+                f"{DIRECTORY}/chat/{NAME}.md: the name of the directory 'chat' is not that of the "
+                f"entry; expected path: {DIRECTORY}/{FILE}",
+            ],
+        )
+
+    def test_records_of_an_ai_system_are_no_entries(self):
+        path = self.create()
+        record = path.parent / "impact-assessments/AIS-0009-record.md"
+        record.parent.mkdir()
+        record.write_text("---\nid: IMP-0001\ntype: impact-assessment\n---\n# X\n", "utf-8")
+        self.assertEqual(registers.check_entries(self.aims), [])
+        self.assertEqual(registers.entry_ids(self.aims, "ai-system"), {"AIS-0001"})
+        self.assertEqual(self.create(title="Second").name, "AIS-0002-second.md")
+        self.assertEqual(self.run_script(reports)[0], 0)
+        report = (self.aims / "reports/ai-systems.md").read_text(encoding="utf-8")
+        self.assertNotIn("IMP-0001", report)
+        self.assertEqual(report.count("| [AIS-"), 2)
+
+    def test_templates_have_the_depth_of_the_entries(self):
+        # Therefore, relative links are valid in both.
+        for entry_type, register in registers.REGISTERS.items():
+            with self.subTest(type=entry_type):
+                entry = registers.entry_path(register, f"{register.prefix}-0001-name")
+                self.assertEqual(entry.count("/"), register.template.count("/"))
 
     def test_check_accepts_a_changed_title_and_refuses_other_characters(self):
         path = self.create()
@@ -188,8 +253,10 @@ class RegistersTest(RegisterTestCase):
         self.assertIn("the name is not AIS-<NNNN>-<short name>.md", findings[0])
 
     def test_check_finds_an_id_that_two_branches_have_created(self):
-        path = self.create()
-        shutil.copy(path, path.with_name("AIS-0001-support-chat.md"))
+        shutil.copytree(self.create().parent, self.aims / DIRECTORY / "AIS-0001-chat")
+        self.move(
+            self.aims / DIRECTORY / f"AIS-0001-chat/{NAME}.md", "AIS-0001-chat/AIS-0001-chat.md"
+        )
         self.assertEqual(
             registers.check_entries(self.aims),
             ["registers/ai-systems: the ID 'AIS-0001' is used 2 times"],
@@ -210,7 +277,7 @@ class RegistersTest(RegisterTestCase):
                 f"| [AIS-0001](../registers/ai-systems/{FILE}) "
                 '| Übersetzer \\1 "Plus" \\| Pro | Translates letters \\| mails of customers. '
                 "| AI customer, AI producer | operation | Head of Sales |",
-                "| [AIS-0002](../registers/ai-systems/AIS-0002-second.md) | Second "
+                "| [AIS-0002](../registers/ai-systems/AIS-0002-second/AIS-0002-second.md) | Second "
                 "| Translates letters \\| mails of customers. | AI partner | planned "
                 "| Head of Sales |",
             ],
@@ -262,7 +329,7 @@ class ExceptionsTest(RegisterTestCase):
         path = self.aims / DIRECTORY / FILE
         self.assertTrue(path.is_file())
         self.create()
-        path.rename(path.with_name("AIS-0001.md"))
+        self.move(path, "AIS-0001/AIS-0001.md")
         self.create(title="Second")
 
     def test_creates_exceptions_without_ai_systems_and_for_the_ai_officer(self):

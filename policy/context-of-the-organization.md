@@ -49,7 +49,8 @@ and reason: TO-BE-SET(climate_change)
 The report [AI systems](../reports/ai-systems.md) lists the AI systems that the organization
 develops, provides or uses, with their intended purpose and the roles of the organization for
 each of them (e.g. [AI customer](roles.md#ai-customer)). It is generated from the register of AI
-systems in `registers/ai-systems/`, which contains one entry per AI system.
+systems in `registers/ai-systems/`, which contains one directory with one entry per AI
+system.
 
 ## 4. Interested parties
 
@@ -101,7 +102,7 @@ used by several processes, e.g. policies and registers, have directories of thei
 |-------------------|---------|
 | [`policy/`](../policy/) | Policies that apply to the whole AIMS: this document, the [AI policy](ai-policy.md), [Control of documented information](control-of-documented-information.md) and the [role catalog](roles.md) |
 | [`processes/`](../processes/) | One subdirectory per AIMS process with its description and its records |
-| [`registers/`](../registers/) | Registers: lists that the organization keeps up to date, one subdirectory per register and one file per entry, e.g. the [AI systems](../registers/ai-systems/) |
+| [`registers/`](../registers/) | Registers: lists that the organization keeps up to date, one subdirectory per register and one file per entry. In the register of the [AI systems](../registers/ai-systems/), each AI system has a directory of its own, which also contains the records that belong only to this AI system |
 | [`issues/`](../issues/) | Issue tracker: problems, questions and requests from the operation of the AIMS that have to be solved, one file per issue with its state; not the external and internal issues of section 2 |
 | [`templates/`](../templates/) | Templates for new documents and register entries, in the same structure as the AIMS |
 | [`reports/`](../reports/) | Overviews that a script generates from the documents, e.g. the [documents due for review](../reports/reviews.md) and the [AI systems](../reports/ai-systems.md) |

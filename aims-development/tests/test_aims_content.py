@@ -159,7 +159,8 @@ class AimsContentTest(unittest.TestCase):
         self.assertNotIn("](../AGENTS.md)", body)
 
     def test_register_of_ai_systems(self):
-        for name in ("registers/ai-systems", "templates/registers/ai-system.md", AI_SYSTEMS):
+        template = "templates/registers/ai-system/ai-system.md"
+        for name in ("registers/ai-systems", template, AI_SYSTEMS):
             self.assertTrue((REPO_DIR / name).exists(), name)
         self.assertIn(f"](../{AI_SYSTEMS})", (REPO_DIR / CONTEXT).read_text(encoding="utf-8"))
         self.assertEqual(registers.check_entries(REPO_DIR), [])

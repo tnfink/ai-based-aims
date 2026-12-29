@@ -269,10 +269,10 @@ processes/<process>/      one directory per AIMS process (e.g. ai-risk-managemen
                           incident-handling): procedure, records
 registers/                cross-cutting registers: AI system inventory, exceptions, risks,
                           objectives, competences, external systems (URLs, MCP servers); e.g.
-                          ai-systems/ with one file per AI system
+                          ai-systems/ with one directory per AI system
 issues/                   issue tracker, one file per issue (topic 3)
 templates/                all templates of the AIMS, in the same structure as the AIMS, e.g.
-                          registers/ai-system.md
+                          registers/ai-system/ai-system.md
 skills/                   AIMS skills
 scripts/                  scripts for consistent access to the AIMS (e.g. the report runner
                           reports.py, topic 12, registers.py for the register entries and
@@ -308,10 +308,33 @@ policy.
 **Templates (TASK-0025, user decision, 2026-12-25):** all templates of the AIMS are in one place,
 the directory `templates/`, with the same structure as the AIMS. Before, they were planned in the
 directory of each process. A template has the same depth as the document created from it
-(`templates/registers/ai-system.md`, `registers/ai-systems/AIS-0001-support-chat.md`), so relative links are
-valid in both. Templates are not AIMS documents: `templates/` is in `EXCLUDED_DIRS` of the report
+(`templates/registers/ai-system/ai-system.md`,
+`registers/ai-systems/AIS-0001-support-chat/AIS-0001-support-chat.md`), so relative links are valid in
+both. Templates are not AIMS documents: `templates/` is in `EXCLUDED_DIRS` of the report
 runner (topic 12). Instructions in a template are HTML comments, which the script removes in the
 new document.
+
+**One directory per AI system (TASK-0067, user decisions, 2026-12-29):** the AI system is the leading
+entity in the structure of its register, so that everything that belongs to it is found in one place:
+
+```
+registers/ai-systems/
+  AIS-0001-support-chat/
+    AIS-0001-support-chat.md      the entry with the general information
+    impact-assessments/           one subdirectory per kind of record, e.g. TASK-0044
+```
+
+- Only records that belong to exactly one AI system are in its directory. Risks, exceptions, objectives and
+  issues can concern several AI systems or the AIMS itself; they stay in their own directories and refer
+  to the AI systems by ID.
+- A subdirectory is created with its first record; there are no further levels below it.
+- The directory has the name of the entry. `scripts/registers.py check` reports other names, directories
+  without an entry, and entries directly in `registers/ai-systems/`, with the expected path. An AIMS created
+  before moves its files once by hand; until then, the scripts still find the entries in the old place,
+  so that no ID is assigned twice.
+- *Discussed:* a flat directory with one file per AI system, as before; dropped, because the records of an
+  AI system would be spread over several directories. `README.md` as the name of the entry, which Git
+  servers show automatically; dropped, because it would be an exception from the names of all entries.
 
 ## 3. Document format and conventions
 

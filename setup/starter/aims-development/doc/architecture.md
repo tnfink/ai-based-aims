@@ -30,8 +30,11 @@ one file per entry, named `<ID>-<short name>.md`; the ID identifies the entry, a
 same when the title changes. `scripts/registers.py` creates and checks the entries. `scripts/review.py`
 records reviews and calculates the next one from the key `review_interval_months` of the policy.
 
-The register of AI systems is in `registers/ai-systems/`. The template
-`templates/registers/ai-system.md` describes the keys and sections of an entry. An entry needs no
+The register of AI systems is in `registers/ai-systems/`. Each AI system has a directory of its own,
+`<ID>-<short name>/`, which contains its entry and, in one subdirectory per kind, the records that belong
+only to this AI system. Entries that can concern several AI systems, e.g. risks, are in their own
+registers. The template
+`templates/registers/ai-system/ai-system.md` describes the keys and sections of an entry. An entry needs no
 approval, because it only records facts. Its owner is always the role AI system owner, and the
 key `responsible` names who holds this role for the AI system.
 

@@ -42,7 +42,7 @@ Without AI systems, there is nothing to do. Otherwise:
 
 ## Documents tailored
 
-- `registers/ai-systems/`: one entry per AI system
+- `registers/ai-systems/`: one directory with one entry per AI system
 - `reports/ai-systems.md`: the generated overview
 - `policy/context-of-the-organization.md`: section 1, only if the uses of AI need a correction
 

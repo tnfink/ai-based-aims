@@ -85,7 +85,9 @@ belongs, e.g. before you add a document. The policies are in `policy/`, the regi
   document (e.g. typos, wording, formatting, broken links) and every change, including
   reviews, of documents with `approval: no`. The same applies to an evaluation of a risk that changes
   neither its class nor its handling. Explain the reason in the commit message.
-- Registers keep one file per entry, named `<ID>-<short name>.md`; refer to an entry by its ID.
+- Registers keep one file per entry, named `<ID>-<short name>.md`; refer to an entry by its ID. Each AI
+  system has a directory of its own, `registers/ai-systems/<ID>-<short name>/`, with its entry and, in one
+  subdirectory per kind, the records that belong only to this AI system.
   `python3 scripts/registers.py check` checks all entries.
 - Reference ISO/IEC 42001 only by chapter or control number (e.g. `6.1.2`, `A.5.2`). Never
   copy text of the standard into the AIMS.

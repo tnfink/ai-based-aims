@@ -67,7 +67,7 @@ words; read the standard itself for the requirements. Keep the map up to date wi
 | A.2.4 Regular review of the AI policy                  | implemented | [AI policy](policy/ai-policy.md) (section 8) |
 | A.3.2 Assigned AI roles                                | partial     | [Role catalog](policy/roles.md), [overview of the AI systems](reports/ai-systems.md) (responsible for each AI system) |
 | A.3.3 Raising concerns about AI                        | open        |                |
-| A.4.2 Documenting the resources of AI systems          | partial     | [Register of AI systems](registers/ai-systems/), [overview of the AI systems](reports/ai-systems.md), [template of an entry](templates/registers/ai-system.md), [skill to add an AI system](skills/add-ai-system/SKILL.md) |
+| A.4.2 Documenting the resources of AI systems          | partial     | [Register of AI systems](registers/ai-systems/), [overview of the AI systems](reports/ai-systems.md), [template of an entry](templates/registers/ai-system/ai-system.md), [skill to add an AI system](skills/add-ai-system/SKILL.md) |
 | A.4.3 Data used by AI systems                          | partial     | [Register of AI systems](registers/ai-systems/) (section "Data" of every entry) |
 | A.4.4 Tools used for AI systems                        | partial     | [Register of AI systems](registers/ai-systems/) (section "Tools and models" of every entry) |
 | A.4.5 Computing and system resources                   | partial     | [Register of AI systems](registers/ai-systems/) (section "System and computing resources" of every entry) |

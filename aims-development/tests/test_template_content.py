@@ -65,7 +65,8 @@ class TemplateContentTest(unittest.TestCase):
         self.assertEqual(len(re.findall(r"^- \*\*.+:\*\* ", principles, re.M)), 6)
 
     def test_the_register_of_ai_systems_is_empty(self):
-        self.assertEqual(list((REPO_DIR / "registers" / "ai-systems").glob("*.md")), [])
+        directory = REPO_DIR / "registers" / "ai-systems"
+        self.assertEqual([path.name for path in directory.iterdir()], [".gitkeep"])
         overview = (REPO_DIR / "reports" / "ai-systems.md").read_text(encoding="utf-8")
         self.assertIn("| No AI system is registered. |", overview)
         self.assertNotIn("AIS-", overview)

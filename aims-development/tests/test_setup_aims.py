@@ -166,12 +166,13 @@ class SetupAimsTest(TemplateCopyTest):
 
     def check_ai_systems(self, titles):
         """Check that the register and the overview contain exactly the AI systems TITLES."""
-        entries = sorted((self.aims / REGISTER).glob("*.md"))
+        entries = sorted((self.aims / REGISTER).rglob("*.md"))
         self.assertEqual([read(path)[0]["title"] for path in entries], list(titles))
         names = ["AIS-0001-support-chat.md", "AIS-0002-pruefung-auswahl.md"][: len(entries)]
         self.assertEqual([path.name for path in entries], names)
+        self.assertEqual([path.parent.name for path in entries], [path.stem for path in entries])
         report = (self.aims / "reports/ai-systems.md").read_text(encoding="utf-8")
-        self.assertEqual(report.count("/AIS-"), len(entries))
+        self.assertEqual(report.count("| [AIS-"), len(entries))
         for title in titles:
             self.assertIn(title, report)
 

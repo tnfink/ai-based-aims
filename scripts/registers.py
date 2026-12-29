@@ -18,10 +18,14 @@ Usage (from any directory of the AIMS repository):
 
 A register is a directory with one file per entry, called <ID>-<short name>.md, e.g.
 AIS-0001-support-chat.md. The short name is formed from the title; the file keeps its name if the
-title is changed later. "new" creates an entry with the next free ID
-from the template of the register, fills in the front matter and the heading, removes the
-instructions of the template (HTML comments) and prints the path of the entry. If a value is
-missing or invalid, nothing is created. The body is completed by hand afterwards.
+title is changed later. An AI system has a directory of its own with the same name, e.g.
+AIS-0001-support-chat/AIS-0001-support-chat.md; the subdirectories of this directory contain the
+records that belong only to this AI system, which are no entries.
+
+"new" creates an entry with the next free ID from the template of the register, fills
+in the front matter and the heading, removes the instructions of the template (HTML comments) and
+prints the path of the entry. If a value is missing or invalid, nothing is
+created. The body is completed by hand afterwards.
 
 To add a register, add its template to templates/registers/ and an entry to REGISTERS.
 """
@@ -81,7 +85,8 @@ class Register:
     APPROVAL is the value that the key `approval` must have, if it is fixed. With HAS_PERIOD, an
     entry applies from the date in `start` to the date in `end`. In a new entry, the date in the key
     NOT_PAST must not be in the past. DERIVE returns the values that follow from the others, and
-    CHECK returns what is wrong with the combination of the values.
+    CHECK returns what is wrong with the combination of the values. With OWN_DIRECTORY, every entry
+    is in a directory of DIRECTORY that has the name of the entry.
     """
 
     directory: str
@@ -94,6 +99,7 @@ class Register:
     not_past: str = ""
     derive: Callable[[dict[str, Value]], dict[str, Value]] = lambda data: {}
     check: Callable[[dict[str, Value]], list[str]] = lambda data: []
+    own_directory: bool = False
 
 
 def concerns_errors(data: dict[str, Value]) -> list[str]:
@@ -115,7 +121,8 @@ REGISTERS = {
     "ai-system": Register(
         directory="registers/ai-systems",
         prefix="AIS",
-        template="templates/registers/ai-system.md",
+        template="templates/registers/ai-system/ai-system.md",
+        own_directory=True,
         owner="AI system owner",
         fields=(
             Field("title", "name of the AI system"),
@@ -248,6 +255,52 @@ def split_name(register: Register, path: Path) -> tuple[str, str]:
     return (match[1], match[2] or "") if match else ("", "")
 
 
+def entry_path(register: Register, name: str) -> str:
+    """Return the path of the entry NAME, i.e. <ID>-<short name>, relative to the AIMS."""
+    parent = f"{register.directory}/{name}" if register.own_directory else register.directory
+    return f"{parent}/{name}.md"
+
+
+def entry_files(aims_dir: Path, register: Register) -> list[Path]:
+    """Return the files of all entries of REGISTER, also of those in a wrong place.
+
+    With OWN_DIRECTORY, files in the subdirectories of an entry are records and no entries.
+    """
+    directory = aims_dir / register.directory
+    if register.own_directory:
+        return sorted([*directory.glob("*.md"), *directory.glob("*/*.md")])
+    return sorted(directory.rglob("*.md"))
+
+
+def place_error(aims_dir: Path, register: Register, path: Path, title: str) -> str:
+    """Return what is wrong with the place or the short name of the entry PATH with TITLE."""
+    entry_id, short_name = split_name(register, path)
+    if not entry_id:
+        return f"the name is not {register.prefix}-<NNNN>-<short name>.md"
+    reasons = []
+    if not short_name and (short_name := slug(title)):
+        reasons.append("the short name is missing")
+    if register.own_directory and path.parent == aims_dir / register.directory:
+        reasons.append("the entry has no directory of its own")
+    elif register.own_directory and path.parent.name != path.stem:
+        reasons.append(f"the name of the directory '{path.parent.name}' is not that of the entry")
+    if not reasons:
+        return ""
+    expected = entry_path(register, "-".join(filter(None, (entry_id, short_name))))
+    return f"{' and '.join(reasons)}; expected path: {expected}"
+
+
+def directory_errors(aims_dir: Path, register: Register) -> list[str]:
+    """Return the directories of a register with OWN_DIRECTORY that contain no entry."""
+    if not register.own_directory:
+        return []
+    return [
+        f"{path.relative_to(aims_dir).as_posix()}: the directory contains no entry"
+        for path in sorted((aims_dir / register.directory).glob("*/"))
+        if not any(path.glob("*.md"))
+    ]
+
+
 def directory_of(entry_type: str) -> str:
     """Return the directory of the entries of ENTRY_TYPE, which can also be "issue"."""
     return ISSUES if entry_type == "issue" else REGISTERS[entry_type].directory
@@ -258,7 +311,7 @@ def entry_ids(aims_dir: Path, entry_type: str) -> set[str]:
     if entry_type == "issue":
         return {issue_id for path in issue_files(aims_dir) if (issue_id := file_id(path))}
     register = REGISTERS[entry_type]
-    paths = (aims_dir / register.directory).glob("*.md")
+    paths = entry_files(aims_dir, register)
     return {entry_id for path in paths if (entry_id := split_name(register, path)[0])}
 
 
@@ -323,7 +376,7 @@ def entry_errors(aims_dir: Path, register: Register, data: dict[str, Value]) -> 
 
 def next_id(aims_dir: Path, register: Register) -> str:
     """Return the highest ID of the register plus one; withdrawn entries count, too."""
-    paths = (aims_dir / register.directory).glob("*.md")
+    paths = entry_files(aims_dir, register)
     ids = (split_name(register, path)[0] for path in paths)
     highest = max((int(i.removeprefix(f"{register.prefix}-")) for i in ids if i), default=0)
     return f"{register.prefix}-{highest + 1:04d}"
@@ -359,7 +412,7 @@ def new_entry(aims_dir: Path, entry_type: str, values: dict[str, Value], today: 
             raise RegisterError(f"'{key}' cannot be stored in the front matter: {value}")
 
     name = "-".join(filter(None, (entry_id, slug(str(values["title"])))))
-    path = aims_dir / register.directory / f"{name}.md"
+    path = aims_dir / entry_path(register, name)
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("x", encoding="utf-8", newline="\n") as file:
         file.write(text)
@@ -371,24 +424,18 @@ def check_entries(aims_dir: Path) -> list[str]:
     findings = []
     for entry_type, register in REGISTERS.items():
         ids = []
-        for path in sorted((aims_dir / register.directory).rglob("*.md")):
+        findings += directory_errors(aims_dir, register)
+        for path in entry_files(aims_dir, register):
             source = path.relative_to(aims_dir).as_posix()
-            entry_id, short_name = split_name(register, path)
-            if not entry_id:
-                findings.append(
-                    f"{source}: the name is not {register.prefix}-<NNNN>-<short name>.md"
-                )
+            entry_id, _ = split_name(register, path)
             try:
                 data, _ = parse(path.read_text(encoding="utf-8"), source)
             except FrontMatterError as error:
                 findings.append(str(error))
                 continue
             ids.append(data.get("id"))
-            if entry_id and not short_name and (expected_name := slug(str(data.get("title", "")))):
-                findings.append(
-                    f"{source}: the short name is missing; expected file name: "
-                    f"{entry_id}-{expected_name}.md"
-                )
+            if error := place_error(aims_dir, register, path, str(data.get("title", ""))):
+                findings.append(f"{source}: {error}")
             expected: dict[str, Value] = {"type": entry_type, "owner": register.owner}
             if entry_id:
                 expected["id"] = entry_id
