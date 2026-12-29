@@ -4,7 +4,7 @@
 |-------------------|---------------------------------------------------------------|
 | **ID**            | TASK-0044 |
 | **Short description** | Impact assessment of AI systems |
-| **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
+| **Status**        | done <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
 | **Dependencies**  | TASK-0025, TASK-0041, TASK-0067 |
 
@@ -109,38 +109,38 @@ The release of an AI system for use is part of TASK-0046, which can use the resu
 
 ## Acceptance criteria
 
-- [ ] The process states when an assessment is made, who makes, supports and approves it, also if the
+- [x] The process states when an assessment is made, who makes, supports and approves it, also if the
       AI Officer is the AI system owner, how consequences are rated, what each result means, when a new file
       is needed, what happens at the retirement, and how long the records are kept.
-- [ ] The template covers the short questions and the full assessment, with individuals, groups and
+- [x] The template covers the short questions and the full assessment, with individuals, groups and
       society, positive and negative consequences, and foreseeable misuse.
-- [ ] A test creates an assessment by script in the directory of its AI system and checks that the IDs are
+- [x] A test creates an assessment by script in the directory of its AI system and checks that the IDs are
       unique across several AI systems.
-- [ ] A test shows that a repeated assessment without a change adds a row to the same file, and that after
+- [x] A test shows that a repeated assessment without a change adds a row to the same file, and that after
       a changed rating the new file is active and the earlier one is still there as withdrawn.
-- [ ] A test shows that `scripts/review.py done` refuses an assessment and changes nothing.
-- [ ] A test shows that the next assessment is at the latest after 12 months, and earlier if the general
+- [x] A test shows that `scripts/review.py done` refuses an assessment and changes nothing.
+- [x] A test shows that the next assessment is at the latest after 12 months, and earlier if the general
       review interval is shorter.
-- [ ] Tests cover all checks listed above; an assessment with the rating 1 and no risk is accepted.
-- [ ] A test shows that the overview lists AI systems with and without a valid assessment, and no retired
+- [x] Tests cover all checks listed above; an assessment with the rating 1 and no risk is accepted.
+- [x] A test shows that the overview lists AI systems with and without a valid assessment, and no retired
       ones, and that those with the result `not acceptable` come first.
-- [ ] An assessment can name top management as the approver instead of the AI Officer; a test covers it.
-- [ ] The process of the risk management names the impact assessments as a source, and the skill
+- [x] An assessment can name top management as the approver instead of the AI Officer; a test covers it.
+- [x] The process of the risk management names the impact assessments as a source, and the skill
       `manage-risks` uses their numbers for the damage.
-- [ ] The policy "Control of documented information" states which repeated assessments need no approval; it is
+- [x] The policy "Control of documented information" states which repeated assessments need no approval; it is
       correct with and without a Git server.
-- [ ] The setup creates the issue "Assess the impacts of the AI systems", and the issue on the AI risks says
+- [x] The setup creates the issue "Assess the impacts of the AI systems", and the issue on the AI risks says
       that the impacts are assessed first.
-- [ ] The skill `assess-impacts` guides the user through both steps, creates an issue if an AI system in
+- [x] The skill `assess-impacts` guides the user through both steps, creates an issue if an AI system in
       use is not acceptable, and is listed in `AGENTS.md`, section
       "Operating the AIMS".
-- [ ] The skill or text that covers the retirement of an AI system says that its assessment is withdrawn.
-- [ ] The template of an AI system no longer asks for links to risk and impact assessments.
-- [ ] The decisions of the user are recorded in `aims-development/doc/architecture.md`.
-- [ ] `iso42001-map.md` is updated accordingly: the status and the implementation links of every
+- [x] The skill or text that covers the retirement of an AI system says that its assessment is withdrawn.
+- [x] The template of an AI system no longer asks for links to risk and impact assessments.
+- [x] The decisions of the user are recorded in `aims-development/doc/architecture.md`.
+- [x] `iso42001-map.md` is updated accordingly: the status and the implementation links of every
       ISO/IEC 42001 requirement or Annex A control the change affects (at least 6.1.4, 8.4, A.5.2, A.5.3,
       A.5.4 and A.5.5).
-- [ ] `aims-development/scripts/check.sh` passes, also in an AIMS that was set up from the template, in
+- [x] `aims-development/scripts/check.sh` passes, also in an AIMS that was set up from the template, in
       which an AI system was assessed together with a risk (`aims-development/tests/test_setup_aims.py`).
 
 ## History
@@ -150,3 +150,5 @@ The release of an AI system for use is part of TASK-0046, which can use the resu
 | Timestamp                | Status | Comment       |
 |--------------------------|--------|---------------|
 | 2026-12-25T14:32+0100 | open   | Task created  |
+| 2026-12-29T15:51+0100 | in-work | Implementation started |
+| 2026-12-29T15:55+0100 | done | All acceptance criteria and the Definition of Done are fulfilled |

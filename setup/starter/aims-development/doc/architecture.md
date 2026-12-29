@@ -53,6 +53,11 @@ describes the process and the criteria. `scripts/risk_criteria.py` derives the r
 roles, and `scripts/risks.py` records an evaluation and calculates the next one from the intervals in the
 front matter of the process. The mitigation activities are issues in `issues/`.
 
+The impact assessments of an AI system are in `impact-assessments/` in its directory;
+`processes/ai-impact-assessment/ai-impact-assessment.md` describes the process. `scripts/impact_criteria.py`
+derives the rating and the risks from the text of an assessment, and `scripts/impacts.py` records an
+evaluation. `scripts/evaluations.py` contains what this script and `scripts/risks.py` share.
+
 ## 4. AI skills
 
 Skills use the open Agent Skills format: `skills/<name>/SKILL.md` with `name` and

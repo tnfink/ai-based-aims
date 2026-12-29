@@ -81,6 +81,9 @@ Risks are found in these sources:
   [Context of the organization](../../policy/context-of-the-organization.md);
 - the purpose, the intended use and the limits of every AI system in the
   [register of AI systems](../../reports/ai-systems.md), and foreseeable misuse;
+- the [impact assessments](../../reports/impact-assessments.md) of the AI systems: each negative consequence
+  with 2 or 3 leads to at least one risk. The damage of this risk is not lower than the number of the
+  consequence, unless the entry gives the reason;
 - the [AI objectives](../../reports/objectives.md): what could prevent the organization from reaching them;
 - for the AIMS itself: what could prevent it from working as intended, e.g. missing competences, time or
   support.
@@ -136,6 +139,7 @@ incident.
 | Direction | Results | From or to |
 |-----------|---------|------------|
 | Receives | issues, requirements, AI systems and AI objectives | the sources of section 3 |
+| Receives | damage for individuals, groups and society | [AI impact assessment](../ai-impact-assessment/ai-impact-assessment.md) |
 | Passes on | activities to carry out | [issue tracker](../../issues/) |
 | Passes on | risks with their class, handling and next evaluation | report [AI risks](../../reports/risks.md), for the AI Officer and top management |
 | Passes on | risks that endanger an AI objective | the function responsible for the objective |

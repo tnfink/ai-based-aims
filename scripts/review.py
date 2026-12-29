@@ -14,7 +14,8 @@ policy/control-of-documented-information.md. A document with the key `end`, e.g.
 applies only until this date: its next review is at the latest on it, and after it, no review is
 recorded. The next review of a document with the key `due`, e.g. an AI objective, is at the latest
 on this date; from this date on, the review interval applies again. If one file or date is invalid,
-nothing is changed. Risks are evaluated with scripts/risks.py instead, which records the result.
+nothing is changed. Risks and impact assessments are evaluated with scripts/risks.py and
+scripts/impacts.py instead, which record the result.
 
 The script does not approve anything: a document with `approval: yes` still needs the approval of
 a person (section 5 of the policy; skill review-documents).
@@ -30,6 +31,8 @@ from datetime import date
 from pathlib import Path
 
 from frontmatter import FrontMatterError, read
+from impact_criteria import INTERVAL_KEY as ASSESSMENT_KEY
+from impact_criteria import PROCESS as ASSESSMENT_PROCESS
 from reports import DATE, Document, ReportError, cell, read_documents
 from risk_criteria import CLASSES, PROCESS, interval_key
 
@@ -37,6 +40,8 @@ AIMS_DIR = Path(__file__).resolve().parent.parent
 POLICY = "policy/control-of-documented-information.md"
 INTERVAL_KEY = "review_interval_months"
 INTERVAL = re.compile(r"[1-9]\d{0,2}")
+# Entries that are evaluated with a script of their own, by the type of the entry.
+EVALUATED = {"risk": "scripts/risks.py", "impact-assessment": "scripts/impacts.py"}
 REVIEWED_STATUS = "active"
 
 
@@ -67,6 +72,16 @@ def interval(aims_dir: Path, name: str = POLICY, key: str = INTERVAL_KEY) -> int
     if not isinstance(value, str) or not INTERVAL.fullmatch(value):
         raise ReviewError(f"{name}: '{key}' is not a whole number of months: {value}")
     return int(value)
+
+
+def evaluation_interval(aims_dir: Path, document: Document) -> int:
+    """Return the number of months until the next evaluation of a risk or an assessment."""
+    if document.meta.get("type") == "impact-assessment":
+        return interval(aims_dir, ASSESSMENT_PROCESS, ASSESSMENT_KEY)
+    class_name = str(document.meta.get("risk_class"))
+    if class_name not in CLASSES:
+        raise ReviewError(f"{document.path}: 'risk_class' is invalid: {class_name}")
+    return interval(aims_dir, PROCESS, interval_key(class_name))
 
 
 def documents(aims_dir: Path) -> list[Document]:
@@ -120,7 +135,7 @@ def record_review(
 ) -> dict[str, date]:
     """Record the review of FILES on the date REVIEWED and return the next review of each.
 
-    Risks are only accepted with EVALUATION, i.e. from scripts/risks.py.
+    The types in EVALUATED are only accepted with EVALUATION, i.e. from their scripts.
     """
     if reviewed > today:
         raise ReviewError(f"the date of the review is in the future: {reviewed}")
@@ -150,14 +165,11 @@ def record_review(
             raise ReviewError(f"{document.path}: has ended on {end}; it is not reviewed any more")
         due = to_date(str(document.meta["due"])) if "due" in document.meta else None
         limits = [limit for limit in (end, due if due and reviewed < due else None) if limit]
-        if document.meta.get("type") == "risk":
+        entry_type = str(document.meta.get("type"))
+        if entry_type in EVALUATED:
             if not evaluation:
-                raise ReviewError(f"{document.path}: evaluate a risk with scripts/risks.py")
-            class_name = str(document.meta.get("risk_class"))
-            if class_name not in CLASSES:
-                raise ReviewError(f"{document.path}: 'risk_class' is invalid: {class_name}")
-            months = interval(aims_dir, PROCESS, interval_key(class_name))
-            limits.append(add_months(reviewed, months))
+                raise ReviewError(f"{document.path}: evaluate it with {EVALUATED[entry_type]}")
+            limits.append(add_months(reviewed, evaluation_interval(aims_dir, document)))
         result[document.path] = min([next_review, *limits])
         values = {
             "status": REVIEWED_STATUS,

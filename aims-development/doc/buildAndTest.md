@@ -92,6 +92,8 @@ python3 scripts/registers.py new exception --help    # create an exception (skil
 python3 scripts/registers.py new objective --help    # create an AI objective (skill add-objective)
 python3 scripts/registers.py new risk --help         # create a risk (skill manage-risks)
 python3 scripts/risks.py evaluate --help             # evaluate a risk (skill manage-risks)
+python3 scripts/registers.py new impact-assessment --help  # create an assessment (skill assess-impacts)
+python3 scripts/impacts.py evaluate --help           # evaluate an assessment (skill assess-impacts)
 python3 scripts/registers.py check                   # check all entries
 ```
 

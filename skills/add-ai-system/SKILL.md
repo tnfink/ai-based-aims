@@ -58,4 +58,5 @@ Show the user the entry. After their confirmation, commit it together with `repo
 in `policy/control-of-documented-information.md`: an entry needs no approval (`approval: no`), so it
 is committed directly to the main branch with a message that names the reason. Tell the user which
 information is still "Not known yet." and that the entry is a draft until the AI system owner has
-reviewed it (skill `review-documents`).
+reviewed it (skill `review-documents`). Also tell them that the AI system needs an impact
+assessment before it is used (skill `assess-impacts`).

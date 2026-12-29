@@ -29,7 +29,8 @@ Front matter, all required (the other keys: policy/control-of-documented-informa
   - development: being built, adapted or tested, also a purchased system that is being configured
     (design and development; verification and validation; deployment, until it is in use)
   - operation: in use (operation and monitoring; continuous validation; re-evaluation)
-  - retired: no longer used; the entry stays as evidence (retirement)
+  - retired: no longer used; the entry stays as evidence (retirement). The valid impact assessment is
+    withdrawn at the same time.
 - responsible (A.3.2): who holds the role AI system owner for this AI system: any function or
   person of the organization, e.g. Head of HR. Prefer a function: names are personal data and hard
   to remove from the Git history.
@@ -82,6 +83,6 @@ Not known yet.
 
 ## Related documents
 
-<!-- 6.1.2, 6.1.4, A.5, A.6.2.7: links to the risk and impact assessments of the AI system and to
-its technical documentation, once they exist. -->
+<!-- A.6.2.7: links to the technical documentation of the AI system. Its impact assessments are in the
+subdirectory impact-assessments/, its risks in reports/risks.md; do not repeat them here. -->
 Not known yet.

@@ -184,7 +184,7 @@ class SetupAimsTest(TemplateCopyTest):
             for path in (self.aims / d).rglob("*.md")
         ]
         aims_documents.append(self.aims / "iso42001-map.md")
-        for approval, count in (("no", len(AI_SYSTEMS)), ("yes", 6)):
+        for approval, count in (("no", len(AI_SYSTEMS)), ("yes", 7)):
             files = [path for path in aims_documents if read(path)[0]["approval"] == approval]
             self.assertEqual(len(files), count)
             if approval == "yes":
@@ -290,7 +290,7 @@ class SetupAimsTest(TemplateCopyTest):
                 (
                     *("registers.py", "new", "risk", "--title", title, "--concerns", *concerns),
                     *("--probability", "2", "--damage", "3", "--handling", "mitigate"),
-                    *("--activities", f"ISSUE-000{number + 3}", "--responsible", "Head of IT"),
+                    *("--activities", f"ISSUE-000{number + 4}", "--responsible", "Head of IT"),
                 ),
                 self.evaluation(number, "2"),
             )
@@ -304,7 +304,7 @@ class SetupAimsTest(TemplateCopyTest):
         self.git("switch", "-q", "-c", "evaluation")
         for number, name in enumerate(risks, 1):
             self.run_scripts(
-                ("issues.py", "status", f"ISSUE-000{number + 3}", "done"),
+                ("issues.py", "status", f"ISSUE-000{number + 4}", "done"),
                 self.evaluation(number, "1"),
             )
             data, body = read(self.aims / "registers/risks" / name)
@@ -324,19 +324,55 @@ class SetupAimsTest(TemplateCopyTest):
             *("--damage", "3", "--conclusion", "Checked"),
         )
 
-    def create_the_issue_on_the_risks(self):
-        """Create the issue as the setup task of the AI policy describes it."""
+    def assess_the_impacts(self):
+        """Follow the skill assess-impacts with an assessment that leads to a new risk."""
+        directory = next((self.aims / REGISTER).glob("AIS-0001-*")) / "impact-assessments"
+        path = directory / "IMP-0001-first-assessment.md"
+        self.git("switch", "-q", "-c", "impacts")
+        self.run_scripts(
+            (
+                *("registers.py", "new", "impact-assessment", "--title", "First assessment"),
+                *("--ai-system", "AIS-0001", "--approvers", "AI Officer"),
+            ),
+            (
+                *("registers.py", "new", "risk", "--title", "Unfair answers"),
+                *("--concerns", "AI systems", "--ai-systems", "AIS-0001", "--probability", "1"),
+                *("--damage", "3", "--handling", "mitigate", "--responsible", "Head of IT"),
+            ),
+            self.evaluation(3, "1"),
+        )
+        text = path.read_text(encoding="utf-8").replace("? | | |", "? | yes | Reason |")
+        text = text.replace("Not known yet.", "Text").replace("Not assessed.", "Text")
+        text = text.replace(
+            "|-------------|----------|--------|-------|\n",
+            "|-------------|----------|--------|-------|\n| Unfair | Customers | 3 | RISK-0003 |\n",
+        )
+        path.write_text(text, encoding="utf-8", newline="\n")
+        evaluate = ("impacts.py", "evaluate", "IMP-0001", "--result", "acceptable with measures")
+        self.run_scripts(
+            (*evaluate, "--conclusion", "Checked"), ("reports.py",), ("registers.py", "check")
+        )
+        self.commit("Impact assessment")
+        self.git("switch", "-q", "-")
+        self.git("merge", "-q", "--no-ff", "-m", "Approved", "impacts")
+        self.assertEqual(read(path)[0]["status"], "active")
+        report = (self.aims / "reports/impact-assessments.md").read_text(encoding="utf-8")
+        self.assertRegex(report, r"AIS-0002.*no valid assessment.*\n.*AIS-0001.*\| RISK-0003 \|")
+
+    def create_the_issues_on_impacts_and_risks(self):
+        """Create the issues as the setup task of the AI policy describes it."""
         setup_task = next((self.aims / "setup/tasks").glob("*-ai-policy.md"))
-        command = re.search(
+        commands = re.findall(
             r'^python3 scripts/(issues\.py) new "(.+)" --responsible "(.+)" --body (setup/.+)$',
             setup_task.read_text(encoding="utf-8"),
             re.M,
         )
-        script, title, responsible, body = command.groups()
-        self.run_scripts(
-            (script, "new", title, "--responsible", responsible, "--body", body),
-            (script, "check"),
-        )
+        self.assertEqual(len(commands), 2)
+        for script, title, responsible, body in commands:
+            self.run_scripts(
+                (script, "new", title, "--responsible", responsible, "--body", body),
+                (script, "check"),
+            )
 
     def create_the_issue_on_the_objectives(self):
         """Create the issue as the setup task of the AI policy describes it."""
@@ -362,7 +398,7 @@ class SetupAimsTest(TemplateCopyTest):
         file.write_text(ISSUE, encoding="utf-8")
         for args in (
             ("new", "Prüfung der Einträge", "--body", str(file)),
-            ("status", "ISSUE-0003", "waiting", "Waiting for the supplier"),
+            ("status", "ISSUE-0004", "waiting", "Waiting for the supplier"),
             ("check",),
         ):
             result = self.run_command(sys.executable, "scripts/issues.py", *args)
@@ -422,7 +458,7 @@ class SetupAimsTest(TemplateCopyTest):
         self.commit("SETUP-06: AI systems of the organization")
         self.fill_in_the_ai_policy()
         self.create_the_issue_on_the_objectives()
-        self.create_the_issue_on_the_risks()
+        self.create_the_issues_on_impacts_and_risks()
         self.succeed("done", "SETUP-07")
         self.commit("SETUP-07: AI policy")
 
@@ -470,9 +506,12 @@ class SetupAimsTest(TemplateCopyTest):
         self.assertEqual(issue.name, "ISSUE-0001-define-the-ai-objectives.md")
         self.assertIn("\n- Fewer wrong answers\n", issue.read_text(encoding="utf-8"))
         self.approve_and_evaluate_an_objective()
-        self.assertTrue((self.aims / "issues/ISSUE-0002-assess-the-ai-risks.md").is_file())
+        self.assertTrue((self.aims / "issues/ISSUE-0003-assess-the-ai-risks.md").is_file())
+        impacts = self.aims / "issues/ISSUE-0002-assess-the-impacts-of-the-ai-systems.md"
+        self.assertTrue(impacts.is_file())
         self.record_an_issue()
         self.approve_and_evaluate_risks()
+        self.assess_the_impacts()
 
         for path in self.aims.rglob("*.md"):
             with self.subTest(file=path.relative_to(self.aims).as_posix()):

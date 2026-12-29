@@ -225,22 +225,22 @@ class RegistersTest(RegisterTestCase):
 
     def test_records_of_an_ai_system_are_no_entries(self):
         path = self.create()
-        record = path.parent / "impact-assessments/AIS-0009-record.md"
+        record = path.parent / "data/AIS-0009-record.md"
         record.parent.mkdir()
-        record.write_text("---\nid: IMP-0001\ntype: impact-assessment\n---\n# X\n", "utf-8")
+        record.write_text("---\nid: DATA-0001\ntype: data\n---\n# X\n", "utf-8")
         self.assertEqual(registers.check_entries(self.aims), [])
         self.assertEqual(registers.entry_ids(self.aims, "ai-system"), {"AIS-0001"})
         self.assertEqual(self.create(title="Second").name, "AIS-0002-second.md")
         self.assertEqual(self.run_script(reports)[0], 0)
         report = (self.aims / "reports/ai-systems.md").read_text(encoding="utf-8")
-        self.assertNotIn("IMP-0001", report)
+        self.assertNotIn("DATA-0001", report)
         self.assertEqual(report.count("| [AIS-"), 2)
 
     def test_templates_have_the_depth_of_the_entries(self):
         # Therefore, relative links are valid in both.
         for entry_type, register in registers.REGISTERS.items():
             with self.subTest(type=entry_type):
-                entry = registers.entry_path(register, f"{register.prefix}-0001-name")
+                entry = registers.entry_path(register, f"{register.prefix}-0001-name", "system")
                 self.assertEqual(entry.count("/"), register.template.count("/"))
 
     def test_check_accepts_a_changed_title_and_refuses_other_characters(self):

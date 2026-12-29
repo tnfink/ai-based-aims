@@ -20,43 +20,17 @@ are created with "python3 scripts/registers.py new risk".
 from __future__ import annotations
 
 import argparse
-import re
 import sys
 from datetime import date
 from pathlib import Path
 
+from evaluations import EvaluationError, add_row, find_entry, one_line
 from frontmatter import FrontMatterError, Value, read
-from registers import REGISTERS, entry_files, split_name
 from reports import ReportError
 from review import ReviewError, record_review, reviewed_text, to_date
 from risk_criteria import HANDLINGS, NUMBERS, derived_values
 
 AIMS_DIR = Path(__file__).resolve().parent.parent
-SECTION = re.compile(r"^## Evaluations$.*?(?=^## |\Z)", re.M | re.S)
-
-
-class RiskError(Exception):
-    """The evaluation cannot be recorded; nothing was changed."""
-
-
-def find_risk(aims_dir: Path, risk_id: str) -> Path:
-    """Return the file of the risk RISK_ID."""
-    register = REGISTERS["risk"]
-    paths = entry_files(aims_dir, register)
-    found = [path for path in paths if split_name(register, path)[0] == risk_id]
-    if len(found) != 1:
-        raise RiskError(f"{len(found)} risks with the ID '{risk_id}' in {register.directory}/")
-    return found[0]
-
-
-def add_row(text: str, row: str, name: str) -> str:
-    """Return TEXT with ROW at the end of the table in the section "Evaluations"."""
-    section = SECTION.search(text)
-    rows = list(re.finditer(r"^\|.*$", section[0], re.M)) if section else []
-    if not section or not rows:
-        raise RiskError(f'{name}: no table in the section "Evaluations"')
-    position = section.start() + rows[-1].end()
-    return f"{text[:position]}\n{row}{text[position:]}"
 
 
 def evaluate(
@@ -68,21 +42,19 @@ def evaluate(
     next_review: date | None = None,
 ) -> list[str]:
     """Record an evaluation with the VALUES of probability, damage and handling."""
-    conclusion = conclusion.strip()
-    if not conclusion or "|" in conclusion or len(conclusion.splitlines()) > 1:
-        raise RiskError("the conclusion must be one line without '|'")
-    path = find_risk(aims_dir, risk_id)
+    conclusion = one_line(conclusion)
+    path = find_entry(aims_dir, "risk", risk_id)
     original = path.read_text(encoding="utf-8")
     old, _ = read(path)
     new: dict[str, Value] = {**old, **values}
     if new.get("handling") not in HANDLINGS:
-        raise RiskError(f"'handling' is not one of: {', '.join(HANDLINGS)}")
+        raise EvaluationError(f"'handling' is not one of: {', '.join(HANDLINGS)}")
     derived = derived_values(new)
     changed = {**values, "risk_class": str(derived["risk_class"])}
     changed["approvers"] = f"[{', '.join(derived['approvers'])}]"
     text = reviewed_text(path, path.name, changed)
-    cells = (today, new["probability"], new["damage"], derived["risk_class"], new["handling"])
-    text = add_row(text, f"| {' | '.join(map(str, cells))} | {conclusion} |", path.name)
+    numbers = (new["probability"], new["damage"], derived["risk_class"])
+    text = add_row(text, (today, *numbers, new["handling"], conclusion), path.name)
     path.write_text(text, encoding="utf-8", newline="\n")
     try:
         dates = record_review(aims_dir, [path], today, today, next_review, evaluation=True)
@@ -133,7 +105,7 @@ def main(
     try:
         chosen = to_date(args.next_review) if args.next_review else None
         lines = evaluate(aims_dir, args.id, values, args.conclusion, today or date.today(), chosen)
-    except (RiskError, ReviewError, ReportError, FrontMatterError) as error:
+    except (EvaluationError, ReviewError, ReportError, FrontMatterError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
     print("\n".join(lines))

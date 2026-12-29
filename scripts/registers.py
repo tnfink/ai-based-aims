@@ -14,6 +14,8 @@ Usage (from any directory of the AIMS repository):
     python3 scripts/registers.py new risk --title NAME --concerns "AI systems" \\
         --ai-systems "AIS-0002" --objectives "OBJ-0001" --probability 2 --damage 3 \\
         --handling mitigate --controls "A.6.2.4" --activities "ISSUE-0003" --responsible FUNCTION
+    python3 scripts/registers.py new impact-assessment --title "First assessment" \\
+        --ai-system "AIS-0002" --approvers "AI Officer"
     python3 scripts/registers.py check        Check all entries; exit with 1 if one has errors
 
 A register is a directory with one file per entry, called <ID>-<short name>.md, e.g.
@@ -42,7 +44,8 @@ from datetime import date
 from pathlib import Path
 
 from file_names import slug
-from frontmatter import FrontMatterError, Value, parse
+from frontmatter import FrontMatterError, Value, parse, read
+from impact_criteria import RESULTS, AssessmentError, assess
 from issues import DIRECTORY as ISSUES
 from issues import file_id, issue_files
 from review import ReviewError, to_date
@@ -86,7 +89,9 @@ class Register:
     entry applies from the date in `start` to the date in `end`. In a new entry, the date in the key
     NOT_PAST must not be in the past. DERIVE returns the values that follow from the others, and
     CHECK returns what is wrong with the combination of the values. With OWN_DIRECTORY, every entry
-    is in a directory of DIRECTORY that has the name of the entry.
+    is in a directory of DIRECTORY that has the name of the entry. With SUBDIRECTORY, every entry
+    belongs to the AI system in its key `ai_system`, and is in the directory SUBDIRECTORY of the
+    directory of this AI system in DIRECTORY.
     """
 
     directory: str
@@ -100,6 +105,7 @@ class Register:
     derive: Callable[[dict[str, Value]], dict[str, Value]] = lambda data: {}
     check: Callable[[dict[str, Value]], list[str]] = lambda data: []
     own_directory: bool = False
+    subdirectory: str = ""
 
 
 def concerns_errors(data: dict[str, Value]) -> list[str]:
@@ -246,6 +252,35 @@ REGISTERS = {
         derive=derived_values,
         check=concerns_errors,
     ),
+    "impact-assessment": Register(
+        directory="registers/ai-systems",
+        subdirectory="impact-assessments",
+        prefix="IMP",
+        template="templates/registers/ai-system/impact-assessments/impact-assessment.md",
+        owner="AI system owner",
+        fields=(
+            Field("title", "occasion of the assessment, e.g. First assessment"),
+            Field("ai_system", "ID of the AI system", reference="ai-system"),
+            Field(
+                "approvers",
+                "role that approves it; Top management if the AI Officer is the AI system owner",
+                ("AI Officer", "Top management"),
+                is_list=True,
+                max_items=1,
+            ),
+            Field("rating", "highest damage", NUMBERS, required=False, asked=False),
+            Field("result", "result", RESULTS, required=False, asked=False),
+            Field(
+                "risks",
+                "IDs of the risks it has led to",
+                is_list=True,
+                required=False,
+                reference="risk",
+                asked=False,
+            ),
+        ),
+        approval="yes",
+    ),
 }
 
 
@@ -255,8 +290,13 @@ def split_name(register: Register, path: Path) -> tuple[str, str]:
     return (match[1], match[2] or "") if match else ("", "")
 
 
-def entry_path(register: Register, name: str) -> str:
-    """Return the path of the entry NAME, i.e. <ID>-<short name>, relative to the AIMS."""
+def entry_path(register: Register, name: str, system: str = "") -> str:
+    """Return the path of the entry NAME, i.e. <ID>-<short name>, relative to the AIMS.
+
+    SYSTEM is the name of the directory of the AI system to which the entry belongs.
+    """
+    if register.subdirectory:
+        return f"{register.directory}/{system}/{register.subdirectory}/{name}.md"
     parent = f"{register.directory}/{name}" if register.own_directory else register.directory
     return f"{parent}/{name}.md"
 
@@ -267,6 +307,8 @@ def entry_files(aims_dir: Path, register: Register) -> list[Path]:
     With OWN_DIRECTORY, files in the subdirectories of an entry are records and no entries.
     """
     directory = aims_dir / register.directory
+    if register.subdirectory:
+        return sorted(directory.glob(f"*/{register.subdirectory}/**/*.md"))
     if register.own_directory:
         return sorted([*directory.glob("*.md"), *directory.glob("*/*.md")])
     return sorted(directory.rglob("*.md"))
@@ -284,9 +326,12 @@ def place_error(aims_dir: Path, register: Register, path: Path, title: str) -> s
         reasons.append("the entry has no directory of its own")
     elif register.own_directory and path.parent.name != path.stem:
         reasons.append(f"the name of the directory '{path.parent.name}' is not that of the entry")
+    system = path.relative_to(aims_dir / register.directory).parts[0]
+    if register.subdirectory and path.parent.parent.name != system:
+        reasons.append(f"the entry is not directly in {register.subdirectory}/")
     if not reasons:
         return ""
-    expected = entry_path(register, "-".join(filter(None, (entry_id, short_name))))
+    expected = entry_path(register, "-".join(filter(None, (entry_id, short_name))), system)
     return f"{' and '.join(reasons)}; expected path: {expected}"
 
 
@@ -299,6 +344,77 @@ def directory_errors(aims_dir: Path, register: Register) -> list[str]:
         for path in sorted((aims_dir / register.directory).glob("*/"))
         if not any(path.glob("*.md"))
     ]
+
+
+def system_directory(aims_dir: Path, system_id: str) -> str:
+    """Return the name of the directory of the AI system SYSTEM_ID."""
+    register = REGISTERS["ai-system"]
+    for path in entry_files(aims_dir, register):
+        if split_name(register, path)[0] == system_id:
+            if path.parent != aims_dir / register.directory:
+                return path.parent.name
+            raise RegisterError(f"the AI system {system_id} has no directory of its own")
+    raise RegisterError(f"the AI system {system_id} does not exist")
+
+
+def entries_by_id(aims_dir: Path, entry_type: str) -> dict[str, dict[str, Value]]:
+    """Return the front matter of the readable entries of ENTRY_TYPE by the ID in the file name."""
+    register = REGISTERS[entry_type]
+    entries = {}
+    for path in entry_files(aims_dir, register):
+        try:
+            entries[split_name(register, path)[0]] = read(path)[0]
+        except FrontMatterError:
+            continue  # reported as an error of this entry
+    return entries
+
+
+def assessment_errors(aims_dir: Path) -> list[str]:
+    """Return what is wrong between the impact assessments, the AI systems and the risks."""
+    register = REGISTERS["impact-assessment"]
+    systems, risks = entries_by_id(aims_dir, "ai-system"), entries_by_id(aims_dir, "risk")
+    findings, active = [], []
+    for path in entry_files(aims_dir, register):
+        source = path.relative_to(aims_dir).as_posix()
+        try:
+            data, body = read(path)
+        except FrontMatterError:
+            continue  # reported as an error of this entry
+        system = str(data.get("ai_system"))
+        directory = path.relative_to(aims_dir / register.directory).parts[0]
+        if system in systems and not re.match(rf"{system}(-|$)", directory):
+            findings.append(f"{source}: 'ai_system' is {system}, but it is in {directory}/")
+        if data.get("status") == "withdrawn":
+            continue  # only evidence; the AI system and the risks may have changed since
+        named = data.get("risks")
+        findings += [
+            f"{source}: the risk {risk} does not concern {system}"
+            for risk in (named if isinstance(named, list) else [])
+            if risk in risks and system not in (risks[risk].get("ai_systems") or [])
+        ]
+        if data.get("status") != "active":
+            continue
+        active.append(system)
+        if systems.get(system, {}).get("life_cycle_state") == "retired":
+            findings.append(f"{source}: {system} is retired, but the assessment is still active")
+        if not data.get("result"):
+            findings.append(f"{source}: 'result' is missing")
+        try:
+            assessment = assess(body)
+        except AssessmentError as error:
+            findings.append(f"{source}: {error}")
+            continue
+        for key, value in (("rating", assessment.rating), ("risks", assessment.risks)):
+            if data.get(key) != value:
+                findings.append(
+                    f"{source}: '{key}' is not '{as_text(value)}' as in the negative consequences"
+                )
+    findings += [
+        f"{register.directory}: {system} has {count} active impact assessments"
+        for system, count in Counter(active).items()
+        if count > 1
+    ]
+    return findings
 
 
 def directory_of(entry_type: str) -> str:
@@ -412,7 +528,8 @@ def new_entry(aims_dir: Path, entry_type: str, values: dict[str, Value], today: 
             raise RegisterError(f"'{key}' cannot be stored in the front matter: {value}")
 
     name = "-".join(filter(None, (entry_id, slug(str(values["title"])))))
-    path = aims_dir / entry_path(register, name)
+    system = system_directory(aims_dir, str(values["ai_system"])) if register.subdirectory else ""
+    path = aims_dir / entry_path(register, name, system)
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("x", encoding="utf-8", newline="\n") as file:
         file.write(text)
@@ -453,7 +570,7 @@ def check_entries(aims_dir: Path) -> list[str]:
             for entry_id, count in Counter(map(str, ids)).items()
             if count > 1
         ]
-    return findings
+    return findings + assessment_errors(aims_dir)
 
 
 def parser() -> argparse.ArgumentParser:

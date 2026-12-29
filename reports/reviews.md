@@ -26,4 +26,5 @@ which reviews are due.
 | first review due | [Context of the organization and scope of the AIMS](../policy/context-of-the-organization.md) (POL-0003) | AI Officer |  |
 | first review due | [Control of documented information](../policy/control-of-documented-information.md) (POL-0001) | AI Officer |  |
 | first review due | [Role catalog](../policy/roles.md) (POL-0002) | AI Officer |  |
+| first review due | [AI impact assessment](../processes/ai-impact-assessment/ai-impact-assessment.md) (PROC-0002) | AI Officer |  |
 | first review due | [AI risk management](../processes/ai-risk-management/ai-risk-management.md) (PROC-0001) | AI Officer |  |

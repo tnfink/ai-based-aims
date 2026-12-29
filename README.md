@@ -34,6 +34,9 @@ documents in Git and an AI coding assistant (AICA).
   exception appears in the list of due reviews.
 - **AI objectives:** an AI skill helps to define measurable objectives for the responsible development
   and use of AI, with examples; an overview shows their due dates and progress.
+- **Impact assessment:** for every AI system, a few short questions decide whether a full assessment of its
+  consequences for individuals, groups and society is needed; an AI skill guides through it, and its
+  results lead to risks.
 - **Risk management:** a ready-to-use process with simple criteria for the risks of the AI systems and of
   the AIMS itself; an AI skill proposes risks and measures, scripts derive the risk class and the date of
   the next evaluation, and an overview shows the highest risks first.
@@ -150,6 +153,7 @@ Skills:
 - `add-ai-system`: adds an AI system to the register of an AIMS
 - `add-exception`: adds an exception from a rule of the AIMS to its register and has it approved
 - `add-objective`: helps to define an AI objective of an AIMS and has it approved
+- `assess-impacts`: assesses the impacts of an AI system of an AIMS
 - `manage-risks`: finds, records and evaluates the risks of an AIMS
 - `review-documents`: guides through the first approval and the regular reviews of the documents
 - `add-task`, `improve-task`, `implement-task`: create, review and implement tasks
@@ -167,7 +171,8 @@ Scripts:
   and links
 - `aims-development/scripts/check.sh`: runs all tests and checks with a single command
 - `scripts/reports.py`, `scripts/registers.py`, `scripts/review.py`, `scripts/issues.py`,
-  `scripts/risks.py`, `scripts/risk_criteria.py`, `scripts/frontmatter.py`,
+  `scripts/risks.py`, `scripts/risk_criteria.py`, `scripts/impacts.py`,
+  `scripts/impact_criteria.py`, `scripts/evaluations.py`, `scripts/frontmatter.py`,
   `scripts/file_names.py`: the AIMS scripts; they create the reports, create and check the entries of
   the registers, record reviews and evaluations of risks with the date of the next one, manage the
   issues, read the front matter of the AIMS documents, and form the short names of files

@@ -31,6 +31,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from frontmatter import FrontMatterError, Value, parse
+from impact_criteria import NOT_ACCEPTABLE
 from issues import issue_files
 from risk_criteria import score
 
@@ -330,6 +331,62 @@ def build_risks(report: Report, documents: list[Document]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def build_impact_assessments(report: Report, documents: list[Document]) -> str:
+    """Build the overview of the AI systems with their valid impact assessment."""
+    lines = [
+        *header("REP-0006", report.title, "6.1.4, 8.4, A.5.2, A.5.3, A.5.4, A.5.5"),
+        "All AI systems that are not retired, with their valid impact assessment: first those that",
+        "are not acceptable, then those without a valid assessment. The rating is the highest",
+        "damage of a negative consequence, from 1 (low) to 3 (high). The process",
+        "[AI impact assessment](../processes/ai-impact-assessment/ai-impact-assessment.md) defines",
+        "the rules.",
+        "",
+        "| AI system | Name | Life cycle state | Assessment | Rating | Result | Risks "
+        "| AI system owner | Next assessment |",
+        "|-----------|------|------------------|------------|--------|--------|-------"
+        "|-----------------|-----------------|",
+    ]
+    valid = {
+        document.meta.get("ai_system"): document
+        for document in documents
+        if document.meta.get("type") == "impact-assessment"
+        and document.meta.get("status") == "active"
+    }
+    systems = [
+        document
+        for document in documents
+        if document.meta.get("type") == "ai-system"
+        and document.meta.get("status") != "withdrawn"
+        and document.meta.get("life_cycle_state") != "retired"
+    ]
+
+    def order(system: Document) -> int:
+        assessment = valid.get(system.meta.get("id"))
+        if not assessment:
+            return 1
+        return 0 if assessment.meta.get("result") == NOT_ACCEPTABLE else 2
+
+    # The sorting is stable: AI systems with the same order stay sorted by path.
+    for system in sorted(systems, key=order):
+        assessment = valid.get(system.meta.get("id"))
+        meta = assessment.meta if assessment else {}
+        cells = [
+            f"[{cell(system.meta.get('id'))}]({target(report.output, system)})",
+            cell(system.meta.get("title")),
+            cell(system.meta.get("life_cycle_state")),
+            f"[{cell(meta.get('id'))}]({target(report.output, assessment)})"
+            if assessment
+            else "**no valid assessment**",
+            *(cell(meta.get(key)) for key in ("rating", "result", "risks")),
+            cell(system.meta.get("responsible")),
+            cell(meta.get("next_review")),
+        ]
+        lines.append(f"| {' | '.join(cells)} |")
+    if not systems:
+        lines.append("| | No AI system is registered. | | | | | | | |")
+    return "\n".join(lines) + "\n"
+
+
 REPORTS = [
     Report(
         output="reports/reviews.md",
@@ -366,6 +423,13 @@ REPORTS = [
         inputs="registers/risks/*.md",
         build=build_risks,
         with_issues=True,
+    ),
+    Report(
+        output="reports/impact-assessments.md",
+        title="AI impact assessments",
+        description="All AI systems that are not retired with their valid impact assessment.",
+        inputs="registers/ai-systems/*.md",
+        build=build_impact_assessments,
     ),
 ]
 

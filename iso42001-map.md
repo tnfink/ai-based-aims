@@ -40,7 +40,7 @@ words; read the standard itself for the requirements. Keep the map up to date wi
 | 6.1.1 Planning for risks and opportunities             | partial     | [AI risk management](processes/ai-risk-management/ai-risk-management.md) (risks), [register of risks](registers/risks/), [overview of the AI risks](reports/risks.md) |
 | 6.1.2 Assessing AI risks                               | implemented | [AI risk management](processes/ai-risk-management/ai-risk-management.md), [register of risks](registers/risks/), [overview of the AI risks](reports/risks.md), [skill for risks](skills/manage-risks/SKILL.md) |
 | 6.1.3 Treating AI risks, Statement of Applicability    | partial     | [AI risk management](processes/ai-risk-management/ai-risk-management.md) (sections 4 and 5), [register of risks](registers/risks/), [overview of the AI risks](reports/risks.md), activities in the [issue tracker](issues/) |
-| 6.1.4 Assessing the impact of AI systems               | open        |                |
+| 6.1.4 Assessing the impact of AI systems               | implemented | [AI impact assessment](processes/ai-impact-assessment/ai-impact-assessment.md), [template](templates/registers/ai-system/impact-assessments/impact-assessment.md), [overview of the impact assessments](reports/impact-assessments.md), [skill for impact assessments](skills/assess-impacts/SKILL.md); the [AI risk management](processes/ai-risk-management/ai-risk-management.md) uses the results |
 | 6.2 AI objectives and how to reach them                | implemented | [AI policy](policy/ai-policy.md) (section 4), [register of AI objectives](registers/objectives/), [overview of the AI objectives](reports/objectives.md), [skill for AI objectives](skills/add-objective/SKILL.md) |
 | 6.3 Planning changes to the AIMS                       | open        |                |
 | 7.1 Resources                                          | open        |                |
@@ -51,7 +51,7 @@ words; read the standard itself for the requirements. Keep the map up to date wi
 | 8.1 Planning and controlling operations                | open        |                |
 | 8.2 Carrying out AI risk assessments                   | implemented | [AI risk management](processes/ai-risk-management/ai-risk-management.md) (section 6), [register of risks](registers/risks/), [overview of the AI risks](reports/risks.md), [script to evaluate risks](scripts/risks.py), [skill for risks](skills/manage-risks/SKILL.md) |
 | 8.3 Carrying out AI risk treatment                     | implemented | [AI risk management](processes/ai-risk-management/ai-risk-management.md) (sections 4 and 6), [register of risks](registers/risks/), [overview of the AI risks](reports/risks.md), activities in the [issue tracker](issues/), [skill for risks](skills/manage-risks/SKILL.md) |
-| 8.4 Carrying out AI system impact assessments          | open        |                |
+| 8.4 Carrying out AI system impact assessments          | implemented | [AI impact assessment](processes/ai-impact-assessment/ai-impact-assessment.md) (sections 1 and 6), [overview of the impact assessments](reports/impact-assessments.md), [script for the evaluation](scripts/impacts.py), [skill for impact assessments](skills/assess-impacts/SKILL.md) |
 | 9.1 Monitoring, measuring and evaluating               | open        |                |
 | 9.2 Internal audits                                    | open        |                |
 | 9.3 Management reviews                                 | open        |                |
@@ -72,10 +72,10 @@ words; read the standard itself for the requirements. Keep the map up to date wi
 | A.4.4 Tools used for AI systems                        | partial     | [Register of AI systems](registers/ai-systems/) (section "Tools and models" of every entry) |
 | A.4.5 Computing and system resources                   | partial     | [Register of AI systems](registers/ai-systems/) (section "System and computing resources" of every entry) |
 | A.4.6 People and their skills                          | partial     | [Register of AI systems](registers/ai-systems/) (section "People" of every entry) |
-| A.5.2 Process for impact assessments                   | open        |                |
-| A.5.3 Records of impact assessments                    | open        |                |
-| A.5.4 Impact on individuals and groups                 | open        |                |
-| A.5.5 Impact on society                                | open        |                |
+| A.5.2 Process for impact assessments                   | implemented | [AI impact assessment](processes/ai-impact-assessment/ai-impact-assessment.md), [skill for impact assessments](skills/assess-impacts/SKILL.md) |
+| A.5.3 Records of impact assessments                    | implemented | [AI impact assessment](processes/ai-impact-assessment/ai-impact-assessment.md) (section 7), assessments in the [register of AI systems](registers/ai-systems/), [overview of the impact assessments](reports/impact-assessments.md) |
+| A.5.4 Impact on individuals and groups                 | implemented | [AI impact assessment](processes/ai-impact-assessment/ai-impact-assessment.md) (section 3), [template](templates/registers/ai-system/impact-assessments/impact-assessment.md) |
+| A.5.5 Impact on society                                | implemented | [AI impact assessment](processes/ai-impact-assessment/ai-impact-assessment.md) (section 3), [template](templates/registers/ai-system/impact-assessments/impact-assessment.md) |
 | A.6.1.2 Goals for responsible development              | partial     | [AI policy](policy/ai-policy.md) (section 4), [register of AI objectives](registers/objectives/) (area `development`) |
 | A.6.1.3 Processes for responsible design and development | open        |                |
 | A.6.2.2 Requirements of AI systems                     | open        |                |

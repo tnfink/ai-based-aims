@@ -180,7 +180,8 @@ flowchart TD
   [`review.py`](../scripts/review.py) calculates `next_review` from it; the owner may choose an
   earlier date. The next review of an exception is at the latest on its end date, and that
   of an AI objective at the latest on its due date, until this date has come. The class of a risk
-  determines its next evaluation, which is never later than the review interval allows.
+  determines its next evaluation, which is never later than the review interval allows; the same
+  applies to the impact assessment of an AI system, with the interval of its process.
 - The owner reviews every document by the date in `next_review` at the latest; the report
   `reports/reviews.md` shows which reviews are due next (section 3). A review that
   leads to no change of the content updates `reviewed` and `next_review`. The
@@ -197,6 +198,11 @@ flowchart TD
   management must both approve it. If the risk owner changes, the function named on the main branch
   before the change approves it. An evaluation that changes neither the class nor the handling of the
   risk is recorded directly on the main branch without an approval. The process describes the details.
+- An [impact assessment](../processes/ai-impact-assessment/ai-impact-assessment.md) of an AI system is approved
+  by the AI Officer, or by top management if the AI Officer is the owner of this AI system. If the rating or
+  the result changes, or if a negative consequence with 2 or 3 is added, a new assessment is approved. A
+  repeated assessment without such a change is recorded directly on the main branch without an approval, as
+  is the withdrawal of the assessment when the AI system is retired.
 
 ## 6. Availability and distribution
 

@@ -33,8 +33,9 @@ setup tasks remain in the Git history. An operational AIMS cannot go back to the
    user that the AI carries them out when asked, e.g. "implement TASK-0001".
 7. Run `python3 scripts/issues.py list open`. Name the open issues, in particular the one on the AI
    objectives: the organization can define them after the first approval; the user asks the AI to "define
-   our AI objectives" (skill `add-objective`). Also name the one on the AI risks: afterwards, the user asks
-   the AI to "assess our AI risks" (skill `manage-risks`).
+   our AI objectives" (skill `add-objective`). Also name the ones on the impacts and on the
+   AI risks: afterwards, the user asks the AI to "assess the impacts of our AI systems" (skill
+   `assess-impacts`) and then to "assess our AI risks" (skill `manage-risks`).
 
 ## Documents tailored
 

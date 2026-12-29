@@ -8,8 +8,8 @@ description: Review and approve the documents of the AIMS. Use when the user ask
 Guides the organization through the reviews of its AIMS documents: the first approval after the
 setup, the regular reviews, and the reviews of register entries, including the approval, the
 extension and the end of exceptions (section 5) and the evaluation of AI objectives (section 6). For
-the evaluation of risks (`registers/risks/`), use the skill `manage-risks`; `review.py done` refuses
-them. The rules are in
+the evaluation of risks (`registers/risks/`), use the skill `manage-risks`, and for impact
+assessments of AI systems the skill `assess-impacts`; `review.py done` refuses both. The rules are in
 `policy/control-of-documented-information.md`, sections 4 and 5; read them first. Not possible
 before the AIMS is `operational` (key `aims_state` in `AGENTS.md`).
 
@@ -32,7 +32,9 @@ For every document, help its owner to check that it is suitable and adequate: co
 understandable and consistent with the other documents, and that external documents it uses are
 still valid. Name contradictions, outdated statements and gaps that you find, and propose changes.
 The owner decides. For an entry of the register of AI systems, the owner is the function in the key
-`responsible`; ask in particular whether the life cycle state is right. List for every entry the
+`responsible`; ask in particular whether the life cycle state is right. If it
+becomes `retired`, its valid impact assessment is withdrawn in the same commit (skill `assess-impacts`,
+section 6). List for every entry the
 headings of the sections that are still "Not known yet." and ask whether anything of it is known now.
 This is a hint: missing information does not prevent the review.
 

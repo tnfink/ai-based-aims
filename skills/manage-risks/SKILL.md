@@ -20,7 +20,8 @@ confidential information into an entry or an issue: the Git history keeps them p
 
 Agree with the user which AI systems, or the AIMS itself, are looked at now; start with one or two.
 
-Read `reports/risks.md` (existing risks), `reports/objectives.md`, the entries of the AI systems and
+Read `reports/risks.md` (existing risks), `reports/objectives.md`, the entries of the AI systems with
+their valid impact assessments (`reports/impact-assessments.md`) and
 `policy/context-of-the-organization.md`. Use [`risk-sources.md`](risk-sources.md) to find what could go
 wrong. Propose the risks in one table: name, AI systems, what can happen and why. Ask the user which ones to
 record and what is missing. Few clear risks are better than many similar ones.
@@ -30,7 +31,8 @@ record and what is missing. Few clear risks are better than many similar ones.
 Propose for all chosen risks in one table, and let the user correct it:
 
 - probability and damage from 1 to 3, each with a reason; the highest damage for the organization, for
-  individuals or for society counts
+  individuals or for society counts. If the impact assessment of the AI system rates the consequence, the
+  damage is not lower than this number, unless there is a reason, which the entry names.
 - the handling: `mitigate`, `avoid`, `transfer` or `accept`. Accepting a high risk also needs the approval
   of top management.
 - the measures and the activities with a responsible function and a due date, and which risk remains

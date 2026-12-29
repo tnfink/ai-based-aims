@@ -16,6 +16,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+import impact_criteria
 import registers
 from frontmatter import read
 from tests.aims_documents import REPO_DIR, aims_documents
@@ -37,6 +38,7 @@ POLICY = "policy/control-of-documented-information.md"
 ROLE_CATALOG = "policy/roles.md"
 CONTEXT = "policy/context-of-the-organization.md"
 AI_POLICY = "policy/ai-policy.md"
+IMPACTS = "processes/ai-impact-assessment/ai-impact-assessment.md"
 PROCESS = "processes/ai-risk-management/ai-risk-management.md"
 REVIEWS = "reports/reviews.md"
 AI_SYSTEMS = "reports/ai-systems.md"
@@ -197,6 +199,25 @@ class AimsContentTest(unittest.TestCase):
         self.assertIn("\n## 7. Relations to other parts of the AIMS\n", text)
         policy = (REPO_DIR / POLICY).read_text(encoding="utf-8")
         self.assertIn(f"](../{PROCESS})", policy.split("\n## 5. ")[1].split("\n## 6. ")[0])
+
+    def test_impact_assessment(self):
+        process, text = read(REPO_DIR / IMPACTS)
+        months = process["assessment_months"]
+        self.assertIn(f"- at least every {months} months, or earlier", text)
+        for result in impact_criteria.RESULTS:
+            self.assertIn(f"\n| `{result}` |", text)
+        for heading in ("When an assessment is made", "Steps", "Rating", "Approval", "Retention"):
+            self.assertRegex(text, rf"(?m)^## \d\. {heading}$")
+        self.assertIn("](../../reports/impact-assessments.md)", self.sources_of_the_risks())
+        policy = (REPO_DIR / POLICY).read_text(encoding="utf-8")
+        self.assertIn(f"](../{IMPACTS})", policy.split("\n## 5. ")[1].split("\n## 6. ")[0])
+        template = "templates/registers/ai-system/ai-system.md"
+        text = (REPO_DIR / template).read_text(encoding="utf-8")
+        self.assertNotIn("links to the risk and impact assessments", text)
+
+    def sources_of_the_risks(self):
+        text = (REPO_DIR / PROCESS).read_text(encoding="utf-8")
+        return text.split("\n## 3. Sources\n", 1)[1].split("\n## ", 1)[0]
 
     def test_review_report_is_up_to_date(self):
         data, body = read(REPO_DIR / REVIEWS)

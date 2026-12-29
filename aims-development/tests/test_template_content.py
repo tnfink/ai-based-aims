@@ -89,6 +89,10 @@ class TemplateContentTest(unittest.TestCase):
         overview = (REPO_DIR / "reports" / "risks.md").read_text(encoding="utf-8")
         self.assertIn("| No risk is registered. |", overview)
 
+    def test_the_overview_of_the_impact_assessments_is_empty(self):
+        overview = (REPO_DIR / "reports" / "impact-assessments.md").read_text(encoding="utf-8")
+        self.assertIn("| No AI system is registered. |", overview)
+
     def test_contains_no_issue(self):
         self.assertEqual([p.name for p in (REPO_DIR / "issues").iterdir()], [".gitkeep"])
 

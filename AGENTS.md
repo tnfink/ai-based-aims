@@ -84,7 +84,8 @@ belongs, e.g. before you add a document. The policies are in `policy/`, the regi
 - Commit directly to the main branch: minor changes that do not change the meaning of a
   document (e.g. typos, wording, formatting, broken links) and every change, including
   reviews, of documents with `approval: no`. The same applies to an evaluation of a risk that changes
-  neither its class nor its handling. Explain the reason in the commit message.
+  neither its class nor its handling, and to a repeated impact assessment of an AI system without a
+  change of the rating or the result. Explain the reason in the commit message.
 - Registers keep one file per entry, named `<ID>-<short name>.md`; refer to an entry by its ID. Each AI
   system has a directory of its own, `registers/ai-systems/<ID>-<short name>/`, with its entry and, in one
   subdirectory per kind, the records that belong only to this AI system.
@@ -151,6 +152,7 @@ repository; reference it by chapter or control number and write derived texts in
 | `add-ai-system` | add a new AI system to the register of AI systems; always use this skill for it |
 | `add-exception` | record an exception from a rule of the AIMS and have it approved; always use this skill for it |
 | `add-objective` | define an AI objective and have it approved; always use this skill for it |
+| `assess-impacts` | assess the impacts of an AI system on individuals, groups and society; always use this skill for it |
 | `manage-risks` | find, record, classify, handle and evaluate risks; always use this skill for them |
 | `review-documents` | review documents and have them approved: the first approval after the setup, regular reviews, entries of registers, the extension and the end of exceptions, the evaluation and the end of AI objectives |
 

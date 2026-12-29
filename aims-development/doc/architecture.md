@@ -142,6 +142,8 @@ added the states' checks and the initialization script, TASK-0032 the setup.
     policy, but they must not be forgotten. The final setup task names the open issues.
   - *AI risks* (TASK-0041): no question, but the same setup task always creates an issue for the
     assessment of the risks, with the text in `setup/risks-issue.md`.
+  - *Impacts of the AI systems* (TASK-0044): in the same way, with the text in `setup/impacts-issue.md`. This
+    issue is created first, because the risks use the results.
 - **AIMS without a Git server (TASK-0039, user decisions, 2026-12-25):** "no Git server" is a
   regular answer in the setup. The documents contain the texts for a Git server.
   `setup/no-git-server.md` lists every passage on the Git server and pull requests with its
@@ -277,7 +279,8 @@ skills/                   AIMS skills
 scripts/                  scripts for consistent access to the AIMS (e.g. the report runner
                           reports.py, topic 12, registers.py for the register entries and
                           issues.py for the issues, topic 3, file_names.py for their short names,
-                          risks.py and risk_criteria.py for the risks,
+                          risks.py and risk_criteria.py for the risks, impacts.py and
+                          impact_criteria.py for the impact assessments, evaluations.py for both,
                           and the front matter reader frontmatter.py, topic 5)
 reports/                  generated reports, e.g. reviews.md (topic 12); never edited by hand
 .githooks/                Git hooks of the AIMS: the pre-commit hook updates the reports
@@ -321,7 +324,7 @@ entity in the structure of its register, so that everything that belongs to it i
 registers/ai-systems/
   AIS-0001-support-chat/
     AIS-0001-support-chat.md      the entry with the general information
-    impact-assessments/           one subdirectory per kind of record, e.g. TASK-0044
+    impact-assessments/           one subdirectory per kind of record (topic 3)
 ```
 
 - Only records that belong to exactly one AI system are in its directory. Risks, exceptions, objectives and
@@ -542,6 +545,29 @@ registers/ai-systems/
     risk; an activity can serve several risks.
   - *Skill:* one skill, `manage-risks`, creates and evaluates risks, because `review-documents` is already
     long. The typical sources of risks are in a file of their own, which is read only when needed.
+- **Impact assessment** (TASK-0044, user decisions, 2026-12-29): the process
+  `processes/ai-impact-assessment/ai-impact-assessment.md`; the assessments, prefix `IMP-`, are in
+  `impact-assessments/` in the directory of their AI system (topic 2).
+  - *One file per assessment:* the status shows which one is valid; earlier ones are withdrawn and stay
+    readable. A new file is needed if the rating or the result changes, or if a negative consequence with
+    2 or 3 is added. Otherwise, a row in the table of the valid one is enough, without an approval.
+  - *Depth:* short questions for every AI system; the full assessment only if one answer is "yes".
+  - *Rating:* the damage from 1 to 3 of the risk management. A consequence with 2 or 3 leads to a risk, so
+    that measures are handled in one place. Discussed: ratings and measures of its own; dropped.
+  - *Result:* `acceptable`, `acceptable with measures` or `not acceptable`. If an AI system in use is not
+    acceptable, the skill creates an issue; the check reports no error, because stopping can take time.
+  - *When:* before the use, before important changes and at least every 12 months (key `assessment_months` of
+    the process), or earlier with a shorter review interval of the policy.
+  - *Approval:* by the AI Officer, or by top management if the AI Officer owns the AI system, so that nobody
+    approves their own assessment.
+  - *Retirement and retention:* the assessment is withdrawn with the retirement of the AI system; then the
+    general retention period of the policy starts.
+  - *Derived values:* `scripts/impact_criteria.py` reads the rating and the risks from the table of the
+    negative consequences, so that they are entered only once. `scripts/impacts.py evaluate` refuses an
+    incomplete assessment and changes that need a new one. It counts the consequences with 2 or 3, so it
+    does not notice if one replaces another; the skill checks this.
+  - *Check:* `registers.py check` compares the assessments with the AI systems and the risks.
+  - *Skill:* one skill, `assess-impacts`.
 - **Issue tracker** (TASK-0058, user decision, 2026-12-28): a very simple issue tracker for the
   operation of the AIMS in `issues/`, very similar to the AI tasks, but separated from them in its own
   directory with its own script, because the AI tasks change the AIMS and do not belong to it.
@@ -903,7 +929,9 @@ need a review, sorted by `next_review`, withdrawn documents left out) and
 `reports/exceptions.md` (TASK-0060) also contains the withdrawn exceptions, because an auditor must be
 able to see them. `reports/objectives.md` (TASK-0043) lists all AI objectives, the open ones first and
 then by their due date. `reports/risks.md` (TASK-0041) lists all risks, the highest class first. It also
-reads the issues, to show the open activities of every risk.
+reads the issues, to show the open activities of every risk. `reports/impact-assessments.md` (TASK-0044) lists the AI systems
+that are not retired with their valid assessment: first those that are not acceptable, then those without
+one. It shows the date of the next assessment, not whether it is overdue.
 
 - **Report runner:** one entry script, `scripts/reports.py`, creates all reports. It keeps a
   list of reports (output file, title, description, input files, build function) and a list of

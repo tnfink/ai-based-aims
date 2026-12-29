@@ -241,7 +241,7 @@ class RisksTest(RegisterTestCase):
         withdrawn = text.replace("status: draft", "status: withdrawn")
         no_table = text.split("## Evaluations")[0]
         for message, content, arguments in (
-            ("0 risks with the ID 'RISK-0009'", text, ("RISK-0009", *numbers, "x")),
+            ("0 entries with the ID 'RISK-0009'", text, ("RISK-0009", *numbers, "x")),
             ("must be one line without '|'", text, ("RISK-0001", *numbers, "a | b")),
             ("must be one line without '|'", text, ("RISK-0001", *numbers, " ")),
             ("not a valid date", text, ("RISK-0001", *numbers, "x", "--next-review", "soon")),
