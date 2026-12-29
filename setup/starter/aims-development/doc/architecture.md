@@ -87,6 +87,10 @@ their ID. MCP servers may be used, but every process must also work without them
 
 The AIMS is read through the Markdown rendering of the organization's Git server.
 
+`scripts/export.py` exports single documents or the whole AIMS to one HTML file for people without
+access to the repository; a browser can print it to a PDF. It needs Pandoc, an optional tool, and
+mermaidx for the diagrams.
+
 ## 9. Operation
 
 Every change is a commit; changes that need approval are made by pull request. The AIMS was

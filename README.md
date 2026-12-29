@@ -176,6 +176,7 @@ Scripts:
 - `scripts/reports.py`, `scripts/registers.py`, `scripts/review.py`, `scripts/issues.py`,
   `scripts/risks.py`, `scripts/risk_criteria.py`, `scripts/impacts.py`,
   `scripts/impact_criteria.py`, `scripts/evaluations.py`, `scripts/controls.py`, `scripts/frontmatter.py`,
-  `scripts/file_names.py`: the AIMS scripts; they create the reports, create and check the entries of
+  `scripts/file_names.py`, `scripts/export.py`: the AIMS scripts; they create the reports, create and check the entries of
   the registers, record reviews and evaluations of risks with the date of the next one, manage the
-  issues, read the front matter of the AIMS documents, and form the short names of files
+  issues, read the front matter of the AIMS documents, form the short names of files, and
+  export the AIMS to an HTML file

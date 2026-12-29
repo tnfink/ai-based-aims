@@ -284,6 +284,7 @@ scripts/                  scripts for consistent access to the AIMS (e.g. the re
                           risks.py and risk_criteria.py for the risks, impacts.py and
                           impact_criteria.py for the impact assessments, evaluations.py for both,
                           controls.py for the statement of applicability,
+                          export.py for the export to HTML, topic 8,
                           and the front matter reader frontmatter.py, topic 5)
 reports/                  generated reports, e.g. reviews.md (topic 12); never edited by hand
 .githooks/                Git hooks of the AIMS: the pre-commit hook updates the reports
@@ -758,16 +759,38 @@ MCP.
 **Decision:** the AIMS is viewed through the rendering of the organization's Git
 server. The Git server must render Markdown with front matter, relative links and Mermaid
 diagrams (e.g. GitHub or GitLab). Without a Git server (TASK-0039), it is read with any program
-that shows Markdown. An HTML or PDF export is decided later in **TASK-0008**.
+that shows Markdown.
+
+**Export (TASK-0008, user decisions, 2026-12-29):** `scripts/export.py` exports single documents or the
+whole AIMS for people without access to the repository, e.g. an auditor or an approver.
+
+- **Format:** one HTML file that contains everything, including the diagrams, and can be read offline in
+  every browser. A PDF is made with the print function of the browser. The file is a copy for information
+  only; it names the commit it was made from. Exports are not versioned (`export/` is in `.gitignore`).
+- **Tools:** Pandoc converts the Markdown and mermaidx draws the diagrams. Pandoc is an optional tool,
+  needed only by those who export; its GPL license is acceptable, because it is only used and not
+  distributed. The checks do not need it.
+- **Withdrawn documents** are part of the export of the whole AIMS only with the switch `--withdrawn`. A
+  withdrawn document that is named is always exported.
+- **Implementation:** Pandoc converts every document separately; the script then changes the HTML: it
+  makes the IDs unique, adapts the links between the documents, turns links to files that are not
+  exported into text, and embeds diagrams and pictures as images. An SVG diagram written directly into
+  the page is displayed wrongly. The script keeps only known harmless attributes, so that the file loads
+  nothing from the internet, and does not use Pandoc's option `--embed-resources`, because it loads
+  pictures from the internet.
 
 **Alternatives discussed:**
 
-- *Pandoc as an optional export tool:* high-quality HTML and PDF export, but PDF additionally
-  needs a LaTeX engine and Mermaid needs `mermaid-cli` (Node.js), i.e. many tools.
-- *Static website generator (e.g. MkDocs):* a searchable website of the AIMS, but needs Python
-  packages outside the standard library (contradicts topic 5), and still no PDF.
+- *HTML and PDF by script, or only PDF:* no step by hand, but needs a further tool, e.g. a LaTeX engine,
+  WeasyPrint or an installed Chrome.
+- *An own Markdown converter in Python:* no further tool, but it has to be written and maintained and
+  supports only a part of Markdown.
+- *Static website generator (e.g. MkDocs):* a searchable website of the AIMS, but many files instead of
+  one, Python packages outside the standard library (contradicts topic 5), and still no PDF.
+- *No export:* the AIMS refers to exports for people without access to the repository.
 
-**Rationale (user):** minimal tools; the export can be decided later.
+**Rationale (user):** minimal tools. In TASK-0005, the decision on the export was postponed; the user
+made it in TASK-0008.
 
 ## 9. Distribution and operation
 

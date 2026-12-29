@@ -77,9 +77,16 @@ These tools are only needed for some activities; scripts must not require them.
 | Tool              | Purpose                                                       | Check installation |
 |-------------------|---------------------------------------------------------------|--------------------|
 | GitHub CLI (`gh`) | Read the result of the CI (QA-15, `perform-qa-measurements`)  | `gh --version`     |
+| Pandoc, 3.15 or later | Export of the AIMS to HTML (`scripts/export.py`)          | `pandoc --version` |
 
 Install `gh` with a package manager (e.g. `brew install gh`, or see the
 [installation guide](https://cli.github.com/)) and log in once with `gh auth login`.
+
+Install [Pandoc](https://pandoc.org/installing.html) with `brew install pandoc` on macOS and
+`winget install --id JohnMacFarlane.Pandoc` on Windows. On Linux, use the package of the Pandoc project (see its
+installation guide), because distributions often contain older versions. 3.15 is the only version the
+export was tested with; older ones may work, too. The unit tests run without Pandoc; only the test with
+the real tools is then skipped.
 
 ## GitHub Actions used by the CI
 

@@ -135,6 +135,12 @@ belongs, e.g. before you add a document. The policies are in `policy/`, the regi
 - To add a report, add a build function and an entry with its title and description to the list
   `REPORTS` in `scripts/reports.py`; `--help` lists all reports. Directories without AIMS documents belong to `EXCLUDED_DIRS`.
 
+### Export
+
+`python3 scripts/export.py --all`, or with the paths of single documents instead of `--all`, exports the AIMS
+to one HTML file for people without access to the repository; a browser can print it to a PDF. It needs
+Pandoc; `--help` explains the options. An export is only a copy and is not committed.
+
 ### ISO/IEC 42001 source
 
 A licensed copy of ISO/IEC 42001 outside this repository (a local path or a URL) can be

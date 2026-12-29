@@ -143,8 +143,8 @@ take effect only after a person in one of the roles listed in
 ```
 
 ```text
-- An approver without access to the repository receives the proposed changes, e.g. as a PDF
-  export.
+- An approver without access to the repository receives the proposed changes, e.g. as an
+  export created with [`export.py`](../scripts/export.py) (section 6).
 - The roles with write access to the AIMS repository may commit directly to the main branch,
 ```
 

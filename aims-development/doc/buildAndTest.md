@@ -115,6 +115,15 @@ python3 scripts/issues.py status <ID> done               # change the state
 python3 scripts/issues.py check                          # check all issues
 ```
 
+A fifth script exports documents or the whole AIMS to one HTML file, by default `export/aims.html`,
+which Git ignores. It needs Pandoc (optional tool) and mermaidx:
+
+```bash
+python3 scripts/export.py --all                # the whole AIMS (with --withdrawn: also withdrawn documents)
+python3 scripts/export.py <file> <file>        # only these documents
+python3 scripts/export.py --help               # all options and how to create a PDF
+```
+
 The hook needs Python 3.12 or later as `python3`, `python` or `py`. The reports are built from
 the working tree: commit changed documents together.
 

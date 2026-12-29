@@ -23,3 +23,6 @@ aims-development/aitasks/.new.lock
 
 # Local settings of each developer, e.g. the path to their licensed copy of ISO/IEC 42001
 local-settings.md
+
+# Exports of the AIMS (scripts/export.py)
+export/

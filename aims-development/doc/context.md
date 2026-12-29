@@ -65,5 +65,8 @@ distributed (e.g. Bash, Git) are not restricted.
   looks at the central template for improvements that may be ported to the AIMS
   (TASK-0033).
 - **Hosting:** the organization provides a Git server, or stores the repository without one,
-  e.g. on a notebook (TASK-0039). This can change: if the AIMS includes HTML or PDF exports or
-  Mermaid diagrams, these should be supported by the Git server (e.g. GitLab).
+  e.g. on a notebook (TASK-0039). The Git server should display Mermaid
+  diagrams (e.g. GitHub or GitLab).
+- **Export:** people without access to the repository get documents, or the whole AIMS, as an HTML file
+  (`scripts/export.py`; `aims-development/doc/architecture.md`, topic 8). It does not depend on the Git
+  server.

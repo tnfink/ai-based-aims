@@ -211,7 +211,9 @@ flowchart TD
   [requirements map](../iso42001-map.md) and the description of the structure of the AIMS in
   [Context of the organization](context-of-the-organization.md#structure-of-the-aims).
 - People without access to the Git server receive the documents they need in this way:
-  TO-BE-SET(document_copies). These copies are not controlled.
+  TO-BE-SET(document_copies). These copies are not controlled. The script
+  [`export.py`](../scripts/export.py) creates them from single documents or the whole AIMS as an HTML
+  file, which a browser can print to a PDF.
 
 ## 7. Protection
 

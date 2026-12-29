@@ -93,7 +93,9 @@ Then continue as section 5 of the policy describes, with or without a Git server
 
 **Without a Git server:**
 
-1. The approvers read the changes, e.g. in the branch or as a PDF export.
+1. The approvers read the changes, e.g. in the branch or as an export: with the branch checked out,
+   `python3 scripts/export.py <files> -o <file>.html` creates an HTML file, which a browser can print to
+   a PDF.
 2. Ask the user for every document who approved it, in which role and when.
 3. When every document has its approval, merge the branch into the main branch with
    `git merge --no-ff`. The message names the approvers, their roles, the documents and the dates.
