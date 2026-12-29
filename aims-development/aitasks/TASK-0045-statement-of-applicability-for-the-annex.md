@@ -4,7 +4,7 @@
 |-------------------|---------------------------------------------------------------|
 | **ID**            | TASK-0045 |
 | **Short description** | Statement of applicability for the Annex A controls |
-| **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
+| **Status**        | done <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
 | **Dependencies**  | TASK-0041, TASK-0044 |
 
@@ -76,29 +76,29 @@ calculation of the conformity level.
 
 ## Acceptance criteria
 
-- [ ] The statement of the template contains all 38 controls of Annex A, all undecided, and explains how to add
+- [x] The statement of the template contains all 38 controls of Annex A, all undecided, and explains how to add
       additional controls.
-- [ ] A test shows for each case of the checks listed above that it is reported, and that a complete statement
+- [x] A test shows for each case of the checks listed above that it is reported, and that a complete statement
       with an excluded and an additional control is accepted.
-- [ ] A test shows that a risk can name an additional control and that `registers.py new risk` refuses an
+- [x] A test shows that a risk can name an additional control and that `registers.py new risk` refuses an
       unknown one.
-- [ ] A test shows that `scripts/review.py done` refuses a statement with undecided controls and changes
+- [x] A test shows that `scripts/review.py done` refuses a statement with undecided controls and changes
       nothing.
-- [ ] A test shows that the report contains the decision, the reason, the status, the implementation and the
+- [x] A test shows that the report contains the decision, the reason, the status, the implementation and the
       related risks of a control.
-- [ ] The decision and the reason are only in the statement, the status and the implementation only in the map;
+- [x] The decision and the reason are only in the statement, the status and the implementation only in the map;
       the note `Not applicable:` is gone from the map, `aims-development/doc/architecture.md` and `setup/starter/`.
-- [ ] The statement names top management as its approver; the approval of the remaining risks in the process of
+- [x] The statement names top management as its approver; the approval of the remaining risks in the process of
       the risk management is unchanged.
-- [ ] The setup creates the issue "Create the statement of applicability" after the one on the AI risks.
-- [ ] The skill `review-documents` says that the first approval leaves the statement out, and the setup test
+- [x] The setup creates the issue "Create the statement of applicability" after the one on the AI risks.
+- [x] The skill `review-documents` says that the first approval leaves the statement out, and the setup test
       shows that all other documents can be approved without it.
-- [ ] The skill `select-controls` is listed in `AGENTS.md`, section "Operating the AIMS", and `manage-risks`
+- [x] The skill `select-controls` is listed in `AGENTS.md`, section "Operating the AIMS", and `manage-risks`
       refers to it.
-- [ ] The decisions of the user are recorded in `aims-development/doc/architecture.md`.
-- [ ] `iso42001-map.md` is updated accordingly: the status and the implementation links of every
+- [x] The decisions of the user are recorded in `aims-development/doc/architecture.md`.
+- [x] `iso42001-map.md` is updated accordingly: the status and the implementation links of every
       ISO/IEC 42001 requirement or Annex A control the change affects (at least 6.1.3).
-- [ ] `aims-development/scripts/check.sh` passes, also in an AIMS that was set up from the template and in which
+- [x] `aims-development/scripts/check.sh` passes, also in an AIMS that was set up from the template and in which
       the statement was completed and approved (`aims-development/tests/test_setup_aims.py`).
 
 ## History
@@ -108,3 +108,5 @@ calculation of the conformity level.
 | Timestamp                | Status | Comment       |
 |--------------------------|--------|---------------|
 | 2026-12-25T14:32+0100 | open   | Task created  |
+| 2026-12-29T16:10+0100 | in-work | Implementation started |
+| 2026-12-29T16:15+0100 | done | All acceptance criteria and the Definition of Done are fulfilled |

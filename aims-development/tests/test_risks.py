@@ -10,6 +10,7 @@ import shutil
 import unittest
 from datetime import date
 
+import controls
 import issues
 import registers
 import reports
@@ -55,6 +56,12 @@ class RisksTest(RegisterTestCase):
     def setUp(self):
         super().setUp()
         self.set_review_interval(24)
+        # Not the statement of this AIMS, whose decisions depend on the organization.
+        rows = "".join(f"| {control} Topic | included | Needed |\n" for control in controls.ANNEX_A)
+        (self.aims / controls.STATEMENT).write_text(
+            f"---\nid: POL-0005\n---\n| Control | Decision | Reason |\n|---|---|---|\n{rows}",
+            encoding="utf-8",
+        )
         process = self.aims / risk_criteria.PROCESS
         process.parent.mkdir(parents=True)
         shutil.copyfile(REPO_DIR / risk_criteria.PROCESS, process)
@@ -158,7 +165,7 @@ class RisksTest(RegisterTestCase):
             ("'AIS-0009' is not in registers/ai-systems/", {"ai_systems": "AIS-0009"}),
             ("'OBJ-0009' is not in registers/objectives/", {"objectives": "OBJ-0009"}),
             ("'ISSUE-0009' is not in issues/", {"activities": "ISSUE-0009"}),
-            ("'controls': invalid value: 6.2", {"controls": "6.2"}),
+            ("'controls': 'A.6.2.9' is not in policy/", {"controls": "A.6.2.9"}),
             ("'responsible' is missing", {"responsible": None}),
         ):
             with self.subTest(message=message):
@@ -187,6 +194,20 @@ class RisksTest(RegisterTestCase):
                 self.assertEqual(code, 1)
                 self.assertIn(message, err)
                 path.write_text(text, encoding="utf-8")
+
+    def test_compares_the_controls_with_the_statement(self):
+        path = self.create()
+        statement = self.aims / controls.STATEMENT
+        text = statement.read_text(encoding="utf-8")
+        excluded = text.replace("A.9.2 Topic | included | Needed", "A.9.2 Topic | excluded | No")
+        self.assertNotEqual(excluded, text)
+        statement.write_text(f"{excluded}| ORG.1 Prompts | included | Yes |\n", encoding="utf-8")
+        self.assertIn(f"'controls': A.9.2 is excluded in {controls.STATEMENT}", self.check()[2])
+        self.assertIn("A.9.2 is excluded", self.new()[2])
+        self.create(controls="ORG.1, A.6.2.4")
+        self.assertIn("'ORG.2' is not in policy/", self.new(controls="ORG.2")[2])
+        self.replace(path, "status: draft", "status: withdrawn")
+        self.assertEqual(self.check(), (0, "", ""))
 
     def test_a_finished_activity_lowers_the_class_at_the_next_evaluation(self):
         path = self.create()

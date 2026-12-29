@@ -93,7 +93,9 @@ belongs, e.g. before you add a document. The policies are in `policy/`, the regi
 - Reference ISO/IEC 42001 only by chapter or control number (e.g. `6.1.2`, `A.5.2`). Never
   copy text of the standard into the AIMS.
 - Change the AIMS through its scripts in `scripts/` wherever a script exists.
-- Update the requirements map [`iso42001-map.md`](iso42001-map.md) with every change of the AIMS.
+- Update the requirements map [`iso42001-map.md`](iso42001-map.md) with every change of the AIMS. It
+  contains the status and the implementation of every control; the decisions which controls apply are only in
+  the [statement of applicability](policy/statement-of-applicability.md).
 
 ### Issues
 
@@ -154,6 +156,7 @@ repository; reference it by chapter or control number and write derived texts in
 | `add-objective` | define an AI objective and have it approved; always use this skill for it |
 | `assess-impacts` | assess the impacts of an AI system on individuals, groups and society; always use this skill for it |
 | `manage-risks` | find, record, classify, handle and evaluate risks; always use this skill for them |
+| `select-controls` | decide which Annex A controls the organization needs; always use this skill for the statement of applicability |
 | `review-documents` | review documents and have them approved: the first approval after the setup, regular reviews, entries of registers, the extension and the end of exceptions, the evaluation and the end of AI objectives |
 
 ## Changing the AIMS

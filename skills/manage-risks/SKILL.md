@@ -36,8 +36,10 @@ Propose for all chosen risks in one table, and let the user correct it:
 - the handling: `mitigate`, `avoid`, `transfer` or `accept`. Accepting a high risk also needs the approval
   of top management.
 - the measures and the activities with a responsible function and a due date, and which risk remains
-- the related Annex A controls. If a source of ISO/IEC 42001 is configured (`AGENTS.md`), compare the
-  measures with Annex A, so that none is forgotten.
+- the related controls of `policy/statement-of-applicability.md`, i.e. those of Annex A and the additional ones
+  of the organization. If a necessary control is excluded there, or if a measure needs an additional control,
+  use the skill `select-controls`, section 4, in the same branch. If a source of ISO/IEC 42001 is configured
+  (`AGENTS.md`), compare the measures with Annex A, so that none is forgotten.
 - the AI objectives the risk endangers, if any
 - the risk owner: a function that may decide on the measures and their resources. If nobody has been
   chosen, the AI Officer names the risk owner.
@@ -59,7 +61,7 @@ Propose for all chosen risks in one table, and let the user correct it:
    ```bash
    python3 scripts/registers.py new risk --title "<name>" --concerns "<AI systems|AIMS>" \
        --ai-systems "<ID>, <ID>" --objectives "<ID>" --probability <1-3> --damage <1-3> \
-       --handling <handling> --controls "<A.x.y>, <A.x.y>" --activities "<ISSUE-ID>" \
+       --handling <handling> --controls "<ID>, <ID>" --activities "<ISSUE-ID>" \
        --responsible "<risk owner>"
    ```
 

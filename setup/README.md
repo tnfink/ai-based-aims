@@ -12,6 +12,7 @@ organization. The final setup task removes it.
 | `objectives-issue.md` | text of the issue that reminds the organization of its AI objectives |
 | `impacts-issue.md` | text of the issue that reminds the organization of the impact assessments of its AI systems |
 | `risks-issue.md`  | text of the issue that reminds the organization of the assessment of its AI risks |
+| `statement-issue.md` | text of the issue that reminds the organization of its statement of applicability |
 | `starter/`        | documents a new AIMS starts with, at the paths of their targets        |
 | `tasks/`          | the setup tasks                                                        |
 

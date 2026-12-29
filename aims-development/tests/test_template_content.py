@@ -8,6 +8,8 @@ import re
 import unittest
 
 import check_state
+import controls
+from frontmatter import read
 from tests.aims_documents import REPO_DIR, aims_documents
 
 # The placeholders left in the template, per file; the setup fills them in.
@@ -92,6 +94,13 @@ class TemplateContentTest(unittest.TestCase):
     def test_the_overview_of_the_impact_assessments_is_empty(self):
         overview = (REPO_DIR / "reports" / "impact-assessments.md").read_text(encoding="utf-8")
         self.assertIn("| No AI system is registered. |", overview)
+
+    def test_all_controls_of_the_statement_are_undecided(self):
+        _, body = read(REPO_DIR / controls.STATEMENT)
+        rows = controls.controls(body)
+        self.assertEqual([row.id for row in rows], list(controls.ANNEX_A))
+        self.assertEqual(len(rows), 38)
+        self.assertEqual({(row.first, row.second) for row in rows}, {("undecided", "")})
 
     def test_contains_no_issue(self):
         self.assertEqual([p.name for p in (REPO_DIR / "issues").iterdir()], [".gitkeep"])

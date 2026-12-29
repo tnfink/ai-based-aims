@@ -64,6 +64,7 @@ ROLE_ANSWERS = {
     "top_management_holder": "Managing directors",
 }
 AI_POLICY = "policy/ai-policy.md"
+STATEMENT = "policy/statement-of-applicability.md"
 AI_POLICY_ANSWERS = {
     "ai_goals": "The organization wants to answer questions faster.\n\nIt also wants to learn.",
     "other_policies": "| Data protection | Chats contain personal data | It regulates the data |",
@@ -182,6 +183,7 @@ class SetupAimsTest(TemplateCopyTest):
             path
             for d in ("policy", "processes", REGISTER)
             for path in (self.aims / d).rglob("*.md")
+            if path != self.aims / STATEMENT
         ]
         aims_documents.append(self.aims / "iso42001-map.md")
         for approval, count in (("no", len(AI_SYSTEMS)), ("yes", 7)):
@@ -203,6 +205,30 @@ class SetupAimsTest(TemplateCopyTest):
                     date.fromisoformat(data[key]) for key in ("reviewed", "next_review")
                 )
                 self.assertIn((following - reviewed).days, range(181, 185))  # 6 months
+        # The statement of applicability stays a draft until the skill select-controls is used.
+        due = self.run_command(sys.executable, "scripts/review.py", "due").stdout
+        self.assertEqual([name for name in re.findall(r"\S+\.md", due)], [STATEMENT])
+
+    def complete_the_statement(self):
+        """Follow the skill select-controls, with an excluded and an additional control."""
+        result = self.run_command(sys.executable, "scripts/review.py", "done", STATEMENT)
+        self.assertEqual(result.returncode, 1)
+        self.git("switch", "-q", "-c", "statement")
+        path = self.aims / STATEMENT
+        text = path.read_text(encoding="utf-8")
+        text = re.sub(r"\| undecided \| +\|", "| included | Needed for AIS-0001 |", text)
+        text = re.sub(r"(\| A\.7\.3 .*?\|) included \| .*", r"\1 excluded | No own data |", text)
+        text += "| ORG.1 Approval of prompts | included | Quality of the answers |\n"
+        path.write_text(text, encoding="utf-8", newline="\n")
+        with (self.aims / "iso42001-map.md").open("a", encoding="utf-8", newline="\n") as file:
+            file.write("| ORG.1 Approval of prompts | open | |\n")
+        self.run_scripts(
+            ("controls.py", "check"), ("review.py", "done", STATEMENT), ("reports.py",)
+        )
+        self.commit("Statement of applicability")
+        self.git("switch", "-q", "-")
+        self.git("merge", "-q", "--no-ff", "-m", "Approved", "statement")
+        self.assertEqual(read(path)[0]["status"], "active")
         due = self.run_command(sys.executable, "scripts/review.py", "due")
         self.assertEqual(due.stdout, "No document is due for review.\n")
 
@@ -290,7 +316,8 @@ class SetupAimsTest(TemplateCopyTest):
                 (
                     *("registers.py", "new", "risk", "--title", title, "--concerns", *concerns),
                     *("--probability", "2", "--damage", "3", "--handling", "mitigate"),
-                    *("--activities", f"ISSUE-000{number + 4}", "--responsible", "Head of IT"),
+                    *("--controls", "A.6.2.4, ORG.1"),
+                    *("--activities", f"ISSUE-000{number + 5}", "--responsible", "Head of IT"),
                 ),
                 self.evaluation(number, "2"),
             )
@@ -304,7 +331,7 @@ class SetupAimsTest(TemplateCopyTest):
         self.git("switch", "-q", "-c", "evaluation")
         for number, name in enumerate(risks, 1):
             self.run_scripts(
-                ("issues.py", "status", f"ISSUE-000{number + 4}", "done"),
+                ("issues.py", "status", f"ISSUE-000{number + 5}", "done"),
                 self.evaluation(number, "1"),
             )
             data, body = read(self.aims / "registers/risks" / name)
@@ -367,7 +394,7 @@ class SetupAimsTest(TemplateCopyTest):
             setup_task.read_text(encoding="utf-8"),
             re.M,
         )
-        self.assertEqual(len(commands), 2)
+        self.assertEqual(len(commands), 3)
         for script, title, responsible, body in commands:
             self.run_scripts(
                 (script, "new", title, "--responsible", responsible, "--body", body),
@@ -398,7 +425,7 @@ class SetupAimsTest(TemplateCopyTest):
         file.write_text(ISSUE, encoding="utf-8")
         for args in (
             ("new", "Prüfung der Einträge", "--body", str(file)),
-            ("status", "ISSUE-0004", "waiting", "Waiting for the supplier"),
+            ("status", "ISSUE-0005", "waiting", "Waiting for the supplier"),
             ("check",),
         ):
             result = self.run_command(sys.executable, "scripts/issues.py", *args)
@@ -501,6 +528,7 @@ class SetupAimsTest(TemplateCopyTest):
         self.assertEqual(self.git("rev-list", "--count", "HEAD"), "9")
         self.check_ai_systems(AI_SYSTEMS)
         self.approve_all_documents()
+        self.complete_the_statement()
         self.approve_and_end_an_exception()
         issue = next((self.aims / "issues").glob("ISSUE-0001-*.md"))
         self.assertEqual(issue.name, "ISSUE-0001-define-the-ai-objectives.md")
@@ -509,6 +537,8 @@ class SetupAimsTest(TemplateCopyTest):
         self.assertTrue((self.aims / "issues/ISSUE-0003-assess-the-ai-risks.md").is_file())
         impacts = self.aims / "issues/ISSUE-0002-assess-the-impacts-of-the-ai-systems.md"
         self.assertTrue(impacts.is_file())
+        statement = self.aims / "issues/ISSUE-0004-create-the-statement-of-applicability.md"
+        self.assertTrue(statement.is_file())
         self.record_an_issue()
         self.approve_and_evaluate_risks()
         self.assess_the_impacts()

@@ -35,7 +35,8 @@ setup tasks remain in the Git history. An operational AIMS cannot go back to the
    objectives: the organization can define them after the first approval; the user asks the AI to "define
    our AI objectives" (skill `add-objective`). Also name the ones on the impacts and on the
    AI risks: afterwards, the user asks the AI to "assess the impacts of our AI systems" (skill
-   `assess-impacts`) and then to "assess our AI risks" (skill `manage-risks`).
+   `assess-impacts`), then to "assess our AI risks" (skill `manage-risks`), and finally to "create the
+   statement of applicability" (skill `select-controls`), which stays a draft until then.
 
 ## Documents tailored
 

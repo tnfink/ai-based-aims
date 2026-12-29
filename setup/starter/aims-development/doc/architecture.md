@@ -73,8 +73,10 @@ macOS, Linux and Windows. `scripts/frontmatter.py` is the only reader of the fro
 
 `iso42001-map.md` maps every ISO/IEC 42001 requirement and Annex A control to its status
 (`open`, `partial`, `implemented`, `verified`) and to the parts of the AIMS that implement it.
-It is updated with every change of the AIMS. Controls that do not apply are marked
-`Not applicable:` with the reason.
+It is updated with every change of the AIMS. `policy/statement-of-applicability.md`
+contains only the decisions which controls apply, with their reasons, and additional controls of the
+organization (`ORG.<number>`), which are in both files. `scripts/controls.py check` compares both, and
+`reports/statement-of-applicability.md` shows them together with the risks.
 
 ## 7. Integration of the organization's systems
 

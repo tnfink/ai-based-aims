@@ -37,6 +37,7 @@ SETUP_FILES = (
     "setup/objectives-issue.md",
     "setup/risks-issue.md",
     "setup/impacts-issue.md",
+    "setup/statement-issue.md",
     "setup/scripts/check_state.py",
     "setup/scripts/init_aims.py",
     "setup/scripts/setup_aims.py",

@@ -21,7 +21,9 @@ merge without one. You prepare the review, record it and check that nothing is m
 1. The working tree must be clean and the main branch up to date.
 2. Run `python3 scripts/review.py due`. It lists all documents due today with their owner and
    approvers. For the first approval, these are all drafts.
-3. Agree with the user which of them are reviewed now. For the first approval, propose all of them.
+3. Agree with the user which of them are reviewed now. For the first approval, propose all of them
+   except `policy/statement-of-applicability.md`: it is based on the impact assessments and the risks, and stays
+   a draft until it is completed with the skill `select-controls`.
 4. For documents with `approval: yes`, every role in `approvers` that is to approve needs a holder
    in `policy/roles.md`. If there is none (e.g. "not assigned yet"), ask who holds the role. Enter the
    holder in the branch of step 4, so that the change is part of the same approval.

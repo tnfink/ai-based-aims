@@ -16,6 +16,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+import controls
 import impact_criteria
 import registers
 from frontmatter import read
@@ -219,12 +220,28 @@ class AimsContentTest(unittest.TestCase):
         text = (REPO_DIR / PROCESS).read_text(encoding="utf-8")
         return text.split("\n## 3. Sources\n", 1)[1].split("\n## ", 1)[0]
 
+    def test_statement_of_applicability(self):
+        self.assertEqual(controls.statement_errors(REPO_DIR), [])
+        data, _ = read(REPO_DIR / controls.STATEMENT)
+        self.assertEqual(data["approvers"], ["Top management"])
+        for name in (CONTEXT, REQUIREMENTS_MAP, PROCESS):
+            text = (REPO_DIR / name).read_text(encoding="utf-8")
+            self.assertIn("statement-of-applicability.md)", text)
+            self.assertNotIn("Not applicable:", text)
+        report = (REPO_DIR / "reports/statement-of-applicability.md").read_text(encoding="utf-8")
+        for control in controls.ANNEX_A:
+            self.assertIn(f"\n| {control} ", report)
+        for target in re.findall(r"\]\(([^)#]+)", report):
+            self.assertTrue((REPO_DIR / "reports" / target).exists(), target)
+
     def test_review_report_is_up_to_date(self):
         data, body = read(REPO_DIR / REVIEWS)
         self.assertEqual(data["id"], "REP-0001")
         self.assertIn(f"](../{POLICY})", body)
         for report in sorted((REPO_DIR / "reports").glob("*.md")):
             for directory in ("aims-development/", "issues/", "setup/", "templates/"):
+                if report.name == "statement-of-applicability.md" and directory == "templates/":
+                    continue  # the links of the requirements map, which can name templates
                 with self.subTest(report=report.name, directory=directory):
                     self.assertNotIn(f"](../{directory}", report.read_text(encoding="utf-8"))
         # S603: the test runs the report runner with fixed arguments.
@@ -246,7 +263,7 @@ class AimsContentTest(unittest.TestCase):
 
         rows = [line for line in body.splitlines() if line.startswith("| ")]
         headers = [row for row in rows if row.startswith("| Requirement ")]
-        self.assertEqual(len(headers), 2)
+        self.assertEqual(len(headers), 3)
         for header in headers:
             cells = [cell.strip() for cell in header.strip("|").split("|")]
             self.assertEqual(cells, ["Requirement", "Status", "Implementation"])

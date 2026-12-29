@@ -15,7 +15,8 @@ applies only until this date: its next review is at the latest on it, and after 
 recorded. The next review of a document with the key `due`, e.g. an AI objective, is at the latest
 on this date; from this date on, the review interval applies again. If one file or date is invalid,
 nothing is changed. Risks and impact assessments are evaluated with scripts/risks.py and
-scripts/impacts.py instead, which record the result.
+scripts/impacts.py instead, which record the result. The statement of applicability is refused as
+long as a control is undecided.
 
 The script does not approve anything: a document with `approval: yes` still needs the approval of
 a person (section 5 of the policy; skill review-documents).
@@ -30,6 +31,7 @@ import sys
 from datetime import date
 from pathlib import Path
 
+from controls import STATEMENT, statement_errors
 from frontmatter import FrontMatterError, read
 from impact_criteria import INTERVAL_KEY as ASSESSMENT_KEY
 from impact_criteria import PROCESS as ASSESSMENT_PROCESS
@@ -165,6 +167,8 @@ def record_review(
             raise ReviewError(f"{document.path}: has ended on {end}; it is not reviewed any more")
         due = to_date(str(document.meta["due"])) if "due" in document.meta else None
         limits = [limit for limit in (end, due if due and reviewed < due else None) if limit]
+        if document.path == STATEMENT and (errors := statement_errors(aims_dir, complete=True)):
+            raise ReviewError("\n".join(["the statement is not complete:", *errors]))
         entry_type = str(document.meta.get("type"))
         if entry_type in EVALUATED:
             if not evaluation:

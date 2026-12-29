@@ -24,12 +24,14 @@ from __future__ import annotations
 import argparse
 import fnmatch
 import os
+import posixpath
 import re
 import sys
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
+from controls import EXCLUDED, INCLUDED, MAP, STATEMENT, UNDECIDED, controls
 from frontmatter import FrontMatterError, Value, parse
 from impact_criteria import NOT_ACCEPTABLE
 from issues import issue_files
@@ -55,10 +57,11 @@ class ReportError(Exception):
 
 @dataclass(frozen=True)
 class Document:
-    """An AIMS document: its path relative to the AIMS and its front matter."""
+    """An AIMS document: its path relative to the AIMS, its front matter and its body."""
 
     path: str
     meta: dict[str, Value]
+    body: str = ""
 
 
 @dataclass(frozen=True)
@@ -106,10 +109,10 @@ def read_documents(aims_dir: Path, pattern: str) -> list[Document]:
         if not text.startswith("---"):
             continue
         try:
-            meta, _ = parse(text, path)
+            meta, body = parse(text, path)
         except FrontMatterError as error:
             raise ReportError(str(error)) from error
-        documents.append(Document(path, meta))
+        documents.append(Document(path, meta, body))
     return documents
 
 
@@ -387,6 +390,64 @@ def build_impact_assessments(report: Report, documents: list[Document]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def moved_links(text: str, source: str, output: str) -> str:
+    """Return TEXT of the file SOURCE with its relative links adapted to the report OUTPUT."""
+
+    def moved(match: re.Match[str]) -> str:
+        path, hash_sign, anchor = match[1].partition("#")
+        if "://" in match[1] or match[1].startswith("mailto:"):
+            return match[0]
+        path = posixpath.join(posixpath.dirname(source), path) if path else source
+        relative = posixpath.relpath(path, posixpath.dirname(output))
+        return f"]({relative}{'/' if path.endswith('/') else ''}{hash_sign}{anchor})"
+
+    return re.sub(r"\]\(([^)\s]+)\)", moved, text)
+
+
+def build_statement(report: Report, documents: list[Document]) -> str:
+    """Build the statement of applicability from the decisions, the map and the risks."""
+    files = {document.path: document for document in documents}
+    statement, requirements = files.get(STATEMENT), files.get(MAP)
+    rows = controls(statement.body) if statement else []
+    implementation = {row.id: row for row in controls(requirements.body)} if requirements else {}
+    risks: dict[str, list[str]] = {}
+    for document in documents:
+        if document.meta.get("type") == "risk" and document.meta.get("status") != "withdrawn":
+            for control in document.meta.get("controls") or []:
+                link_to_risk = f"[{document.meta.get('id')}]({target(report.output, document)})"
+                risks.setdefault(control, []).append(link_to_risk)
+    numbers = [f"{sum(r.first == d for r in rows)} {d}" for d in (INCLUDED, EXCLUDED, UNDECIDED)]
+    lines = [
+        *header("REP-0007", report.title, "6.1.3"),
+        "All controls of Annex A of ISO/IEC 42001 and the additional controls of the organization.",
+        "The decisions and reasons come from the",
+        "[statement of applicability](../policy/statement-of-applicability.md), the status and the",
+        "implementation from the [requirements map](../iso42001-map.md), and the risks from the",
+        "register `registers/risks/`, without the withdrawn ones. An excluded control has no",
+        "status, because it need not be implemented.",
+        "",
+        f"Status of the statement: **{cell(statement.meta.get('status')) if statement else '-'}**; "
+        f"controls: {', '.join(numbers)}.",
+        "",
+        "| Control | Decision | Reason | Status | Implementation | Risks |",
+        "|---------|----------|--------|--------|----------------|-------|",
+    ]
+    for row in rows:
+        mapped = implementation.get(row.id)
+        cells = [
+            f"{row.id} {row.topic}",
+            row.first,
+            moved_links(row.second, STATEMENT, report.output),
+            mapped.first if mapped and row.first != EXCLUDED else "",
+            moved_links(mapped.second, MAP, report.output) if mapped else "",
+            ", ".join(risks.get(row.id, [])),
+        ]
+        lines.append(f"| {' | '.join(cells)} |")
+    if not rows:
+        lines.append("| There is no statement of applicability. | | | | | |")
+    return "\n".join(lines) + "\n"
+
+
 REPORTS = [
     Report(
         output="reports/reviews.md",
@@ -430,6 +491,13 @@ REPORTS = [
         description="All AI systems that are not retired with their valid impact assessment.",
         inputs="registers/ai-systems/*.md",
         build=build_impact_assessments,
+    ),
+    Report(
+        output="reports/statement-of-applicability.md",
+        title="Statement of applicability",
+        description="All controls with decision, reason, status, implementation and risks.",
+        inputs="**/*.md",
+        build=build_statement,
     ),
 ]
 

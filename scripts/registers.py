@@ -43,6 +43,7 @@ from dataclasses import dataclass, replace
 from datetime import date
 from pathlib import Path
 
+from controls import EXCLUDED, STATEMENT, decisions
 from file_names import slug
 from frontmatter import FrontMatterError, Value, parse, read
 from impact_criteria import RESULTS, AssessmentError, assess
@@ -64,9 +65,9 @@ class RegisterError(Exception):
 class Field:
     """A front matter key of an entry; CHOICES are its valid values, if limited.
 
-    REFERENCE is the type of the entries whose IDs are the valid values, or "issue". PATTERN is a
-    regular expression that every value must match. MAX_ITEMS limits the length of a list; 0 means
-    no limit. The value of a field that is not ASKED comes from the template or is derived.
+    REFERENCE is the type of the entries whose IDs are the valid values, or "issue". MAX_ITEMS
+    limits the length of a list; 0 means no limit. The value of a field that is not ASKED
+    comes from the template or is derived.
     """
 
     key: str
@@ -76,7 +77,6 @@ class Field:
     is_date: bool = False
     required: bool = True
     reference: str = ""
-    pattern: str = ""
     max_items: int = 0
     asked: bool = True
 
@@ -233,10 +233,9 @@ REGISTERS = {
             Field("handling", "how the risk is handled", HANDLINGS),
             Field(
                 "controls",
-                "numbers of the related Annex A controls, separated by commas",
+                "IDs of the related controls (statement of applicability), separated by commas",
                 is_list=True,
                 required=False,
-                pattern=r"A\.\d+(\.\d+)+",
             ),
             Field(
                 "activities",
@@ -446,8 +445,6 @@ def value_error(aims_dir: Path, field: Field, value: Value | None) -> str:
             return f"'{field.key}': '{item}' is not one of: {', '.join(field.choices)}"
         if field.reference and item not in known:
             return f"'{field.key}': '{item}' is not in {directory_of(field.reference)}/"
-        if field.pattern and not re.fullmatch(field.pattern, item):
-            return f"'{field.key}': invalid value: {item}"
         if field.is_date and not valid_date(item):
             return f"'{field.key}': not a valid date (YYYY-MM-DD): {item}"
     return ""
@@ -483,10 +480,25 @@ def period_errors(data: dict[str, Value]) -> list[str]:
     return errors
 
 
+def control_errors(aims_dir: Path, data: dict[str, Value]) -> list[str]:
+    """Return the controls of a risk that the statement of applicability excludes or lacks."""
+    named = data.get("controls")
+    if not isinstance(named, list) or not named or data.get("status") == "withdrawn":
+        return []
+    known = decisions(aims_dir)
+    return [
+        f"'controls': {control} is excluded in {STATEMENT}"
+        if control in known
+        else f"'controls': '{control}' is not in {STATEMENT}"
+        for control in named
+        if known.get(control, EXCLUDED) == EXCLUDED
+    ]
+
+
 def entry_errors(aims_dir: Path, register: Register, data: dict[str, Value]) -> list[str]:
     """Return what is wrong with the values of an entry of REGISTER."""
     errors = [e for f in register.fields if (e := value_error(aims_dir, f, data.get(f.key)))]
-    errors += register.check(data)
+    errors += register.check(data) + control_errors(aims_dir, data)
     return errors + (period_errors(data) if register.has_period else [])
 
 

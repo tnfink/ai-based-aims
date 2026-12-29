@@ -23,8 +23,12 @@ words; read the standard itself for the requirements. Keep the map up to date wi
 - **Status:** `open` (not implemented yet), `partial` (partly implemented), `implemented`
   (implemented in the AIMS), `verified` (implemented and checked, e.g. by an internal audit).
 - **Implementation:** relative links to the documents, processes, registers, skills and
-  scripts that implement the requirement. An Annex A control that does not apply to the
-  organization is marked here as `Not applicable:` followed by the reason.
+  scripts that implement the requirement.
+
+Whether a control is necessary, and why, is decided in the
+[statement of applicability](policy/statement-of-applicability.md). The report
+[Statement of applicability](reports/statement-of-applicability.md) shows both together; the status of an
+excluded control does not matter.
 
 ## Chapters 4 to 10
 
@@ -39,7 +43,7 @@ words; read the standard itself for the requirements. Keep the map up to date wi
 | 5.3 Roles, responsibilities and authorities            | partial     | [Role catalog](policy/roles.md) |
 | 6.1.1 Planning for risks and opportunities             | partial     | [AI risk management](processes/ai-risk-management/ai-risk-management.md) (risks), [register of risks](registers/risks/), [overview of the AI risks](reports/risks.md) |
 | 6.1.2 Assessing AI risks                               | implemented | [AI risk management](processes/ai-risk-management/ai-risk-management.md), [register of risks](registers/risks/), [overview of the AI risks](reports/risks.md), [skill for risks](skills/manage-risks/SKILL.md) |
-| 6.1.3 Treating AI risks, Statement of Applicability    | partial     | [AI risk management](processes/ai-risk-management/ai-risk-management.md) (sections 4 and 5), [register of risks](registers/risks/), [overview of the AI risks](reports/risks.md), activities in the [issue tracker](issues/) |
+| 6.1.3 Treating AI risks, Statement of Applicability    | implemented | [AI risk management](processes/ai-risk-management/ai-risk-management.md) (sections 4 and 5), [register of risks](registers/risks/), [overview of the AI risks](reports/risks.md), activities in the [issue tracker](issues/), [statement of applicability](policy/statement-of-applicability.md), [report on it](reports/statement-of-applicability.md), [script to check it](scripts/controls.py), [skill to select the controls](skills/select-controls/SKILL.md) |
 | 6.1.4 Assessing the impact of AI systems               | implemented | [AI impact assessment](processes/ai-impact-assessment/ai-impact-assessment.md), [template](templates/registers/ai-system/impact-assessments/impact-assessment.md), [overview of the impact assessments](reports/impact-assessments.md), [skill for impact assessments](skills/assess-impacts/SKILL.md); the [AI risk management](processes/ai-risk-management/ai-risk-management.md) uses the results |
 | 6.2 AI objectives and how to reach them                | implemented | [AI policy](policy/ai-policy.md) (section 4), [register of AI objectives](registers/objectives/), [overview of the AI objectives](reports/objectives.md), [skill for AI objectives](skills/add-objective/SKILL.md) |
 | 6.3 Planning changes to the AIMS                       | open        |                |
@@ -100,3 +104,11 @@ words; read the standard itself for the requirements. Keep the map up to date wi
 | A.10.2 Sharing responsibilities with third parties     | open        |                |
 | A.10.3 Suppliers                                       | partial     | [Register of AI systems](registers/ai-systems/) (section "Suppliers and customers" of every entry) |
 | A.10.4 Customers                                       | partial     | [Register of AI systems](registers/ai-systems/) (section "Suppliers and customers" of every entry) |
+
+## Additional controls
+
+The additional controls of the organization from section 4 of the statement of applicability, with the same ID
+and topic.
+
+| Requirement                                            | Status      | Implementation |
+|--------------------------------------------------------|-------------|----------------|

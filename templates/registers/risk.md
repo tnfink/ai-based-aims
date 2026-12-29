@@ -36,7 +36,8 @@ Front matter (the other keys: policy/control-of-documented-information.md):
   `python3 scripts/risks.py evaluate`, which also records the evaluation.
 - risk_class, approvers: derived by the scripts; never change them by hand.
 - handling: mitigate, avoid, transfer or accept.
-- controls: list of the numbers of the related Annex A controls, e.g. [A.6.2.4]; can be [].
+- controls: list of the IDs of the related controls in policy/statement-of-applicability.md, e.g.
+  [A.6.2.4, ORG.1]; can be [].
 - activities: list of the IDs of the issues with the mitigation activities, e.g. [ISSUE-0003]; can be [].
 - responsible: function that is the risk owner. No names of persons.
 - next_review: the next evaluation; calculated from the class.

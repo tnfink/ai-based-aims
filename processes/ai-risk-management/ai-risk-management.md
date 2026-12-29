@@ -99,7 +99,10 @@ Risks are found in these sources:
 
 - **Necessary measures:** the entry names all measures that are necessary for the chosen handling. They
   are compared with the controls in Annex A of ISO/IEC 42001, so that none is forgotten; the related
-  controls are named by their number. Measures that Annex A does not contain are described in the entry.
+  controls are named by their ID in the
+  [statement of applicability](../../policy/statement-of-applicability.md). A control that a risk names must
+  not be excluded there. If a measure needs a control that Annex A does not contain, the statement gets an
+  additional one; a measure for a single risk can also be described only in the entry.
 - **Activities** are [issues](../../issues/) with a responsible function and a due date. The risk names their
   IDs; one issue can serve several risks. The risks with their handling and their activities are together the
   plan for the treatment of the risks.
@@ -140,6 +143,7 @@ incident.
 |-----------|---------|------------|
 | Receives | issues, requirements, AI systems and AI objectives | the sources of section 3 |
 | Receives | damage for individuals, groups and society | [AI impact assessment](../ai-impact-assessment/ai-impact-assessment.md) |
+| Passes on | controls that are necessary for the measures | [statement of applicability](../../policy/statement-of-applicability.md) |
 | Passes on | activities to carry out | [issue tracker](../../issues/) |
 | Passes on | risks with their class, handling and next evaluation | report [AI risks](../../reports/risks.md), for the AI Officer and top management |
 | Passes on | risks that endanger an AI objective | the function responsible for the objective |

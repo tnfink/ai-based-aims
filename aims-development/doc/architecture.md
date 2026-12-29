@@ -144,6 +144,8 @@ added the states' checks and the initialization script, TASK-0032 the setup.
     assessment of the risks, with the text in `setup/risks-issue.md`.
   - *Impacts of the AI systems* (TASK-0044): in the same way, with the text in `setup/impacts-issue.md`. This
     issue is created first, because the risks use the results.
+  - *Statement of applicability* (TASK-0045): in the same way, with the text in `setup/statement-issue.md`, as the
+    last of these issues.
 - **AIMS without a Git server (TASK-0039, user decisions, 2026-12-25):** "no Git server" is a
   regular answer in the setup. The documents contain the texts for a Git server.
   `setup/no-git-server.md` lists every passage on the Git server and pull requests with its
@@ -281,6 +283,7 @@ scripts/                  scripts for consistent access to the AIMS (e.g. the re
                           issues.py for the issues, topic 3, file_names.py for their short names,
                           risks.py and risk_criteria.py for the risks, impacts.py and
                           impact_criteria.py for the impact assessments, evaluations.py for both,
+                          controls.py for the statement of applicability,
                           and the front matter reader frontmatter.py, topic 5)
 reports/                  generated reports, e.g. reviews.md (topic 12); never edited by hand
 .githooks/                Git hooks of the AIMS: the pre-commit hook updates the reports
@@ -674,18 +677,15 @@ the AIMS); a separate reader in the AIMS (two implementations to keep in sync).
 
 **Decision:** the AIMS contains one requirements map, `iso42001-map.md` at its top
 level (user decision, replacing the per-requirement conformity files decided before). It
-mainly consists of two tables, one for the requirements of ISO/IEC 42001 chapters 4 to 10 and
-one for the Annex A controls, with one row per requirement or control and exactly three
+mainly consists of three tables, one for the requirements of ISO/IEC 42001 chapters 4 to 10,
+one for the Annex A controls and one for additional controls of the organization, with one row per requirement or control and exactly three
 columns:
 
 - **Requirement:** the chapter or control number with a short topic in our own words (no text
   of the standard).
 - **Status:** `open`, `partial`, `implemented` or `verified`.
 - **Implementation:** relative links to the parts of the AIMS that implement the requirement
-  (documents, processes, registers, skills, scripts); these links are the evidence. There is
-  no applicability column: an Annex A control that does not apply to the organization is
-  marked in this cell as `Not applicable:` with the reason, which yields the Statement of
-  Applicability.
+  (documents, processes, registers, skills, scripts); these links are the evidence.
 
 The map only maps requirements to their implementation; conformance questions are not kept. It
 is updated with every change of the AIMS: the skill `add-task` adds this as an acceptance
@@ -694,6 +694,26 @@ criterion to every task that changes the AIMS content, and
 the conformity level per chapter and in total from the status column and checks the consistency:
 every requirement marked `implemented` or `verified` has an implementation, and every link
 exists. The history of the conformity level is provided by Git.
+
+**Statement of applicability (TASK-0045, user decisions, 2026-12-29):**
+
+- *Form:* `policy/statement-of-applicability.md` contains only the decision and the reason for every control, the
+  map only the status and the implementation. The report `reports/statement-of-applicability.md` shows both with
+  the risks that name the control. This replaces the note in the map for controls that do not apply.
+  Discussed: two more columns in the map; dropped, because the map changes with almost every change of the
+  AIMS, and each change would mix with decisions that need approval.
+- *Decision:* `included` or `excluded`, always with a reason; `undecided` only in a draft. In the template, all
+  38 controls are undecided, because it makes no decisions for an organization.
+- *Additional controls* have the IDs `ORG.<number>` and are in both files; risks can name them.
+- *Approval:* top management, because it decides which controls the organization does without. The plan for the
+  risk treatment and the remaining risks are approved risk by risk (TASK-0041).
+- *Time:* after the impact assessments and the risks, because the reasons depend on them. The first approval
+  leaves the statement out.
+- *Checks:* `scripts/controls.py check` compares the statement with the map: missing, repeated and unknown
+  controls, different topics, and missing reasons. It contains the numbers of the 38 controls. `scripts/registers.py
+  check` reports risks that name an unknown or an excluded control, except for withdrawn risks, and
+  `scripts/review.py done` refuses an incomplete statement.
+- *Skill:* `select-controls` goes through the nine groups of Annex A.
 
 **Alternatives discussed:**
 
@@ -932,6 +952,8 @@ then by their due date. `reports/risks.md` (TASK-0041) lists all risks, the high
 reads the issues, to show the open activities of every risk. `reports/impact-assessments.md` (TASK-0044) lists the AI systems
 that are not retired with their valid assessment: first those that are not acceptable, then those without
 one. It shows the date of the next assessment, not whether it is overdue.
+`reports/statement-of-applicability.md` (TASK-0045) combines the statement, the map and the risks (topic 6). It
+adapts their relative links, also those to templates, which are otherwise not part of a report.
 
 - **Report runner:** one entry script, `scripts/reports.py`, creates all reports. It keeps a
   list of reports (output file, title, description, input files, build function) and a list of

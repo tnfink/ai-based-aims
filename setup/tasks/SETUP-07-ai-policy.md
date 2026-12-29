@@ -68,12 +68,14 @@ a list with the ideas of the answer, or by `None yet.` Do not create an objectiv
 python3 scripts/issues.py new "Define the AI objectives" --responsible "AI Officer" --body <file>
 ```
 
-**Impacts and risks:** always create the issues for the impact assessments and for the assessment of the
-risks, too, in this order. Do not ask for impacts or risks and do not record any now:
+**Impacts, risks and controls:** always create the issues for the impact assessments, for the assessment of the
+risks and for the statement of applicability, too, in this order. Do not ask for impacts, risks or controls and
+do not record any now:
 
 ```bash
 python3 scripts/issues.py new "Assess the impacts of the AI systems" --responsible "AI Officer" --body setup/impacts-issue.md
 python3 scripts/issues.py new "Assess the AI risks" --responsible "AI Officer" --body setup/risks-issue.md
+python3 scripts/issues.py new "Create the statement of applicability" --responsible "AI Officer" --body setup/statement-issue.md
 ```
 
 Delete the temporary files afterwards. Change the principles by hand in section 2 if the user
@@ -82,14 +84,14 @@ wants it.
 ## Documents tailored
 
 - `policy/ai-policy.md`: the sections 1, 5 and 7, and section 2 if the user changes the principles
-- `issues/`: the issues on the AI objectives, on the impacts of the AI systems and on the AI
-  risks
+- `issues/`: the issues on the AI objectives, on the impacts of the AI systems, on the AI
+  risks and on the statement of applicability
 
 ## Completion check
 
 - The document contains no `TO-BE-SET(...)` any more.
 - `python3 scripts/issues.py check` passes. Show the user the issues on the AI objectives,
-  on the impacts of the AI systems and on the AI risks.
+  on the impacts of the AI systems, on the AI risks and on the statement of applicability.
 - Show the user the whole document and ask whether the other rules in it, e.g. on exceptions and on
   contradictions with other policies, fit the organization. Make requested changes before the
   confirmation.
