@@ -1,9 +1,9 @@
 ---
-name: review-documentation
+name: review-development-docs
 description: Review all documentation in aims-development/doc/ for consistency and correctness. Use when the user asks to review, check, verify or clean up the documentation or the docs (e.g. as part of the regular maintenance). Compares the documents with each other and with the actual state of the project, fixes clear errors and asks the user about everything else.
 ---
 
-# review-documentation
+# review-development-docs
 
 Reviews all documents in `aims-development/doc/` and checks that they are **consistent** (they
 do not contradict each other or the rest of the project) and **correct** (what they state

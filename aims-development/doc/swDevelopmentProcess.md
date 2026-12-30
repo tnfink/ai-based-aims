@@ -75,7 +75,7 @@ a successful build, a passing test suite and met static quality metrics.
 | `add-task`       | Creates a new AI task from the information and wishes of a human. The skill itself can be adapted to the project, e.g. by the AICA in a discussion with the developer, so that it adds project-specific guidelines to every new task automatically. | available (`skills/add-task/`) |
 | `improve-task`   | Improves an existing AI task based on the current state of the project and the AICA's knowledge, so that it is functionally complete, technically feasible and unambiguous. It checks whether the task is still valid, updates it if not, and looks for other errors and possible improvements. | available (`skills/improve-task/`) |
 | `implement-task` | Implements an AI task. Before starting, it checks the task against the Definition of Ready (`aims-development/doc/aiTaskDefinitionOfReady.md`). After a successful implementation, it checks the acceptance criteria and the Definition of Done (`aims-development/doc/aiTaskDefinitionOfDone.md`) and marks the task as `done`, documenting the completion of the work step. | available (`skills/implement-task/`) |
-| `review-documentation` | Reviews all documents in `aims-development/doc/` for consistency with each other and with the rest of the project, and for correctness against the actual state of the project. It fixes clear errors and asks the user about everything else. Used in the regular maintenance. | available (`skills/review-documentation/`) |
+| `review-development-docs` | Reviews all documents in `aims-development/doc/` for consistency with each other and with the rest of the project, and for correctness against the actual state of the project. It fixes clear errors and asks the user about everything else. Used in the regular maintenance. | available (`skills/review-development-docs/`) |
 | `review-ai-specs` | Reviews the AI docs (`AGENTS.md`, `CLAUDE.md`, the skills and the other documents that control the AI) for improvements in speed, efficiency and correctness. It fixes clear errors and proposes all changes of the AI's behavior to the user. Used in the regular maintenance. | available (`skills/review-ai-specs/`) |
 | `perform-qa-measurements` | Executes all QA measurements of the project, as decided in `aims-development/doc/qameasures.md`, and reports the results. Used in the regular maintenance. | available (`skills/perform-qa-measurements/`) |
 
@@ -160,7 +160,7 @@ flowchart TD
     subgraph MAINT["Regular maintenance"]
         timer(["Periodically"])
         fork{"+"}
-        reviewDocs["Review the technical<br/>project documentation<br/>(review-documentation)"]
+        reviewDocs["Review the technical<br/>project documentation<br/>(review-development-docs)"]
         optimizeAiDocs["Optimize the AI docs<br/>(review-ai-specs)"]
         codeQa["Perform QA measures<br/>on the code<br/>(perform-qa-measurements)"]
         join{"+"}
@@ -209,7 +209,7 @@ Independently of individual requirements, the developer regularly performs three
 parallel:
 
 - Review the technical project documentation in `aims-development/doc/` for consistency and
-  correctness, with the skill `review-documentation`.
+  correctness, with the skill `review-development-docs`.
 - Optimize the AI docs (the skills in `skills/`, `AGENTS.md` and the other documents that
   control the AI) for speed, efficiency and correctness, with the skill `review-ai-specs`.
 - Perform the quality assurance measures on the code, with the skill

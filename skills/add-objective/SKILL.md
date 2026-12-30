@@ -1,6 +1,6 @@
 ---
 name: add-objective
-description: Define an AI objective of the organization and have it approved. Use when the user asks to add, define, propose or plan AI objectives, goals or targets for the AIMS or for the responsible development or use of AI. To evaluate, extend, finish or drop an objective, use review-documents instead.
+description: Define an AI objective of the organization and have it approved. Use when the user asks to add, define, propose or plan AI objectives, goals or targets for the AIMS or for the responsible development or use of AI. To evaluate, extend, finish or drop an objective, use review-aims-documents instead.
 ---
 
 # add-objective
@@ -68,7 +68,7 @@ Check the objective before you create it, and tell the user what does not fit:
 ## 4. Have it approved
 
 Show the user the entry. After their confirmation, continue in the same branch with the skill
-`review-documents`, step 4 (review, commit, approval by top management, merge) and its file
+`review-aims-documents`, step 4 (review, commit, approval by top management, merge) and its file
 `objectives.md`. The objective is in force only after the merge.
 
 Afterwards, remind the user that the AI Officer informs the people concerned in the way described in

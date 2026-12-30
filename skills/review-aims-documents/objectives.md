@@ -1,6 +1,6 @@
 # AI objectives (`registers/objectives/`)
 
-Part of the skill `review-documents`; "step 4" means section 4 of its [`SKILL.md`](SKILL.md).
+Part of the skill `review-aims-documents`; "step 4" means section 4 of its [`SKILL.md`](SKILL.md).
 
 The owner of every objective is the AI Officer; the key `responsible` names the function that works on
 it. The script `review.py` sets the next review at the latest to the due date (`due`).

@@ -136,7 +136,7 @@ added the states' checks and the initialization script, TASK-0032 the setup.
   - *Review:* the policy only lists the triggers for a review outside the interval and links to the
     policy "Control of documented information" for the rest. That policy also contains
     the diagram of the review and the approval (TASK-0061).
-  - *No new AIMS skill:* `review-documents` covers the review and the approval.
+  - *No new AIMS skill:* `review-aims-documents` covers the review and the approval.
   - *AI objectives* (TASK-0043): the setup task asks only for ideas and always creates an issue with
     them, whose text is in `setup/objectives-issue.md`. Good objectives need time and the approved AI
     policy, but they must not be forgotten. The final setup task names the open issues.
@@ -430,7 +430,7 @@ registers/ai-systems/
   audit must be able to see who approved a document; a Git server records the same. Discussed:
   naming only the role (weaker evidence).
 - **Reviews and first approval** (TASK-0034, user decisions, 2026-12-26): the skill
-  `review-documents` guides through the first approval after the setup, the regular reviews and the
+  `review-aims-documents` guides through the first approval after the setup, the regular reviews and the
   reviews of register entries. Discussed: a development task created at the end of the setup; it
   would be used only once.
   - *Script:* `scripts/review.py` lists the documents due and records reviews (`status`, `reviewed`,
@@ -468,7 +468,7 @@ registers/ai-systems/
   - *The ID stays the identifier.* The file keeps its name when the title changes, so links stay valid.
     The check only reports a missing short name.
   - *Duplicate IDs* (user decision, 2026-12-28): two branches can create the same ID, and Git merges both
-    files without a conflict, because their names differ. The skill `review-documents` therefore runs the
+    files without a conflict, because their names differ. The skill `review-aims-documents` therefore runs the
     check after every merge; the entry merged last gets the next free ID. Discussed: the check in the
     pre-commit hook; it does not help, because merges on the Git server do not run the hook.
 - **Register of AI systems** (TASK-0025, user decisions, 2026-12-25): `registers/ai-systems/`,
@@ -501,7 +501,7 @@ registers/ai-systems/
     of the key `end` and the date calculated from the review interval. An exception that is longer than
     the review interval is thus also reviewed in this interval. After its end, an exception no longer
     applies, and it is set to `withdrawn` without a new approval.
-  - *Skill:* `add-exception` creates the entry; `review-documents` leads through the approval, the
+  - *Skill:* `add-exception` creates the entry; `review-aims-documents` leads through the approval, the
     extension and the end.
   - *Script:* `scripts/registers.py` knows dates, optional keys, references to the entries of another
     register, a limited number of values and entries with a period, for the later registers, too.
@@ -521,7 +521,7 @@ registers/ai-systems/
   - *Responsibility:* the AI Officer is the owner of all entries and informs the people concerned as for
     the AI policy; the key `responsible` names the function that works on the objective.
   - *Skill:* `add-objective` helps to word a measurable objective and contains examples in a file of its
-    own, which is read only when needed; `review-documents` guides through the evaluation.
+    own, which is read only when needed; `review-aims-documents` guides through the evaluation.
 - **Risk management** (TASK-0041, user decisions, 2026-12-25 and 2026-12-28): the process
   `processes/ai-risk-management/ai-risk-management.md` contains the criteria and the steps in one
   document, approved by top management; `registers/risks/`, prefix `RISK-`, contains the risks of the AI
@@ -547,7 +547,7 @@ registers/ai-systems/
   - *Mitigation activities* are issues with an optional due date (key `due`), because people carry them out
     and there should be only one place for such work. Discussed: a register of its own, or a part of the
     risk; an activity can serve several risks.
-  - *Skill:* one skill, `manage-risks`, creates and evaluates risks, because `review-documents` is already
+  - *Skill:* one skill, `manage-risks`, creates and evaluates risks, because `review-aims-documents` is already
     long. The typical sources of risks are in a file of their own, which is read only when needed.
 - **Impact assessment** (TASK-0044, user decisions, 2026-12-29): the process
   `processes/ai-impact-assessment/ai-impact-assessment.md`; the assessments, prefix `IMP-`, are in
@@ -637,7 +637,13 @@ lists the skills for operating the AIMS and the skills for changing it in two se
 **Rules in one place (user decisions, 2026-12-29):** rules that apply to all work, e.g. on commits, parallel
 sessions and confidential information, are only in `AGENTS.md`; the skills do not repeat them. Parts of a
 skill that are needed only in some cases are in files of their own in its directory, which `SKILL.md` names
-(e.g. `skills/review-documents/exceptions.md`), so that they are read only then.
+(e.g. `skills/review-aims-documents/exceptions.md`), so that they are read only then.
+
+**Names of the two review skills (TASK-0070, user decision, 2026-12-29):** `review-development-docs` (before:
+`review-documentation`) reviews the technical documentation, `review-aims-documents` (before:
+`review-documents`) the documents of the AIMS. The old names were easy to confuse; completed tasks still
+contain them. Discussed: `review-ai-development-documentation`, which can be misread as the development of AI
+systems; `review-ai-ms-documents`, which does not use the term "AIMS".
 
 ## 5. Scripts for consistent access to the AIMS
 

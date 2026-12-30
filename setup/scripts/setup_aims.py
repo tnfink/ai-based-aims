@@ -326,7 +326,8 @@ def command_finish(args: argparse.Namespace) -> None:
     print("Run aims-development/scripts/check.sh and commit the result.")
     print(
         "The AIMS documents are still drafts. To put them into effect, ask your AI coding "
-        'assistant to "start the first approval of the AIMS documents" (skill review-documents).'
+        'assistant to "start the first approval of the AIMS documents" '
+        "(skill review-aims-documents)."
     )
 
 

@@ -113,7 +113,7 @@ A third script records the reviews of documents and calculates the date of the n
 
 ```bash
 python3 scripts/review.py due                  # list the documents due for review
-python3 scripts/review.py done <file>          # record a review (skill review-documents)
+python3 scripts/review.py done <file>          # record a review (skill review-aims-documents)
 ```
 
 The issues of the AIMS in `issues/` are managed by a fourth script; the unit tests check them, too:

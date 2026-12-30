@@ -1,6 +1,6 @@
 ---
 name: add-exception
-description: Record an exception from the AI policy or another rule of the AIMS and have it approved. Use when the user asks for an exception, a deviation, an exemption or a waiver from a rule, or wants to do something that a rule of the AIMS does not allow. To extend or end an exception, use review-documents instead.
+description: Record an exception from the AI policy or another rule of the AIMS and have it approved. Use when the user asks for an exception, a deviation, an exemption or a waiver from a rule, or wants to do something that a rule of the AIMS does not allow. To extend or end an exception, use review-aims-documents instead.
 ---
 
 # add-exception
@@ -17,7 +17,7 @@ that they may already deviate from the rule.
 - `templates/registers/exception.md`: the keys and sections of an entry with their explanations.
 - The rule the user wants to deviate from.
 - `reports/exceptions.md`: the existing exceptions. If there is already one for the same case, use the
-  skill `review-documents` to extend it instead.
+  skill `review-aims-documents` to extend it instead.
 
 Exceptions from legal requirements are not possible. If the rule implements one, e.g. on data
 protection, tell the user and do not create the entry. If you are not sure, ask who can clarify it.
@@ -63,5 +63,5 @@ Never invent an answer.
 ## 4. Have it approved
 
 Show the user the entry. After their confirmation, continue in the same branch with the skill
-`review-documents`, step 4 (review, commit, approval, merge) and its file `exceptions.md`. Tell the
+`review-aims-documents`, step 4 (review, commit, approval, merge) and its file `exceptions.md`. Tell the
 user that the exception applies only after the merge and from its start date on.

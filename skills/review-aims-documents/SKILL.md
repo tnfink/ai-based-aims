@@ -1,9 +1,9 @@
 ---
-name: review-documents
-description: Review and approve the documents of the AIMS. Use when the user asks to review or approve AIMS documents, to start the first approval after the setup, to put drafts into effect, which documents are due for review, to extend or end an exception, or to evaluate, change, finish or drop an AI objective. For the technical documentation in aims-development/doc/, use review-documentation instead.
+name: review-aims-documents
+description: Review and approve the documents of the AIMS. Use when the user asks to review or approve AIMS documents, to start the first approval after the setup, to put drafts into effect, which documents are due for review, to extend or end an exception, or to evaluate, change, finish or drop an AI objective. For the technical documentation in aims-development/doc/, use review-development-docs instead.
 ---
 
-# review-documents
+# review-aims-documents
 
 Guides the organization through the reviews of its AIMS documents: the first approval after the
 setup, the regular reviews, and the reviews of register entries, including the approval, the

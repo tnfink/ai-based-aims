@@ -1,6 +1,6 @@
 # Exceptions (`registers/exceptions/`)
 
-Part of the skill `review-documents`; "step 4" means section 4 of its [`SKILL.md`](SKILL.md).
+Part of the skill `review-aims-documents`; "step 4" means section 4 of its [`SKILL.md`](SKILL.md).
 
 An exception applies from `start` to `end`, both days included. Its owner is the AI Officer. The
 script `review.py` sets its next review at the latest to its end date.

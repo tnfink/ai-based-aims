@@ -72,7 +72,7 @@ set up in place (decided in TASK-0029, see
    tailors the AIMS in place and makes one commit per task after you have confirmed the
    result. The final setup task removes `setup/` and sets the AIMS to "operational".
 4. The documents are still drafts. Ask the AI to "start the first approval of the AIMS documents";
-   the skill `review-documents` guides you through it.
+   the skill `review-aims-documents` guides you through it.
 
 [`setup/README.md`](setup/README.md) describes the steps and the states of an AIMS. So far, the
 setup asks for the name of the organization, the source of the ISO/IEC 42001 text, the
@@ -158,9 +158,9 @@ Skills:
 - `assess-impacts`: assesses the impacts of an AI system of an AIMS
 - `select-controls`: decides which controls of Annex A apply in an AIMS
 - `manage-risks`: finds, records and evaluates the risks of an AIMS
-- `review-documents`: guides through the first approval and the regular reviews of the documents
+- `review-aims-documents`: guides through the first approval and the regular reviews of the documents
 - `add-task`, `improve-task`, `implement-task`: create, review and implement tasks
-- `review-documentation`: checks all documents in `aims-development/doc/` for consistency and
+- `review-development-docs`: checks all documents in `aims-development/doc/` for consistency and
   correctness
 - `review-ai-specs`: checks `AGENTS.md`, the skills and the other AI docs for speed, efficiency
   and correctness

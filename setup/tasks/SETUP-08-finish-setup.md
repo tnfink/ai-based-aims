@@ -28,7 +28,7 @@ setup tasks remain in the Git history. An operational AIMS cannot go back to the
    with the message `Finish the setup of the AIMS`.
 5. Tell the user that the documents are still drafts: they take effect with the first approval. To
    start it, the user asks the AI to "start the first approval of the AIMS documents" (skill
-   `review-documents`). Offer to start it now.
+   `review-aims-documents`). Offer to start it now.
 6. Run `aims-development/scripts/tasks.sh list open`. If it lists AI tasks, name them and tell the
    user that the AI carries them out when asked, e.g. "implement TASK-0001".
 7. Run `python3 scripts/issues.py list open`. Name the open issues, in particular the one on the AI

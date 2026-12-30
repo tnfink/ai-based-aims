@@ -69,7 +69,7 @@ sections 2 and 3. If an existing risk is concerned, check whether its number for
 2. If the result is `not acceptable` and the AI system is in use, create an issue to stop the use, with the AI
    system owner as responsible (`python3 scripts/issues.py --help`). Tell the user that the use must stop.
 3. Show the user the assessment. After their confirmation, continue in the same branch with the skill
-   `review-documents`, step 4, from the commit on; the review is already recorded. The AI Officer or top
+   `review-aims-documents`, step 4, from the commit on; the review is already recorded. The AI Officer or top
    management approves the assessment, the risk owners approve the new or changed risks.
 
 After the merge, remind the user to inform those who have to observe the result.

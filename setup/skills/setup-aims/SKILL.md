@@ -39,4 +39,4 @@ For the final setup task, follow its steps instead of 4 and 5: `finish` complete
 Tell the user that the AIMS is operational: it is set up and in use, which does not mean that
 it conforms to ISO/IEC 42001. `iso42001-map.md` shows which requirements are still open.
 Its documents are still drafts; offer to start the first approval with the skill
-`skills/review-documents/SKILL.md`.
+`skills/review-aims-documents/SKILL.md`.

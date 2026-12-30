@@ -43,7 +43,7 @@ organization in a new directory outside this repository:
 
 - It works on a copy of a commit of the template, runs the initialization script and the scripts of
   all setup tasks up to the state `operational`, with one commit per setup task, and then does the
-  first approval as the skill `review-documents` describes. It uses the existing scripts and does not
+  first approval as the skill `review-aims-documents` describes. It uses the existing scripts and does not
   repeat their logic. The changes that the AI makes by hand in the setup are part of the fixed
   answers.
 - It never initializes or changes the repository of the template: `setup/scripts/init_aims.py`
@@ -125,7 +125,7 @@ real organizations (TASK-0033); testing the conversation with the AI during the 
 - [ ] The example AIMS is in a public GitHub repository, with the notice described above and
       `LICENSE`, and its GitHub Actions run is successful. The `README.md` of the template links to it.
 - [ ] In a fresh clone of the example, the AI adds an AI system with the skill `add-ai-system` and
-      reviews the draft entry with the skill `review-documents`; the user confirms that both work.
+      reviews the draft entry with the skill `review-aims-documents`; the user confirms that both work.
 - [ ] The skill `update-example-aims` exists and is registered in `AGENTS.md`. It has been carried out
       once after a change of the template: the example has one new commit that names the new template
       commit, and its earlier history is unchanged.

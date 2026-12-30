@@ -4,7 +4,7 @@
 |-------------------|---------------------------------------------------------------|
 | **ID**            | TASK-0070 |
 | **Short description** | Rename the two skills for reviewing documents |
-| **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
+| **Status**        | done <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
 | **Dependencies**  | none |
 
@@ -45,15 +45,15 @@ Out of scope: changes of what the skills do, and the names of other skills (e.g.
 
 ## Acceptance criteria
 
-- [ ] `skills/review-development-docs/SKILL.md` and `skills/review-aims-documents/SKILL.md` exist, their key
+- [x] `skills/review-development-docs/SKILL.md` and `skills/review-aims-documents/SKILL.md` exist, their key
       `name` and their title contain the new name, and the directories with the old names no longer exist.
-- [ ] `git grep -nwE 'review-documentation|review-documents'` finds the old names only in tasks that are
+- [x] `git grep -nwE 'review-documentation|review-documents'` finds the old names only in tasks that are
       `done` or `aborted`, in this task and in the record in `aims-development/doc/architecture.md`, topic 4.
-- [ ] Apart from the names and line breaks, the files of both skills are unchanged (checked with
+- [x] Apart from the names and line breaks, the files of both skills are unchanged (checked with
       `git diff -M HEAD` after `git add`).
-- [ ] The skill list of a Claude Code session contains both skills under their new names and no longer under
+- [x] The skill list of a Claude Code session contains both skills under their new names and no longer under
       the old ones.
-- [ ] The row 7.5 of `iso42001-map.md` links to the skill under its new name; the status is unchanged.
+- [x] The row 7.5 of `iso42001-map.md` links to the skill under its new name; the status is unchanged.
 
 ## History
 
@@ -62,3 +62,5 @@ Out of scope: changes of what the skills do, and the names of other skills (e.g.
 | Timestamp                | Status | Comment       |
 |--------------------------|--------|---------------|
 | 2026-12-29T19:27+0100 | open   | Task created  |
+| 2026-12-30T08:36+0100 | in-work | Implementation started |
+| 2026-12-30T08:38+0100 | done | All acceptance criteria and the Definition of Done are fulfilled |

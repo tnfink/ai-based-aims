@@ -168,7 +168,7 @@ repository; reference it by chapter or control number and write derived texts in
 | `assess-impacts` | assess the impacts of an AI system on individuals, groups and society; always use this skill for it |
 | `manage-risks` | find, record, classify, handle and evaluate risks; always use this skill for them |
 | `select-controls` | decide which Annex A controls the organization needs; always use this skill for the statement of applicability |
-| `review-documents` | review documents and have them approved: the first approval after the setup, regular reviews, entries of registers, the extension and the end of exceptions, the evaluation and the end of AI objectives |
+| `review-aims-documents` | review documents and have them approved: the first approval after the setup, regular reviews, entries of registers, the extension and the end of exceptions, the evaluation and the end of AI objectives |
 
 ## Changing the AIMS
 
@@ -215,7 +215,7 @@ check whether a skill applies and follow it. Assistants without native skill sup
 | `add-task`             | create a new task in `aims-development/aitasks/`                                           |
 | `improve-task`         | review and improve a task before it is implemented                        |
 | `implement-task`       | implement a task (contains the rules for Definition of Ready, dependencies and Definition of Done) |
-| `review-documentation` | check all documents in `aims-development/doc/` for consistency and correctness             |
+| `review-development-docs` | check all documents in `aims-development/doc/` for consistency and correctness             |
 | `review-ai-specs`      | check this file, the skills and the other AI docs for speed, efficiency and correctness |
 | `perform-qa-measurements` | execute all QA measurements (tests, static and consistency checks) and report the results |
 

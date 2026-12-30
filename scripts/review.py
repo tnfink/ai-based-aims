@@ -19,7 +19,7 @@ scripts/impacts.py instead, which record the result. The statement of applicabil
 long as a control is undecided.
 
 The script does not approve anything: a document with `approval: yes` still needs the approval of
-a person (section 5 of the policy; skill review-documents).
+a person (section 5 of the policy; skill review-aims-documents).
 """
 
 from __future__ import annotations

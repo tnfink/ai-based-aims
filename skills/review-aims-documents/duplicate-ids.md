@@ -1,6 +1,6 @@
 # An ID is used twice
 
-Part of the skill `review-documents`. Correct a duplicate ID after the user has confirmed it:
+Part of the skill `review-aims-documents`. Correct a duplicate ID after the user has confirmed it:
 
 1. Find out which of the entries was merged last, e.g. with
    `git log --first-parent -m --oneline -- <file>`. This entry gets a new ID, the other one keeps its ID.

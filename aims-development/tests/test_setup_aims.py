@@ -178,7 +178,7 @@ class SetupAimsTest(TemplateCopyTest):
             self.assertIn(title, report)
 
     def approve_all_documents(self):
-        """Follow the skill review-documents: entries on the main branch, the rest in a branch."""
+        """Follow the skill review-aims-documents: entries on main, the rest in a branch."""
         aims_documents = [
             path
             for d in ("policy", "processes", REGISTER)
@@ -238,7 +238,7 @@ class SetupAimsTest(TemplateCopyTest):
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def approve_and_end_an_exception(self):
-        """Follow the skills add-exception and review-documents with an exception of one day."""
+        """Follow the skills add-exception and review-aims-documents with a one-day exception."""
         name = "registers/exceptions/EXC-0001-pruefung-eines-werkzeugs.md"
         today = date.today().isoformat()
         self.git("switch", "-q", "-c", "exception")
@@ -271,7 +271,7 @@ class SetupAimsTest(TemplateCopyTest):
         self.assertRegex(report, r"EXC-0001.*Prüfung eines Werkzeugs.*\| withdrawn \|")
 
     def approve_and_evaluate_an_objective(self):
-        """Follow the skills add-objective and review-documents until the objective is achieved."""
+        """Follow the skills add-objective and review-aims-documents until it is achieved."""
         name = "registers/objectives/OBJ-0001-fewer-wrong-answers.md"
         today = date.today().isoformat()
         self.git("switch", "-q", "-c", "objective")

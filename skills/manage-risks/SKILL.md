@@ -79,7 +79,7 @@ Propose for all chosen risks in one table, and let the user correct it:
 ## 4. Have them approved
 
 Show the user the entries. After their confirmation, continue in the same branch with the skill
-`review-documents`, step 4, from the commit on; the review is already recorded. In its table of the
+`review-aims-documents`, step 4, from the commit on; the review is already recorded. In its table of the
 approvals, name for every risk the function in the key `responsible`. If `approvers` also contains
 top management, **both** must approve. If a risk is refused, correct it in the branch or take it out.
 

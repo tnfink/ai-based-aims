@@ -60,7 +60,7 @@ Finally, ask whether the measures of the risks need controls that Annex A does n
 
    `review.py` refuses the statement as long as a control is undecided.
 2. Show the user the report `reports/statement-of-applicability.md`. After their confirmation, continue in the
-   same branch with the skill `review-documents`, step 4, from the commit on. Top management approves the
+   same branch with the skill `review-aims-documents`, step 4, from the commit on. Top management approves the
    statement.
 
 After the merge, name the included controls that are not implemented yet, and remind the user that the AI Officer
