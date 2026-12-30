@@ -4,7 +4,7 @@
 |-------------------|---------------------------------------------------------------|
 | **ID**            | TASK-0069 |
 | **Short description** | Run the checks of check.sh in parallel |
-| **Status**        | waiting <!-- One of: open, in-work, waiting, done, aborted -->   |
+| **Status**        | done <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
 | **Dependencies**  | none |
 
@@ -76,8 +76,9 @@ Out of scope: changing or removing tests, and the steps of the CI on Windows.
 - [x] The option `--serial` for a run without parallel processes exists, is described in the help and is tested.
 - [x] A test shows that a run interrupted with Ctrl-C leaves no processes and no temporary files behind after 5
       seconds.
-- [ ] The CI run on Linux and macOS passes, and its step with `check.sh` is not slower than before (134 and 97
+- [x] The CI run on Linux and macOS passes, and its step with `check.sh` is not slower than before (134 and 97
       seconds). This needs a push by the user's decision.
+      Result (commit `c732b06`): passed, 112 seconds on macOS and 53 on Linux.
 - [x] `aims-development/doc/buildAndTest.md` describes the new behavior.
 
 ## History
@@ -89,3 +90,4 @@ Out of scope: changing or removing tests, and the steps of the CI on Windows.
 | 2026-12-29T19:21+0100 | open   | Task created  |
 | 2026-12-30T08:23+0100 | in-work | Implementation started |
 | 2026-12-30T08:32+0100 | waiting | Waiting for the CI run on Linux and macOS, which needs a push by the user |
+| 2026-12-30T08:38+0100 | done | All acceptance criteria and the Definition of Done are fulfilled |
