@@ -173,6 +173,7 @@ Scripts:
 - `aims-development/scripts/check-consistency.sh`: consistency checks of scripts, tasks, skills
   and links
 - `aims-development/scripts/check.sh`: runs all tests and checks with a single command
+- `aims-development/scripts/run_tests.py`: runs the unit tests in several processes, called by `check.sh`
 - `scripts/reports.py`, `scripts/registers.py`, `scripts/review.py`, `scripts/issues.py`,
   `scripts/risks.py`, `scripts/risk_criteria.py`, `scripts/impacts.py`,
   `scripts/impact_criteria.py`, `scripts/evaluations.py`, `scripts/controls.py`, `scripts/frontmatter.py`,

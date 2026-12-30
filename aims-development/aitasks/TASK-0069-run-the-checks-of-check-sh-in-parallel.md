@@ -4,7 +4,7 @@
 |-------------------|---------------------------------------------------------------|
 | **ID**            | TASK-0069 |
 | **Short description** | Run the checks of check.sh in parallel |
-| **Status**        | open <!-- One of: open, in-work, waiting, done, aborted -->   |
+| **Status**        | waiting <!-- One of: open, in-work, waiting, done, aborted -->   |
 | **External link** | none |
 | **Dependencies**  | none |
 
@@ -66,18 +66,19 @@ Out of scope: changing or removing tests, and the steps of the CI on Windows.
 
 ## Acceptance criteria
 
-- [ ] On a computer with at least 8 cores, `aims-development/scripts/check.sh` takes less than half the time of
+- [x] On a computer with at least 8 cores, `aims-development/scripts/check.sh` takes less than half the time of
       a run one after another on the same computer; both times are noted in this task.
-- [ ] The number of unit tests that ran equals the number of an unsplit run, and a test shows that `check.sh`
-      fails if a test is missing.
-- [ ] Tests in `aims-development/scripts/test.sh` show that a failed step, also a failed part of the unit tests,
+      Result (2026-12-30, macOS, 12 cores): 53 seconds in parallel, 192 seconds with `--serial`.
+- [x] The number of unit tests that ran equals the number of an unsplit run, and a test shows that `check.sh`
+      fails if a test is missing. Result: 218 tests in both runs.
+- [x] Tests in `aims-development/scripts/test.sh` show that a failed step, also a failed part of the unit tests,
       is reported with its output and exit code 1, and that the order of the lines stays the same.
-- [ ] The option `--serial` for a run without parallel processes exists, is described in the help and is tested.
-- [ ] A test shows that a run interrupted with Ctrl-C leaves no processes and no temporary files behind after 5
+- [x] The option `--serial` for a run without parallel processes exists, is described in the help and is tested.
+- [x] A test shows that a run interrupted with Ctrl-C leaves no processes and no temporary files behind after 5
       seconds.
 - [ ] The CI run on Linux and macOS passes, and its step with `check.sh` is not slower than before (134 and 97
       seconds). This needs a push by the user's decision.
-- [ ] `aims-development/doc/buildAndTest.md` describes the new behavior.
+- [x] `aims-development/doc/buildAndTest.md` describes the new behavior.
 
 ## History
 
@@ -86,3 +87,5 @@ Out of scope: changing or removing tests, and the steps of the CI on Windows.
 | Timestamp                | Status | Comment       |
 |--------------------------|--------|---------------|
 | 2026-12-29T19:21+0100 | open   | Task created  |
+| 2026-12-30T08:23+0100 | in-work | Implementation started |
+| 2026-12-30T08:32+0100 | waiting | Waiting for the CI run on Linux and macOS, which needs a push by the user |

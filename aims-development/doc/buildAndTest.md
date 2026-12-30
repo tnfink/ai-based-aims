@@ -16,17 +16,28 @@ aims-development/scripts/check.sh
 Runs all of the following steps, prints one line per step (`OK` or `FAIL`) and the output of
 every failed step, and exits with 1 if a step failed. Run it before every commit.
 
+- **Parallel run:** the unit tests run in several processes (`aims-development/scripts/run_tests.py`), at the
+  same time as the other steps. The number of processes is the number of processor cores, but at most 6.
+  The step "Unit tests" also fails if not all tests ran.
+- **One after another:** `aims-development/scripts/check.sh --serial` takes several times as long. Use it to
+  find out whether an error only occurs in the parallel run.
+- **Interruption:** Ctrl-C ends all processes and removes the temporary files; this takes up to 3 seconds.
+
 | Step                  | Command                         | What it checks                                  |
 |-----------------------|---------------------------------|-------------------------------------------------|
 | Tests of the scripts  | `aims-development/scripts/test.sh` | The Bash scripts in `aims-development/scripts/` |
 | Consistency checks    | `aims-development/scripts/check-consistency.sh` | Scripts, task files, skills and Markdown links  |
-| Unit tests            | `python3 -m unittest discover -s aims-development/tests -t aims-development` | The AIMS scripts, e.g. the report runner, and the AIMS documents in the main directory (tests in `aims-development/tests/`), and that the Python code imports only the standard library (QA-13) |
+| Unit tests            | `python3 -m unittest discover -s aims-development/tests -t aims-development` (one after another), `python3 aims-development/scripts/run_tests.py 6` (6 processes) | The AIMS scripts, e.g. the report runner, and the AIMS documents in the main directory (tests in `aims-development/tests/`), and that the Python code imports only the standard library (QA-13) |
 | Diagrams              | `python3 aims-development/scripts/check_diagrams.py` | The syntax of all Mermaid diagrams in the Markdown files (QA-16) |
 | Lint                  | `ruff check`                    | Static quality check of the Python code, including the security rules `S` (QA-14) |
 | Format                | `ruff format --check`           | Formatting of the Python code                   |
 
 The option `-t` is needed because `aims-development` is not a valid name of a Python package: the
 package is `tests`. To run only one test file, add e.g. `-p test_reports.py`.
+
+New tests are included in the parallel run automatically. The tests of one class run in one process. If each
+test of a class takes several seconds, set `run_alone = True` in the class: each test
+then runs in its own process, and these start first.
 
 To fix formatting findings, run `ruff format` (this changes files).
 

@@ -877,6 +877,12 @@ read or use the AIMS documents.
   tests and checks with a single command, besides the existing
   `aims-development/scripts/test.sh` and `aims-development/scripts/check-consistency.sh`. These
   scripts stay in every AIMS (topic 1).
+- **Parallel run (TASK-0069, user decisions, 2026-12-30):** `check.sh` runs the unit tests in several
+  processes with `aims-development/scripts/run_tests.py` (standard library only), at the same time as the
+  other steps, because the tests that set up a copy of the template take most of the time. There are as many
+  processes as processor cores, but at most 6: in a trial, 12 were slower. `--serial` runs everything one after
+  another; a `check.sh` called by a test always does so. Discussed: only Bash, which would be harder to
+  write and to test.
 - **Test framework:** `unittest` from the Python standard library. Tests can, for example,
   initialize and set up a copy of the template in a temporary directory and check the
   result.

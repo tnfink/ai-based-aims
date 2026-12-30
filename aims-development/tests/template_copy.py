@@ -21,6 +21,9 @@ class TemplateCopyTest(unittest.TestCase):
     The copy is created once per class (see prepare) and duplicated for every test.
     """
 
+    # These tests are slow: aims-development/scripts/run_tests.py runs each in its own process.
+    run_alone = True
+
     @classmethod
     def setUpClass(cls):
         tmp = tempfile.TemporaryDirectory()

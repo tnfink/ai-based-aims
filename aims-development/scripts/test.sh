@@ -22,8 +22,11 @@ TASKS="$REPO_DIR/$DEV/scripts/tasks.sh"
 CHECK="$REPO_DIR/$DEV/scripts/check-consistency.sh"
 CHECK_ALL="$REPO_DIR/$DEV/scripts/check.sh"
 
-TMP="$(mktemp -d)"
+# Without a template, mktemp ignores TMPDIR on macOS.
+TMP="$(mktemp -d "${TMPDIR:-/tmp}/aims-test.XXXXXX")" || exit 1
 trap 'rm -rf "$TMP"' EXIT
+# Set by check.sh --serial and by the unit tests; the tests below set it themselves.
+unset AIMS_CHECK_SERIAL
 
 CHECKS=0
 FAILURES=0
@@ -391,8 +394,13 @@ make_check_all_repo() {
     done
 }
 
+# results OUTPUT: the results without the findings, e.g. "OK Lint,FAIL Format".
+results() {
+    printf '%s\n' "$1" | sed -E '/^$/,$d; s/^(OK|FAIL) +//' | tr '\n' ','
+}
+
 test_check_all() {
-    local repo out
+    local repo out order
 
     check_contains "check.sh help shows the usage" "$("$CHECK_ALL" help)" "Usage:"
     check_fails "check.sh rejects an unknown argument" "$CHECK_ALL" foo
@@ -407,6 +415,19 @@ test_check_all() {
     out="$(PATH="$repo/bin:$PATH" "$repo/$DEV/scripts/check.sh")"
     check_contains "check.sh checks the state while setup/ exists" "$out" "OK    State of the AIMS"
 
+    order="Tests of the scripts,Consistency checks,Unit tests,Diagrams,State of the AIMS,Lint,Format,"
+    # Shows which command runs the unit tests; the slow first step ends after the others.
+    printf '#!/usr/bin/env bash\necho "stub $*"\nexit 1\n' > "$repo/bin/python3"
+    printf '#!/usr/bin/env bash\nsleep 0.3\n' > "$repo/$DEV/scripts/test.sh"
+    out="$(PATH="$repo/bin:$PATH" "$repo/$DEV/scripts/check.sh")"
+    check_equal "check.sh keeps the order of the steps" "$order" "$(results "$out")"
+    out="$(PATH="$repo/bin:$PATH" "$repo/$DEV/scripts/check.sh" --serial)"
+    check_equal "check.sh --serial has the same order" "$order" "$(results "$out")"
+    check_contains "check.sh --serial does not split the unit tests" "$out" "stub -m unittest discover"
+    out="$(AIMS_CHECK_SERIAL=1 PATH="$repo/bin:$PATH" "$repo/$DEV/scripts/check.sh")"
+    check_contains "AIMS_CHECK_SERIAL has the same effect" "$out" "stub -m unittest discover"
+    check_contains "check.sh help describes --serial" "$("$CHECK_ALL" help)" "check.sh --serial "
+
     repo="$TMP/check-all-fail"
     make_check_all_repo "$repo"
     printf '#!/usr/bin/env bash\necho "lint finding in $*"\nexit 1\n' > "$repo/bin/ruff"
@@ -419,12 +440,80 @@ test_check_all() {
     check_contains "check.sh prints the output of a failed step" "$out" "lint finding in check"
 }
 
+# A part of the unit tests that fails or does not run, with the real run_tests.py.
+test_check_unit_tests() {
+    local repo="$TMP/check-unit" out mode tests
+    make_check_all_repo "$repo"
+    rm "$repo/bin/python3"
+    cp "$REPO_DIR/$DEV/scripts/run_tests.py" "$repo/$DEV/scripts/"
+    echo 'print("diagrams")' > "$repo/$DEV/scripts/check_diagrams.py"
+    tests="$repo/$DEV/tests"
+    mkdir "$tests"
+    touch "$tests/__init__.py"
+    cat > "$tests/test_good.py" <<'END'
+import unittest
+
+
+class GoodTest(unittest.TestCase):
+    run_alone = True
+
+    def test_one(self):
+        pass
+
+    def test_two(self):
+        pass
+END
+    out="$(PATH="$repo/bin:$PATH" "$repo/$DEV/scripts/check.sh")"
+    check_contains "check.sh passes with real unit tests" "$out" "OK    Unit tests"
+
+    sed -e 's/GoodTest/BadTest/' -e '/run_alone/d' -e 's/pass/self.fail("unit finding")/' \
+        "$tests/test_good.py" > "$tests/test_bad.py"
+    for mode in "" --serial; do
+        check_fails "check.sh $mode fails when a unit test fails" \
+            env PATH="$repo/bin:$PATH" "$repo/$DEV/scripts/check.sh" $mode
+        out="$(PATH="$repo/bin:$PATH" "$repo/$DEV/scripts/check.sh" $mode)"
+        check_contains "check.sh $mode reports the failed unit tests" "$out" "FAIL  Unit tests"
+        check_contains "check.sh $mode prints the output of the failed test" "$out" "unit finding"
+    done
+
+    # unittest does not count the tests of a class that is skipped as a whole.
+    cat > "$tests/test_bad.py" <<'END'
+import unittest
+
+
+class MissingTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        raise unittest.SkipTest("missing")
+
+    def test_missing(self):
+        pass
+END
+    out="$(python3 "$repo/$DEV/scripts/run_tests.py" 2)"
+    check_fails "run_tests.py fails when a test did not run" \
+        python3 "$repo/$DEV/scripts/run_tests.py" 2
+    check_contains "run_tests.py compares the numbers" "$out" "Ran 2 of 3 tests"
+    check_contains "run_tests.py names the missing test" "$out" \
+        "Ran 0 instead of 1 tests: tests.test_bad.MissingTest.test_missing"
+    if [ "$(getconf _NPROCESSORS_ONLN)" -gt 1 ]; then
+        out="$(PATH="$repo/bin:$PATH" "$repo/$DEV/scripts/check.sh")"
+        check_contains "check.sh fails when a test did not run" "$out" "FAIL  Unit tests"
+    fi
+
+    echo "import missing_module" > "$tests/test_bad.py"
+    check_contains "run_tests.py reports a test file that cannot be loaded" \
+        "$(python3 "$repo/$DEV/scripts/run_tests.py" 2)" "No module named 'missing_module'"
+    check_fails "run_tests.py needs the number of processes" \
+        python3 "$repo/$DEV/scripts/run_tests.py"
+}
+
 # ---------------------------------------------------------------------------
 
 test_tasks
 test_new_task
 test_check
 test_check_all
+test_check_unit_tests
 
 echo "$CHECKS checks, $FAILURES failed."
 [ "$FAILURES" -eq 0 ]
